@@ -26,6 +26,16 @@ abstract interface class PreferencesService {
   Locale? readLocale();
 
   Future<void> writeLocale(Locale? locale);
+
+  /// Mata uang tampilan detail aset [assetId]; `null` berarti bawaan.
+  String? readDisplayCurrency(String assetId);
+
+  Future<void> writeDisplayCurrency(String assetId, String? currency);
+
+  /// Catat nilai pasar otomatis sekali sebulan; bawaan aktif.
+  bool readAutoRecordMarketValues();
+
+  Future<void> writeAutoRecordMarketValues({required bool enabled});
 }
 
 class SharedPreferencesService implements PreferencesService {
@@ -37,6 +47,8 @@ class SharedPreferencesService implements PreferencesService {
   static const _backupConnectedKey = 'backup_account_connected';
   static const _backupAccountEmailKey = 'backup_account_email';
   static const _localeKey = 'locale';
+  static const _displayCurrencyKeyPrefix = 'display_currency_';
+  static const _autoRecordMarketValuesKey = 'auto_record_market_values';
 
   final SharedPreferences _preferences;
 
@@ -125,6 +137,26 @@ class SharedPreferencesService implements PreferencesService {
     }
     return _preferences.setString(_localeKey, locale.languageCode);
   }
+
+  @override
+  String? readDisplayCurrency(String assetId) =>
+      _preferences.getString('$_displayCurrencyKeyPrefix$assetId');
+
+  @override
+  Future<void> writeDisplayCurrency(String assetId, String? currency) {
+    final key = '$_displayCurrencyKeyPrefix$assetId';
+    return currency == null
+        ? _preferences.remove(key)
+        : _preferences.setString(key, currency);
+  }
+
+  @override
+  bool readAutoRecordMarketValues() =>
+      _preferences.getBool(_autoRecordMarketValuesKey) ?? true;
+
+  @override
+  Future<void> writeAutoRecordMarketValues({required bool enabled}) =>
+      _preferences.setBool(_autoRecordMarketValuesKey, enabled);
 }
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {

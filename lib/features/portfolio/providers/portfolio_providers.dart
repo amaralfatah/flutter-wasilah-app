@@ -195,6 +195,38 @@ typedef MarketValueRecords = ({
   int staleCount,
 });
 
+/// Catatan nilai pasar untuk holding yang belum dicatat bulan ini: dasar
+/// pengingat dan pencatatan otomatis bulanan. Holding yang sudah dicatat
+/// bulan ini (mis. lewat catat beli) tidak ditimpa.
+final pendingMarketRecordsProvider = Provider<List<AssetValueRecord>>((ref) {
+  final positions = ref.watch(storedPositionListProvider).valueOrNull;
+  if (positions == null) {
+    return const [];
+  }
+  return pendingThisMonth(
+    ref.watch(marketValueRecordsProvider).records,
+    positions,
+    DateTime.now(),
+  );
+});
+
+/// [records] yang holding-nya terakhir dicatat sebelum bulan [now].
+List<AssetValueRecord> pendingThisMonth(
+  List<AssetValueRecord> records,
+  List<PortfolioPosition> positions,
+  DateTime now,
+) {
+  final monthStart = DateTime(now.year, now.month);
+  final lastRecorded = {
+    for (final position in positions) position.id: position.lastUpdatedAt,
+  };
+  return records
+      .where(
+        (record) => lastRecorded[record.assetId]?.isBefore(monthStart) ?? false,
+      )
+      .toList(growable: false);
+}
+
 final FutureProviderFamily<PortfolioPosition?, String> positionDetailProvider =
     FutureProvider.family<PortfolioPosition?, String>((
       ref,

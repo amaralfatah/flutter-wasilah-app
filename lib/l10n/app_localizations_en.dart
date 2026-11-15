@@ -1144,4 +1144,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editPortfolioMenu => 'Edit portfolio';
+
+  @override
+  String get displayCurrencyLabel => 'Show in';
+
+  @override
+  String convertedAtTodayRateNote(String currency, String rate) {
+    return 'Converted at today\'s rate, 1 $currency = $rate';
+  }
+
+  @override
+  String get autoRecordMarketValuesLabel =>
+      'Record market values automatically';
+
+  @override
+  String get autoRecordMarketValuesSubtitle =>
+      'Stock, crypto, and ETF values are recorded once a month when you open the app.';
+
+  @override
+  String autoRecordMarketValuesSuccess(int count) {
+    return 'This month\'s market values for $count assets were recorded automatically';
+  }
+
+  @override
+  String get screenshotFillButton => 'Fill from screenshot';
+
+  @override
+  String get screenshotReadingLabel => 'Reading screenshot...';
+
+  @override
+  String get screenshotFilledMessage =>
+      'Numbers from the screenshot are filled in. Check them before saving.';
+
+  @override
+  String screenshotNotFoundMessage(String asset) {
+    return '$asset isn\'t in this screenshot. Try another one from Stockbit, Bibit, GoTrade, or Tokocrypto.';
+  }
+
+  @override
+  String get screenshotReadFailedMessage =>
+      'We couldn\'t read the screenshot. Check your internet connection, then try again.';
+
+  @override
+  String get screenshotPickFailedMessage =>
+      'Couldn\'t open your gallery. Please try again.';
+
+  @override
+  String screenshotPartlyFilledMessage(String feedback) {
+    return 'Some numbers are filled in. $feedback';
+  }
+
+  @override
+  String screenshotUnusableMessage(String asset) {
+    return 'The numbers in this screenshot don\'t fit $asset. Please fill them in yourself.';
+  }
 }

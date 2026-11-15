@@ -479,5 +479,18 @@
   "realizedProfitLabel": "Realized gain/loss",
   "saleRecordedMessage": "Sale of {assetName} logged.",
   "saleFailedMessage": "The sale was not logged. Try again.",
-  "editPortfolioMenu": "Edit portfolio"
+  "editPortfolioMenu": "Edit portfolio",
+  "displayCurrencyLabel": "Show in",
+  "convertedAtTodayRateNote": "Converted at today's rate, 1 {currency} = {rate}",
+  "autoRecordMarketValuesLabel": "Record market values automatically",
+  "autoRecordMarketValuesSubtitle": "Stock, crypto, and ETF values are recorded once a month when you open the app.",
+  "autoRecordMarketValuesSuccess": "This month's market values for {count} assets were recorded automatically",
+  "screenshotFillButton": "Fill from screenshot",
+  "screenshotReadingLabel": "Reading screenshot...",
+  "screenshotFilledMessage": "Numbers from the screenshot are filled in. Check them before saving.",
+  "screenshotNotFoundMessage": "{asset} isn't in this screenshot. Try another one from Stockbit, Bibit, GoTrade, or Tokocrypto.",
+  "screenshotReadFailedMessage": "We couldn't read the screenshot. Check your internet connection, then try again.",
+  "screenshotPickFailedMessage": "Couldn't open your gallery. Please try again.",
+  "screenshotPartlyFilledMessage": "Some numbers are filled in. {feedback}",
+  "screenshotUnusableMessage": "The numbers in this screenshot don't fit {asset}. Please fill them in yourself."
 }

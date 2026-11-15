@@ -26,14 +26,14 @@ final marketRepositoryProvider = Provider<MarketRepository>((ref) {
 
 /// Harga terkini + seri chart 1D. `autoDispose`: membuka ulang halaman
 /// pasar memicu fetch baru; tidak ada polling/timer.
-final AutoDisposeFutureProviderFamily<QuoteResult, String>
-marketQuoteProvider = FutureProvider.autoDispose.family<QuoteResult, String>((
-  ref,
-  symbol,
-) async {
-  final repository = ref.watch(marketRepositoryProvider);
-  return repository.getQuote(symbol);
-});
+final AutoDisposeFutureProviderFamily<QuoteResult, String> marketQuoteProvider =
+    FutureProvider.autoDispose.family<QuoteResult, String>((
+      ref,
+      symbol,
+    ) async {
+      final repository = ref.watch(marketRepositoryProvider);
+      return repository.getQuote(symbol);
+    });
 
 /// Kurs 1 unit `currency` dalam IDR, lewat simbol forex Yahoo
 /// (`USDIDR=X`, `EURIDR=X`, dst). `IDR` mengembalikan 1 tanpa fetch.
@@ -62,17 +62,17 @@ priceChartProvider = FutureProvider.autoDispose.family<PriceSeries, ChartArgs>((
   ref,
   args,
 ) async {
-      if (args.range == ChartRange.oneDay) {
-        final quoteResult = await ref.watch(
-          marketQuoteProvider(args.symbol).future,
-        );
-        final series = quoteResult.oneDaySeries;
-        if (series == null) {
-          throw const MarketDataUnavailableException();
-        }
-        return series;
-      }
+  if (args.range == ChartRange.oneDay) {
+    final quoteResult = await ref.watch(
+      marketQuoteProvider(args.symbol).future,
+    );
+    final series = quoteResult.oneDaySeries;
+    if (series == null) {
+      throw const MarketDataUnavailableException();
+    }
+    return series;
+  }
 
-      final repository = ref.watch(marketRepositoryProvider);
-      return repository.getChart(args.symbol, args.range);
-    });
+  final repository = ref.watch(marketRepositoryProvider);
+  return repository.getChart(args.symbol, args.range);
+});

@@ -1127,4 +1127,57 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editPortfolioMenu => 'Edit portofolio';
+
+  @override
+  String get displayCurrencyLabel => 'Tampilkan dalam';
+
+  @override
+  String convertedAtTodayRateNote(String currency, String rate) {
+    return 'Dihitung dengan kurs hari ini, 1 $currency = $rate';
+  }
+
+  @override
+  String get autoRecordMarketValuesLabel => 'Catat nilai pasar otomatis';
+
+  @override
+  String get autoRecordMarketValuesSubtitle =>
+      'Nilai saham, kripto, dan ETF dicatat sekali sebulan saat Anda membuka app.';
+
+  @override
+  String autoRecordMarketValuesSuccess(int count) {
+    return 'Nilai pasar $count aset untuk bulan ini sudah dicatat otomatis';
+  }
+
+  @override
+  String get screenshotFillButton => 'Isi dari screenshot';
+
+  @override
+  String get screenshotReadingLabel => 'Membaca screenshot...';
+
+  @override
+  String get screenshotFilledMessage =>
+      'Angka dari screenshot sudah diisi. Periksa lagi sebelum menyimpan.';
+
+  @override
+  String screenshotNotFoundMessage(String asset) {
+    return '$asset tidak ditemukan di screenshot ini. Coba screenshot lain dari Stockbit, Bibit, GoTrade, atau Tokocrypto.';
+  }
+
+  @override
+  String get screenshotReadFailedMessage =>
+      'Screenshot belum bisa dibaca. Periksa koneksi internet Anda, lalu coba lagi.';
+
+  @override
+  String get screenshotPickFailedMessage =>
+      'Galeri tidak bisa dibuka. Coba lagi.';
+
+  @override
+  String screenshotPartlyFilledMessage(String feedback) {
+    return 'Sebagian angka sudah diisi. $feedback';
+  }
+
+  @override
+  String screenshotUnusableMessage(String asset) {
+    return 'Angka di screenshot ini tidak cocok untuk $asset. Silakan isi sendiri.';
+  }
 }

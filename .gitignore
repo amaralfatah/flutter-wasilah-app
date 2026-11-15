@@ -47,3 +47,8 @@ app.*.map.json
 # Keystore penandatangan rilis: jangan pernah di-commit.
 *.jks
 *.keystore
+
+# API key Gemini (lihat assets/secrets/gemini.example.json)
+assets/secrets/*
+!assets/secrets/.gitkeep
+!assets/secrets/gemini.example.json

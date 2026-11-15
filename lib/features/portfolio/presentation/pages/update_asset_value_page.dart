@@ -19,6 +19,8 @@ import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/upda
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/update_asset_value/value_preview_card.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/presentation/screenshot_fill_button.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_primary_button.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_select_field.dart';
@@ -209,6 +211,20 @@ class _UpdateAssetValuePageState extends ConsumerState<UpdateAssetValuePage> {
           _NewAssetRow(
             helperText: assets.isEmpty ? l10n.noAssetsYetHelper : null,
             onPressed: isLoading ? null : _createAsset,
+            // Di ruang kosong kiri baris yang sama, supaya form tidak
+            // bertambah panjang.
+            leading: selectedAsset == null
+                ? null
+                : ScreenshotFillButton(
+                    key: ValueKey('screenshot/${selectedAsset.id}'),
+                    purpose: ScreenshotPurpose.holding,
+                    assetName: selectedAsset.name,
+                    assetCode: selectedAsset.code,
+                    marketSymbol: selectedAsset.marketSymbol,
+                    enabled: !isLoading,
+                    onRead: (reading) =>
+                        _fillFromScreenshot(selectedAsset, reading),
+                  ),
           ),
           if (showHoldingFields) ...[
             Text(
@@ -759,6 +775,67 @@ class _UpdateAssetValuePageState extends ConsumerState<UpdateAssetValuePage> {
     }
   }
 
+  /// Isi field dari screenshot halaman portofolio. Nominal hanya diisi bila
+  /// mata uangnya bisa dipilih (IDR/USD). Nilai aset pasar tidak diisi:
+  /// nilainya dihitung dari harga terkini; mode tambah kas juga tidak,
+  /// karena field-nya berisi penambahan, bukan total.
+  bool _fillFromScreenshot(PortfolioPosition asset, ScreenshotReading reading) {
+    final currency = reading.currency ?? _valueCurrency;
+    final knownCurrency = updateValueCurrencies.contains(currency);
+    final showHoldingFields = !_allowsIncrement(asset);
+    final isOverride =
+        _resolveUpdateType(asset) == AssetValueUpdateType.override;
+    var filled = false;
+
+    void setMoney(TextEditingController controller, double amount) {
+      controller.text = _formatMoney(amount, currency);
+      _exactIdr.remove(controller);
+      filled = true;
+    }
+
+    setState(() {
+      if (showHoldingFields) {
+        final quantity = reading.quantityIn(
+          lotToShareFactor(asset.marketSymbol),
+        );
+        if (quantity != null) {
+          _quantityController.text = _formatDecimalInput(quantity);
+          _quantityClearedByUser = false;
+          filled = true;
+        }
+        final averagePrice = reading.averagePrice;
+        if (averagePrice != null && knownCurrency) {
+          _avgCurrency = currency;
+          _avgBuyPriceController.text = _formatDecimalInput(
+            averagePrice,
+            decimals: 2,
+          );
+          _avgBuyPriceClearedByUser = false;
+          filled = true;
+        }
+        final totalCost = reading.totalCost;
+        if (totalCost != null && knownCurrency) {
+          _costCurrency = currency;
+          setMoney(_costController, totalCost);
+        }
+      }
+      final amount = reading.amount;
+      if (amount != null &&
+          knownCurrency &&
+          isOverride &&
+          !_tracksMarket(asset)) {
+        _valueCurrency = currency;
+        setMoney(_valueController, amount);
+      }
+      // Jangan sampai prefill yang masih menunggu kurs menimpa isian ini.
+      _moneyPrefilledFor = '${asset.id}/${_resolveUpdateType(asset).name}';
+      // Field sudah diisi lengkap; tawaran autofill tidak perlu muncul.
+      _costAutofillOffered = false;
+      _valueAutofillOffered = false;
+    });
+    return filled;
+  }
+
   double? _parseDecimalInput(String text) => parseDecimalInput(text);
 
   /// Format angka untuk field desimal, sama dengan hasil
@@ -970,10 +1047,17 @@ class _UpdateAssetValuePageState extends ConsumerState<UpdateAssetValuePage> {
 /// Tombol "+ Aset baru" di bawah pemilih aset, dengan keterangan opsional
 /// (mis. saat daftar aset masih kosong).
 class _NewAssetRow extends StatelessWidget {
-  const _NewAssetRow({required this.onPressed, this.helperText});
+  const _NewAssetRow({
+    required this.onPressed,
+    this.helperText,
+    this.leading,
+  });
 
   final VoidCallback? onPressed;
   final String? helperText;
+
+  /// Aksi di kiri baris saat tidak ada [helperText].
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -994,7 +1078,13 @@ class _NewAssetRow extends StatelessWidget {
               ),
             )
           else
-            const Spacer(),
+            // Expanded supaya pesan hasil baca screenshot bisa membungkus.
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: leading,
+              ),
+            ),
           TextButton.icon(
             onPressed: onPressed,
             icon: const Icon(Icons.add, size: 18),

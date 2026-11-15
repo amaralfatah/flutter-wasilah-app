@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/decimal_input_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/rupiah_input_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/validators.dart';
 import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/market_valuation.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/purchase_math.dart';
+import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/trade_amount_field.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/presentation/screenshot_fill_button.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_primary_button.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_text_field.dart';
@@ -52,6 +52,9 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
   PortfolioPosition get _position => widget.position;
   String get _currency => _position.effectivePriceCurrency;
   bool get _isIdr => _currency == 'IDR';
+
+  /// Mata uang total dibayar; awalnya mata uang harga aset.
+  late String _paidCurrency = _currency;
   bool get _isLot => lotToShareFactor(_position.marketSymbol) > 1;
 
   @override
@@ -67,14 +70,18 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final isLoading = ref.watch(updateAssetValueControllerProvider).isLoading;
-    final marketRateValue = _isIdr
-        ? const AsyncData<double>(1)
-        : ref.watch(fxRateToIdrProvider(_currency));
+    final foreign = tradeForeignCurrency(_currency);
+    final needsRate = !_isIdr || _paidCurrency != 'IDR';
+    final marketRateValue = needsRate
+        ? ref.watch(fxRateToIdrProvider(foreign))
+        : const AsyncData<double>(1);
     final marketRate = marketRateValue.valueOrNull;
     // Field kurs manual hanya saat kurs pasar gagal, bukan selama dimuat.
     final needsManualRate = marketRate == null && marketRateValue.hasError;
-    final rate = marketRate ?? _manualRate;
-    final result = _preview(rate);
+    final foreignRate = marketRate ?? _manualRate;
+    final rate = _rateOf(_currency, foreignRate);
+    final paid = _paid(rate, foreignRate);
+    final result = _preview(rate, paid);
     final canAverage = _canAverage;
 
     return Padding(
@@ -107,7 +114,18 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: ScreenshotFillButton(
+                    purpose: ScreenshotPurpose.purchase,
+                    assetName: _position.name,
+                    assetCode: _position.code,
+                    marketSymbol: _position.marketSymbol,
+                    enabled: !isLoading,
+                    onRead: _fillFromScreenshot,
+                    centered: true,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 if (!canAverage) ...[
                   Text(
                     l10n.purchaseIncompleteMessage,
@@ -117,21 +135,22 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                AppTextField(
+                TradeAmountField(
                   label: l10n.purchasePaidLabel,
-                  helperText: l10n.purchasePaidHelper,
+                  helperText:
+                      _convertedHelper(paid, foreign, foreignRate) ??
+                      l10n.purchasePaidHelper,
                   controller: _paidController,
-                  keyboardType: _isIdr
-                      ? TextInputType.number
-                      : const TextInputType.numberWithOptions(decimal: true),
-                  // Non-IDR disalin apa adanya dari broker (`19.8782376`),
-                  // jadi tidak diformat ulang: titik di sini desimal.
-                  inputFormatters: _isIdr
-                      ? const [RupiahInputFormatter()]
-                      : [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))],
-                  validator: (value) => _validatePositive(value, _parsePaid),
+                  currency: _paidCurrency,
+                  currencies: tradeCurrencies(_currency),
+                  onCurrencyChanged: isLoading
+                      ? null
+                      : (to) => _switchPaidCurrency(to, foreignRate),
+                  validator: (value) => _validatePositive(
+                    value,
+                    (text) => parseTradeAmount(text, _paidCurrency),
+                  ),
                   onChanged: (_) => setState(() {}),
-                  suffixIcon: TradeUnitSuffix(_currency),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
@@ -149,7 +168,7 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
                 if (needsManualRate) ...[
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
-                    label: l10n.fxRateFieldLabel(_currency),
+                    label: l10n.fxRateFieldLabel(foreign),
                     helperText: l10n.fxRateManualHint,
                     controller: _rateController,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -188,7 +207,7 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
                   label: l10n.commonSave,
                   onPressed: isLoading || !canAverage
                       ? null
-                      : () => _submit(rate),
+                      : () => _submit(rate, paid),
                   isLoading: isLoading,
                 ),
               ],
@@ -199,8 +218,71 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
     );
   }
 
-  double? _parsePaid(String text) =>
-      _isIdr ? parseCurrencyInput(text) : parseLooseDecimal(text);
+  /// Isi total dan jumlah dari screenshot; total dilewati bila mata uangnya
+  /// tidak bisa dipilih di field ini.
+  bool _fillFromScreenshot(ScreenshotReading reading) {
+    var filled = false;
+    setState(() {
+      final amount = reading.amount;
+      final currency = reading.currency ?? _paidCurrency;
+      if (amount != null && tradeCurrencies(_currency).contains(currency)) {
+        _paidCurrency = currency;
+        _paidController.text = formatTradeAmount(amount, currency);
+        filled = true;
+      }
+      final quantity = reading.quantityIn(
+        lotToShareFactor(_position.marketSymbol),
+      );
+      if (quantity != null) {
+        _quantityController.text = formatQuantity(quantity);
+        filled = true;
+      }
+    });
+    return filled;
+  }
+
+  /// Kurs ke IDR untuk [currency]; mata uang asing memakai [foreignRate].
+  double? _rateOf(String currency, double? foreignRate) =>
+      currency == 'IDR' ? 1 : foreignRate;
+
+  /// Total dibayar dalam mata uang harga aset, dikonversi bila diisi dalam
+  /// mata uang lain.
+  double? _paid(double? rate, double? foreignRate) {
+    final amount = parseTradeAmount(_paidController.text, _paidCurrency);
+    final paidRate = _rateOf(_paidCurrency, foreignRate);
+    if (amount == null || rate == null || paidRate == null) {
+      return null;
+    }
+    return amount * paidRate / rate;
+  }
+
+  /// Hasil konversi ke mata uang aset, bila total diisi dalam mata uang lain.
+  String? _convertedHelper(double? paid, String foreign, double? foreignRate) {
+    if (_paidCurrency == _currency || paid == null || foreignRate == null) {
+      return null;
+    }
+    return context.l10n.foreignValueHelper(
+      _isIdr ? formatCurrency(paid) : formatPrice(paid, _currency),
+      foreign,
+      formatCurrency(foreignRate),
+    );
+  }
+
+  /// Ganti mata uang total dibayar sambil mengonversi isinya; dikosongkan
+  /// bila kursnya belum ada.
+  void _switchPaidCurrency(String to, double? foreignRate) {
+    setState(() {
+      final amount = parseTradeAmount(_paidController.text, _paidCurrency);
+      final fromRate = _rateOf(_paidCurrency, foreignRate);
+      final toRate = _rateOf(to, foreignRate);
+      _paidCurrency = to;
+      if (amount == null || fromRate == null || toRate == null) {
+        _paidController.clear();
+        return;
+      }
+      _paidController.text = formatTradeAmount(amount * fromRate / toRate, to);
+    });
+  }
 
   double? get _manualRate {
     final rate = parseDecimalInput(_rateController.text);
@@ -211,8 +293,7 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
   /// dummy.
   bool get _canAverage => _apply(boughtQuantity: 1, paid: 1, rate: 1) != null;
 
-  PurchaseResult? _preview(double? rate) {
-    final paid = _parsePaid(_paidController.text);
+  PurchaseResult? _preview(double? rate, double? paid) {
     final quantity = parseDecimalInput(_quantityController.text);
     if (paid == null || quantity == null || rate == null) {
       return null;
@@ -241,8 +322,8 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
         : null;
   }
 
-  Future<void> _submit(double? rate) async {
-    if (!_formKey.currentState!.validate() || rate == null) {
+  Future<void> _submit(double? rate, double? paid) async {
+    if (!_formKey.currentState!.validate() || rate == null || paid == null) {
       return;
     }
     final l10n = context.l10n;
@@ -255,7 +336,7 @@ class _RecordPurchaseSheetState extends ConsumerState<RecordPurchaseSheet> {
           .recordPurchase(
             position: _position,
             boughtQuantity: parseDecimalInput(_quantityController.text)!,
-            paid: _parsePaid(_paidController.text)!,
+            paid: paid,
             rateToIdr: rate,
             recordedAt: DateTime(now.year, now.month, now.day),
           );

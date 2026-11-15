@@ -10,10 +10,12 @@ class CurrencyPicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     super.key,
+    this.currencies = updateValueCurrencies,
   });
 
   final String value;
   final ValueChanged<String>? onChanged;
+  final List<String> currencies;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class CurrencyPicker extends StatelessWidget {
             size: 18,
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          items: updateValueCurrencies
+          items: currencies
               .map(
                 (currency) => DropdownMenuItem(
                   value: currency,

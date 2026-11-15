@@ -8,12 +8,18 @@ import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
 import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
+import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/update_asset_value/currency_picker.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/display_currency_provider.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
 
 /// Kartu metrik holding ala "Portfolio Detail" Stockbit: baris label di
 /// kiri dan angka di kanan tanpa garis pemisah — unit, harga rata-rata,
 /// harga kini, modal, nilai pasar, potensi untung/rugi, dan persentasenya.
+///
+/// Aset yang bersinggungan dengan USD (mis. BTC yang dibeli di exchange
+/// rupiah) bisa ditampilkan dalam IDR atau USD; pilihannya diingat per aset
+/// dan konversinya memakai kurs hari ini.
 class HoldingMetricsList extends ConsumerWidget {
   const HoldingMetricsList({required this.position, super.key});
 
@@ -34,6 +40,42 @@ class HoldingMetricsList extends ConsumerWidget {
         ? null
         : profitLossColorOf(context, profitLoss);
 
+    final storedCurrency = position.effectivePriceCurrency;
+    final quoteCurrency = quote?.currency.toUpperCase();
+    final offersUsd =
+        !isCash && (storedCurrency == 'USD' || quoteCurrency == 'USD');
+    final usdRate = offersUsd
+        ? ref.watch(fxRateToIdrProvider('USD')).valueOrNull
+        : null;
+    // `null`: tanpa pilihan mata uang, angka tampil seperti tersimpan.
+    final display = usdRate == null
+        ? null
+        : ref.watch(displayCurrencyProvider(position.id)) ??
+              (storedCurrency == 'USD' ? 'USD' : 'IDR');
+    double? rateOf(String? currency) => switch (currency) {
+      'IDR' => 1,
+      'USD' => usdRate,
+      _ => null,
+    };
+
+    // Harga per unit ke mata uang tampilan; `null` bila
+    // tidak bisa dikonversi.
+    double? convertPrice(double price, String? currency) {
+      final from = rateOf(currency);
+      final to = rateOf(display);
+      return from == null || to == null ? null : price * from / to;
+    }
+
+    // Modal, nilai, dan untung/rugi tersimpan dalam IDR.
+    String money(double idr, {bool signed = false}) {
+      if (display == 'USD' && usdRate != null) {
+        return signed
+            ? formatSignedPrice(idr / usdRate, 'USD')
+            : formatPrice(idr / usdRate, 'USD');
+      }
+      return signed ? formatSignedNumber(idr) : formatNumber(idr);
+    }
+
     return AppCard(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -41,6 +83,13 @@ class HoldingMetricsList extends ConsumerWidget {
       ),
       child: Column(
         children: [
+          if (display != null)
+            _CurrencyToggle(
+              value: display,
+              onChanged: (currency) => ref
+                  .read(displayCurrencyProvider(position.id).notifier)
+                  .select(currency),
+            ),
           if (position.quantity case final quantity?)
             _MetricRow(
               label: l10n.quantityLabel,
@@ -49,15 +98,18 @@ class HoldingMetricsList extends ConsumerWidget {
           if (position.avgBuyPrice case final avgBuyPrice?)
             _MetricRow(
               label: l10n.avgBuyPriceLabel,
-              value: formatAvgPrice(
-                avgBuyPrice,
-                position.effectivePriceCurrency,
-              ),
+              value: switch (convertPrice(avgBuyPrice, storedCurrency)) {
+                final converted? => formatAvgPrice(converted, display!),
+                null => formatAvgPrice(avgBuyPrice, storedCurrency),
+              },
             ),
           if (quote != null)
             _MetricRow(
               label: l10n.assetTableCurrentPriceHeader,
-              value: formatPrice(quote.price, quote.currency),
+              value: switch (convertPrice(quote.price, quoteCurrency)) {
+                final converted? => formatPrice(converted, display!),
+                null => formatPrice(quote.price, quote.currency),
+              },
               valueColor: switch (quote.change) {
                 final change? when change != 0 => profitLossColorOf(
                   context,
@@ -71,16 +123,16 @@ class HoldingMetricsList extends ConsumerWidget {
           if (totalCost != null && !isCash)
             _MetricRow(
               label: l10n.totalCostLabel,
-              value: formatNumber(totalCost),
+              value: money(totalCost),
             ),
           _MetricRow(
             label: l10n.commonCurrentValueLabel,
-            value: formatNumber(position.currentValue),
+            value: money(position.currentValue),
           ),
           if (profitLoss != null && totalCost != null && !isCash) ...[
             _MetricRow(
               label: profitLossLabel(context, profitLoss),
-              value: formatSignedNumber(profitLoss),
+              value: money(profitLoss, signed: true),
               valueColor: profitColor,
             ),
             if (position.profitLossPercentage case final percentage?)
@@ -97,6 +149,52 @@ class HoldingMetricsList extends ConsumerWidget {
               Localizations.localeOf(context),
             ),
           ),
+          if (usdRate != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                l10n.convertedAtTodayRateNote('USD', formatCurrency(usdRate)),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baris "Tampilkan dalam" dengan chip IDR dan USD di puncak kartu metrik.
+class _CurrencyToggle extends StatelessWidget {
+  const _CurrencyToggle({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.l10n.displayCurrencyLabel,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          for (final currency in updateValueCurrencies) ...[
+            const SizedBox(width: AppSpacing.sm),
+            ChoiceChip(
+              label: Text(currency),
+              selected: currency == value,
+              onSelected: (_) => onChanged(currency),
+            ),
+          ],
         ],
       ),
     );

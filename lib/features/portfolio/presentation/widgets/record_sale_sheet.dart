@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
 import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/decimal_input_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/rupiah_input_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/validators.dart';
 import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/market_valuation.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/sale_math.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/record_purchase_sheet.dart';
+import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/trade_amount_field.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
+import 'package:flutter_wasilah_app/features/screenshot_import/presentation/screenshot_fill_button.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_primary_button.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_text_field.dart';
@@ -60,6 +60,9 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
   bool get _isLot => lotToShareFactor(_position.marketSymbol) > 1;
   double get _held => _position.quantity ?? 0;
 
+  /// Mata uang total diterima; awalnya mata uang harga aset.
+  late String _receivedCurrency = _currency;
+
   @override
   void dispose() {
     _receivedController.dispose();
@@ -73,14 +76,18 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final isLoading = ref.watch(updateAssetValueControllerProvider).isLoading;
-    final marketRateValue = _isIdr
-        ? const AsyncData<double>(1)
-        : ref.watch(fxRateToIdrProvider(_currency));
+    final foreign = tradeForeignCurrency(_currency);
+    final needsRate = !_isIdr || _receivedCurrency != 'IDR';
+    final marketRateValue = needsRate
+        ? ref.watch(fxRateToIdrProvider(foreign))
+        : const AsyncData<double>(1);
     final marketRate = marketRateValue.valueOrNull;
     // Field kurs manual hanya saat kurs pasar gagal, bukan selama dimuat.
     final needsManualRate = marketRate == null && marketRateValue.hasError;
-    final rate = marketRate ?? _manualRate;
-    final result = _preview(rate);
+    final foreignRate = marketRate ?? _manualRate;
+    final rate = _rateOf(_currency, foreignRate);
+    final received = _received(rate, foreignRate);
+    final result = _preview(rate, received);
     final canSell = _held > 0;
     final totalCost = _position.totalCost;
     final realized = result?.realizedProfit;
@@ -115,7 +122,18 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: ScreenshotFillButton(
+                    purpose: ScreenshotPurpose.sale,
+                    assetName: _position.name,
+                    assetCode: _position.code,
+                    marketSymbol: _position.marketSymbol,
+                    enabled: !isLoading,
+                    onRead: _fillFromScreenshot,
+                    centered: true,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 if (!canSell) ...[
                   Text(
                     l10n.saleIncompleteMessage,
@@ -125,21 +143,19 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                AppTextField(
+                TradeAmountField(
                   label: l10n.saleReceivedLabel,
-                  helperText: l10n.saleReceivedHelper,
+                  helperText:
+                      _convertedHelper(received, foreign, foreignRate) ??
+                      l10n.saleReceivedHelper,
                   controller: _receivedController,
-                  keyboardType: _isIdr
-                      ? TextInputType.number
-                      : const TextInputType.numberWithOptions(decimal: true),
-                  // Non-IDR disalin apa adanya dari broker, jadi tidak
-                  // diformat ulang: titik di sini desimal.
-                  inputFormatters: _isIdr
-                      ? const [RupiahInputFormatter()]
-                      : [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))],
+                  currency: _receivedCurrency,
+                  currencies: tradeCurrencies(_currency),
+                  onCurrencyChanged: isLoading
+                      ? null
+                      : (to) => _switchReceivedCurrency(to, foreignRate),
                   validator: _validateReceived,
                   onChanged: (_) => setState(() {}),
-                  suffixIcon: TradeUnitSuffix(_currency),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
@@ -164,7 +180,7 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
                 if (needsManualRate) ...[
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
-                    label: l10n.fxRateFieldLabel(_currency),
+                    label: l10n.fxRateFieldLabel(foreign),
                     helperText: l10n.fxRateManualHint,
                     controller: _rateController,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -227,7 +243,9 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
                 const SizedBox(height: AppSpacing.xl),
                 AppPrimaryButton(
                   label: l10n.commonSave,
-                  onPressed: isLoading || !canSell ? null : () => _submit(rate),
+                  onPressed: isLoading || !canSell
+                      ? null
+                      : () => _submit(rate, received),
                   isLoading: isLoading,
                 ),
               ],
@@ -248,8 +266,86 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
     }
   }
 
-  double? _parseReceived(String text) =>
-      _isIdr ? parseCurrencyInput(text) : parseLooseDecimal(text);
+  /// Isi total dan jumlah dari screenshot; total dilewati bila mata uangnya
+  /// tidak bisa dipilih di field ini.
+  bool _fillFromScreenshot(ScreenshotReading reading) {
+    var filled = false;
+    setState(() {
+      final amount = reading.amount;
+      final currency = reading.currency ?? _receivedCurrency;
+      if (amount != null && tradeCurrencies(_currency).contains(currency)) {
+        _receivedCurrency = currency;
+        _receivedController.text = formatTradeAmount(amount, currency);
+        filled = true;
+      }
+      final quantity = reading.quantityIn(
+        lotToShareFactor(_position.marketSymbol),
+      );
+      if (quantity != null) {
+        _quantityController.text = formatQuantity(quantity);
+        filled = true;
+      }
+    });
+    return filled;
+  }
+
+  /// Kurs ke IDR untuk [currency]; mata uang asing memakai [foreignRate].
+  double? _rateOf(String currency, double? foreignRate) =>
+      currency == 'IDR' ? 1 : foreignRate;
+
+  /// Total diterima dalam mata uang harga aset, dikonversi bila diisi dalam
+  /// mata uang lain.
+  double? _received(double? rate, double? foreignRate) {
+    final amount = parseTradeAmount(
+      _receivedController.text,
+      _receivedCurrency,
+    );
+    final receivedRate = _rateOf(_receivedCurrency, foreignRate);
+    if (amount == null || rate == null || receivedRate == null) {
+      return null;
+    }
+    return amount * receivedRate / rate;
+  }
+
+  /// Hasil konversi ke mata uang aset, bila total diisi dalam mata uang lain.
+  String? _convertedHelper(
+    double? received,
+    String foreign,
+    double? foreignRate,
+  ) {
+    if (_receivedCurrency == _currency ||
+        received == null ||
+        foreignRate == null) {
+      return null;
+    }
+    return context.l10n.foreignValueHelper(
+      _isIdr ? formatCurrency(received) : formatPrice(received, _currency),
+      foreign,
+      formatCurrency(foreignRate),
+    );
+  }
+
+  /// Ganti mata uang total diterima sambil mengonversi isinya; dikosongkan
+  /// bila kursnya belum ada.
+  void _switchReceivedCurrency(String to, double? foreignRate) {
+    setState(() {
+      final amount = parseTradeAmount(
+        _receivedController.text,
+        _receivedCurrency,
+      );
+      final fromRate = _rateOf(_receivedCurrency, foreignRate);
+      final toRate = _rateOf(to, foreignRate);
+      _receivedCurrency = to;
+      if (amount == null || fromRate == null || toRate == null) {
+        _receivedController.clear();
+        return;
+      }
+      _receivedController.text = formatTradeAmount(
+        amount * fromRate / toRate,
+        to,
+      );
+    });
+  }
 
   /// Jumlah dijual. Teks hasil "Jual semua" dipetakan ke jumlah persis
   /// supaya pembulatan tampilan tidak menyisakan debu unit.
@@ -266,8 +362,7 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
     return rate == null || rate <= 0 ? null : rate;
   }
 
-  SaleResult? _preview(double? rate) {
-    final received = _parseReceived(_receivedController.text);
+  SaleResult? _preview(double? rate, double? received) {
     final sold = _soldQuantity;
     if (received == null || sold == null || rate == null) {
       return null;
@@ -284,7 +379,9 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
   }
 
   String? _validateReceived(String? value) {
-    final parsed = value == null ? null : _parseReceived(value);
+    final parsed = value == null
+        ? null
+        : parseTradeAmount(value, _receivedCurrency);
     return parsed == null || parsed < 0
         ? context.l10n.invalidNumberMessage
         : null;
@@ -301,9 +398,11 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
     return null;
   }
 
-  Future<void> _submit(double? rate) async {
+  Future<void> _submit(double? rate, double? received) async {
     _validated = true;
-    if (!_formKey.currentState!.validate() || rate == null) {
+    if (!_formKey.currentState!.validate() ||
+        rate == null ||
+        received == null) {
       return;
     }
     final l10n = context.l10n;
@@ -316,7 +415,7 @@ class _RecordSaleSheetState extends ConsumerState<RecordSaleSheet> {
           .recordSale(
             position: _position,
             soldQuantity: _soldQuantity!,
-            received: _parseReceived(_receivedController.text)!,
+            received: received,
             rateToIdr: rate,
             recordedAt: DateTime(now.year, now.month, now.day),
           );

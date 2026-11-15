@@ -2051,6 +2051,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Edit portofolio'**
   String get editPortfolioMenu;
+
+  /// Label pilihan mata uang tampilan di kartu metrik detail aset
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan dalam'**
+  String get displayCurrencyLabel;
+
+  /// Keterangan di kartu metrik saat angka dikonversi ke mata uang lain
+  ///
+  /// In id, this message translates to:
+  /// **'Dihitung dengan kurs hari ini, 1 {currency} = {rate}'**
+  String convertedAtTodayRateNote(String currency, String rate);
+
+  /// Label switch catat nilai pasar otomatis di Setelan
+  ///
+  /// In id, this message translates to:
+  /// **'Catat nilai pasar otomatis'**
+  String get autoRecordMarketValuesLabel;
+
+  /// Penjelasan switch catat nilai pasar otomatis
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai saham, kripto, dan ETF dicatat sekali sebulan saat Anda membuka app.'**
+  String get autoRecordMarketValuesSubtitle;
+
+  /// Snackbar setelah nilai pasar dicatat otomatis
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai pasar {count} aset untuk bulan ini sudah dicatat otomatis'**
+  String autoRecordMarketValuesSuccess(int count);
+
+  /// Tombol memilih screenshot aplikasi investasi untuk mengisi form otomatis
+  ///
+  /// In id, this message translates to:
+  /// **'Isi dari screenshot'**
+  String get screenshotFillButton;
+
+  /// Label tombol isi dari screenshot saat screenshot sedang dibaca
+  ///
+  /// In id, this message translates to:
+  /// **'Membaca screenshot...'**
+  String get screenshotReadingLabel;
+
+  /// Snackbar setelah form terisi dari screenshot
+  ///
+  /// In id, this message translates to:
+  /// **'Angka dari screenshot sudah diisi. Periksa lagi sebelum menyimpan.'**
+  String get screenshotFilledMessage;
+
+  /// Snackbar saat aset tidak terbaca di screenshot
+  ///
+  /// In id, this message translates to:
+  /// **'{asset} tidak ditemukan di screenshot ini. Coba screenshot lain dari Stockbit, Bibit, GoTrade, atau Tokocrypto.'**
+  String screenshotNotFoundMessage(String asset);
+
+  /// Snackbar saat pembacaan screenshot gagal (jaringan/kuota)
+  ///
+  /// In id, this message translates to:
+  /// **'Screenshot belum bisa dibaca. Periksa koneksi internet Anda, lalu coba lagi.'**
+  String get screenshotReadFailedMessage;
+
+  /// Snackbar saat galeri gagal dibuka
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri tidak bisa dibuka. Coba lagi.'**
+  String get screenshotPickFailedMessage;
+
+  /// Pesan di bawah tombol screenshot saat hanya sebagian angka terbaca; feedback = penjelasan dari AI
+  ///
+  /// In id, this message translates to:
+  /// **'Sebagian angka sudah diisi. {feedback}'**
+  String screenshotPartlyFilledMessage(String feedback);
+
+  /// Pesan saat angka terbaca tapi tidak bisa dipakai (mis. mata uang tidak didukung)
+  ///
+  /// In id, this message translates to:
+  /// **'Angka di screenshot ini tidak cocok untuk {asset}. Silakan isi sendiri.'**
+  String screenshotUnusableMessage(String asset);
 }
 
 class _AppLocalizationsDelegate

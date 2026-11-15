@@ -194,6 +194,30 @@ Widget _buildApp({
 }
 
 class _FakePreferencesService implements PreferencesService {
+  final _displayCurrencies = <String, String>{};
+
+  @override
+  String? readDisplayCurrency(String assetId) => _displayCurrencies[assetId];
+
+  @override
+  Future<void> writeDisplayCurrency(String assetId, String? currency) async {
+    if (currency == null) {
+      _displayCurrencies.remove(assetId);
+    } else {
+      _displayCurrencies[assetId] = currency;
+    }
+  }
+
+  bool _autoRecordMarketValues = true;
+
+  @override
+  bool readAutoRecordMarketValues() => _autoRecordMarketValues;
+
+  @override
+  Future<void> writeAutoRecordMarketValues({required bool enabled}) async {
+    _autoRecordMarketValues = enabled;
+  }
+
   ThemeMode _themeMode = ThemeMode.system;
   DateTime? _lastBackupAt;
   bool _autoBackupEnabled = true;

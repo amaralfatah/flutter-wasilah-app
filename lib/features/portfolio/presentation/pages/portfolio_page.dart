@@ -83,38 +83,12 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
     }
   }
 
-  /// Jumlah holding bernilai pasar yang catatan terakhirnya sebelum bulan
-  /// ini: dasar pengingat catat nilai pasar bulanan.
-  int _pendingThisMonth(
-    MarketValueRecords marketRecords,
-    List<PortfolioPosition>? storedPositions,
-  ) {
-    if (storedPositions == null) {
-      return 0;
-    }
-    final now = DateTime.now();
-    final monthStart = DateTime(now.year, now.month);
-    final lastRecorded = {
-      for (final position in storedPositions)
-        position.id: position.lastUpdatedAt,
-    };
-    return marketRecords.records
-        .where(
-          (record) =>
-              lastRecorded[record.assetId]?.isBefore(monthStart) ?? false,
-        )
-        .length;
-  }
-
   @override
   Widget build(BuildContext context) {
     final assetsValue = ref.watch(positionListProvider);
     final marketRecords = ref.watch(marketValueRecordsProvider);
     final isSaving = ref.watch(updateAssetValueControllerProvider).isLoading;
-    final pendingMarketCount = _pendingThisMonth(
-      marketRecords,
-      ref.watch(storedPositionListProvider).valueOrNull,
-    );
+    final pendingMarketCount = ref.watch(pendingMarketRecordsProvider).length;
     final l10n = context.l10n;
 
     return Scaffold(

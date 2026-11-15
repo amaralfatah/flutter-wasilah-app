@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/router/route_names.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/features/backup/presentation/widgets/backup_section.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/auto_market_record_provider.dart';
 import 'package:flutter_wasilah_app/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:flutter_wasilah_app/features/settings/providers/locale_provider.dart';
 import 'package:flutter_wasilah_app/features/settings/providers/theme_mode_provider.dart';
@@ -22,6 +23,10 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
+    final autoRecord = ref.watch(autoRecordMarketValuesProvider);
+    final autoRecordController = ref.read(
+      autoRecordMarketValuesProvider.notifier,
+    );
     final l10n = context.l10n;
 
     return Scaffold(
@@ -50,6 +55,20 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.inventory_2_outlined,
             title: l10n.settingsAssetsLabel,
             onTap: () => unawaited(context.push(RouteNames.masterAssets)),
+          ),
+          const SettingsDivider(),
+          SettingsTile(
+            icon: Icons.price_check,
+            title: l10n.autoRecordMarketValuesLabel,
+            subtitle: l10n.autoRecordMarketValuesSubtitle,
+            trailing: Switch(
+              value: autoRecord,
+              onChanged: (enabled) =>
+                  unawaited(autoRecordController.setEnabled(enabled: enabled)),
+            ),
+            onTap: () => unawaited(
+              autoRecordController.setEnabled(enabled: !autoRecord),
+            ),
           ),
           SettingsSectionHeader(l10n.settingsBackupSection),
           const BackupSection(),
