@@ -1,0 +1,66 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_wasilah_app/core/database/app_database.dart';
+import 'package:flutter_wasilah_app/core/dev/demo_seeder.dart';
+import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
+import 'package:flutter_wasilah_app/features/portfolio/data/repository/drift_asset_repository.dart';
+import 'package:flutter_wasilah_app/features/portfolio/data/repository/drift_portfolio_repository.dart';
+
+void main() {
+  late AppDatabase database;
+  late DriftAssetRepository assets;
+  late DriftPortfolioRepository portfolio;
+
+  setUp(() {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    assets = DriftAssetRepository(database);
+    portfolio = DriftPortfolioRepository(database);
+  });
+
+  tearDown(() => database.close());
+
+  test('fills an empty database with holdings, history and targets', () async {
+    final seeded = await seedDemoPortfolio(
+      assets: assets,
+      portfolio: portfolio,
+      now: DateTime(2026, 11, 15),
+    );
+
+    expect(seeded, isTrue);
+    final positions = await portfolio.getPositions();
+    expect(positions.where((p) => p.currentValue > 0), hasLength(8));
+    expect(await portfolio.getAssetHistory('demo-btc'), hasLength(6));
+    expect(await portfolio.getAllocationTargets(), hasLength(6));
+
+    // BTC dibeli di exchange rupiah: harga beli IDR, harga pasar USD.
+    final btc = (await portfolio.getPositionByAssetId('demo-btc'))!;
+    expect(btc.asset.marketSymbol, 'BTC-USD');
+    expect(btc.priceCurrency, 'IDR');
+    expect(btc.avgBuyPrice, 1450000000);
+    expect(btc.totalCost, 21750000);
+    expect(btc.currentValue, 23490000);
+
+    final cash = (await portfolio.getPositionByAssetId('demo-kas'))!;
+    expect(cash.asset.category, AssetCategory.cash);
+    expect(cash.profitLoss, 0);
+  });
+
+  test('leaves a database that already has assets untouched', () async {
+    await assets.createAsset(
+      const Asset(
+        id: 'mine',
+        name: 'Punya saya',
+        code: 'X',
+        category: AssetCategory.other,
+      ),
+    );
+
+    final seeded = await seedDemoPortfolio(
+      assets: assets,
+      portfolio: portfolio,
+    );
+
+    expect(seeded, isFalse);
+    expect(await assets.getAssets(), hasLength(1));
+  });
+}
