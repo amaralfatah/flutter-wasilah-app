@@ -1198,4 +1198,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String screenshotUnusableMessage(String asset) {
     return 'The numbers in this screenshot don\'t fit $asset. Please fill them in yourself.';
   }
+
+  @override
+  String get screenshotQuotaMessage =>
+      'You\'ve used up today\'s screenshot reads. Fill in the numbers yourself, or try again tomorrow.';
 }

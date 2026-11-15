@@ -492,5 +492,6 @@
   "screenshotReadFailedMessage": "We couldn't read the screenshot. Check your internet connection, then try again.",
   "screenshotPickFailedMessage": "Couldn't open your gallery. Please try again.",
   "screenshotPartlyFilledMessage": "Some numbers are filled in. {feedback}",
-  "screenshotUnusableMessage": "The numbers in this screenshot don't fit {asset}. Please fill them in yourself."
+  "screenshotUnusableMessage": "The numbers in this screenshot don't fit {asset}. Please fill them in yourself.",
+  "screenshotQuotaMessage": "You've used up today's screenshot reads. Fill in the numbers yourself, or try again tomorrow."
 }

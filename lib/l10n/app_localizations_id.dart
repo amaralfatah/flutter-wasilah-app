@@ -1180,4 +1180,8 @@ class AppLocalizationsId extends AppLocalizations {
   String screenshotUnusableMessage(String asset) {
     return 'Angka di screenshot ini tidak cocok untuk $asset. Silakan isi sendiri.';
   }
+
+  @override
+  String get screenshotQuotaMessage =>
+      'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.';
 }

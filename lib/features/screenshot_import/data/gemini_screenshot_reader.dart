@@ -105,6 +105,12 @@ class ScreenshotReading {
 }
 
 /// Screenshot tidak bisa dibaca: jaringan, kuota, atau jawaban rusak.
+/// Semua model sudah kena batas kuota (mis. 20 permintaan per hari di paket
+/// gratis); baru bisa dipakai lagi setelah kuotanya pulih.
+class ScreenshotQuotaException extends ScreenshotReadException {
+  const ScreenshotQuotaException(super.message);
+}
+
 class ScreenshotReadException implements Exception {
   const ScreenshotReadException(this.message);
 
@@ -130,6 +136,14 @@ class GeminiScreenshotReader {
   final http.Client _httpClient;
   final String _apiKey;
   final String _model;
+  final _exhaustedModels = <String>{};
+
+  /// Dicoba berurutan saat kuota model utama habis. Flash-Lite punya kuota
+  /// gratis sendiri dan tetap akurat untuk membaca angka.
+  static const fallbackModels = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+  ];
 
   Future<ScreenshotReading> read({
     required Uint8List image,
@@ -140,10 +154,6 @@ class GeminiScreenshotReader {
     String? marketSymbol,
     String languageCode = 'id',
   }) async {
-    final uri = Uri.https(
-      'generativelanguage.googleapis.com',
-      '/v1beta/models/$_model:generateContent',
-    );
     final body = jsonEncode({
       'contents': [
         {
@@ -172,9 +182,40 @@ class GeminiScreenshotReader {
       },
     });
 
-    final http.Response response;
+    // Kuota tiap model terpisah: saat satu habis (429), coba model
+    // berikutnya. Model yang habis dilewati sampai app dibuka ulang.
+    final models = [
+      _model,
+      ...fallbackModels,
+    ].where((model) => !_exhaustedModels.contains(model)).toSet();
+    for (final model in models) {
+      final response = await _post(model, body);
+      if (response.statusCode == 429) {
+        _exhaustedModels.add(model);
+        continue;
+      }
+      if (response.statusCode != 200) {
+        // Isi error ikut dicatat untuk debug; pengguna hanya melihat pesan
+        // umum.
+        final detail = response.body.length > 300
+            ? response.body.substring(0, 300)
+            : response.body;
+        throw ScreenshotReadException(
+          '$model HTTP ${response.statusCode}: $detail',
+        );
+      }
+      return parseResponse(response.body);
+    }
+    throw const ScreenshotQuotaException('Kuota semua model habis');
+  }
+
+  Future<http.Response> _post(String model, String body) async {
+    final uri = Uri.https(
+      'generativelanguage.googleapis.com',
+      '/v1beta/models/$model:generateContent',
+    );
     try {
-      response = await _httpClient
+      return await _httpClient
           .post(
             uri,
             headers: {
@@ -187,14 +228,6 @@ class GeminiScreenshotReader {
     } on Exception catch (error) {
       throw ScreenshotReadException('Request gagal: $error');
     }
-    if (response.statusCode != 200) {
-      // Isi error ikut dicatat untuk debug; pengguna hanya melihat pesan umum.
-      final detail = response.body.length > 300
-          ? response.body.substring(0, 300)
-          : response.body;
-      throw ScreenshotReadException('HTTP ${response.statusCode}: $detail');
-    }
-    return parseResponse(response.body);
   }
 
   /// Ambil JSON jawaban model dari respons `generateContent`.
@@ -232,16 +265,20 @@ class GeminiScreenshotReader {
     final task = switch (purpose) {
       ScreenshotPurpose.purchase =>
         'This is a buy confirmation, order detail, or transaction history. '
-            'Find the completed BUY of the asset below. amount = the total '
-            'paid including fees. quantity = the amount received (shares, '
-            'lots, coins, or fund units). If several buys are listed, use '
-            'the most recent completed one.',
+            'Find the completed BUY of the asset below. amount = the final '
+            'total paid AFTER adding fees (labels like Total, Net Amount, '
+            'Total bayar), not the trade value before fees (Amount, Jumlah '
+            'trade, Nilai transaksi). quantity = the amount received '
+            '(shares, lots, coins, or fund units). If several buys are '
+            'listed, use the most recent completed one.',
       ScreenshotPurpose.sale =>
         'This is a sell confirmation, order detail, or transaction history. '
-            'Find the completed SELL of the asset below. amount = the total '
-            'received after fees. quantity = the amount sold (shares, lots, '
-            'coins, or fund units). If several sells are listed, use the '
-            'most recent completed one.',
+            'Find the completed SELL of the asset below. amount = the final '
+            'total received AFTER fees are deducted (labels like Total, Net '
+            'Amount, Total diterima), not the trade value before fees '
+            '(Amount, Jumlah trade, Nilai transaksi). quantity = the amount '
+            'sold (shares, lots, coins, or fund units). If several sells are '
+            'listed, use the most recent completed one.',
       ScreenshotPurpose.holding =>
         'This is a portfolio or asset detail page. Find the current '
             'holding of the asset below. amount = its current market value. '
@@ -268,6 +305,7 @@ Set found to false and leave the numbers null when:
 Numbers:
 - Return plain JSON numbers. "Rp", "\$", and "k/jt/M" suffixes become full numbers.
 - The thousands separator depends on the app language: Stockbit in English shows 743,113 and 3,710 (comma = thousands), Indonesian settings show 743.113 or 1.234,56 (dot = thousands, comma = decimal). Decide from context: IDR amounts and IDX prices are whole rupiah, so "743,113" in IDR is 743113. USD amounts have two decimals, like 59.76. Crypto and US share quantities can have many decimals, like 0.078692669.
+- Fees: when both a value before fees and a total after fees are shown, a BUY uses the larger one (fees added) and a SELL uses the smaller one (fees deducted). Examples: Stockbit buy "Amount 742,000, Total Fee 1,113, Net Amount 743,113" gives amount 743113; GoTrade "Jumlah trade \$59.76" plus fees and "Total \$60.00" gives amount 60.
 - currency: ISO code of the amounts (IDR or USD). Treat USDT as USD.
 - quantityUnit: "lot" when the app shows lots (Stockbit "Lot Done", IDX stocks; 1 lot = 100 shares), "share" for individual shares (GoTrade "Saham terisi"), "unit" for coins and mutual fund units.
 - Leave a field null when it is not shown. Never guess or calculate a number that is not on screen.

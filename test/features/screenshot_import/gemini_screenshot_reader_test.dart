@@ -142,9 +142,57 @@ void main() {
     expect(prompt, contains('BUY'));
   });
 
-  test('reports HTTP errors as ScreenshotReadException', () async {
+  test(
+    'falls back to Flash-Lite when the main model is out of quota',
+    () async {
+      final calledModels = <String>[];
+      final client = MockClient((request) async {
+        final model = request.url.pathSegments.last.split(':').first;
+        calledModels.add(model);
+        return model == 'gemini-3.6-flash'
+            ? http.Response('quota', 429)
+            : http.Response(_geminiBody({'found': true, 'amount': 5}), 200);
+      });
+      final reader = GeminiScreenshotReader(client, apiKey: 'test-key');
+      Future<ScreenshotReading> read() => reader.read(
+        image: Uint8List(0),
+        mimeType: 'image/jpeg',
+        purpose: ScreenshotPurpose.purchase,
+        assetName: 'BMRI',
+        assetCode: 'BMRI',
+      );
+
+      expect((await read()).amount, 5);
+      expect(calledModels, ['gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+
+      // Model yang habis kuotanya tidak dicoba lagi.
+      calledModels.clear();
+      await read();
+      expect(calledModels, ['gemini-3.5-flash-lite']);
+    },
+  );
+
+  test('reports quota when every model is exhausted', () async {
     final reader = GeminiScreenshotReader(
       MockClient((_) async => http.Response('quota', 429)),
+      apiKey: 'test-key',
+    );
+
+    expect(
+      () => reader.read(
+        image: Uint8List(0),
+        mimeType: 'image/jpeg',
+        purpose: ScreenshotPurpose.holding,
+        assetName: 'BTC',
+        assetCode: 'BTC',
+      ),
+      throwsA(isA<ScreenshotQuotaException>()),
+    );
+  });
+
+  test('reports HTTP errors as ScreenshotReadException', () async {
+    final reader = GeminiScreenshotReader(
+      MockClient((_) async => http.Response('bad key', 400)),
       apiKey: 'test-key',
     );
 

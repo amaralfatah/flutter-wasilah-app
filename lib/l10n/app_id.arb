@@ -844,5 +844,7 @@
   "screenshotPartlyFilledMessage": "Sebagian angka sudah diisi. {feedback}",
   "@screenshotPartlyFilledMessage": {"description": "Pesan di bawah tombol screenshot saat hanya sebagian angka terbaca; feedback = penjelasan dari AI", "placeholders": {"feedback": {"type": "String"}}},
   "screenshotUnusableMessage": "Angka di screenshot ini tidak cocok untuk {asset}. Silakan isi sendiri.",
-  "@screenshotUnusableMessage": {"description": "Pesan saat angka terbaca tapi tidak bisa dipakai (mis. mata uang tidak didukung)", "placeholders": {"asset": {"type": "String"}}}
+  "@screenshotUnusableMessage": {"description": "Pesan saat angka terbaca tapi tidak bisa dipakai (mis. mata uang tidak didukung)", "placeholders": {"asset": {"type": "String"}}},
+  "screenshotQuotaMessage": "Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.",
+  "@screenshotQuotaMessage": {"description": "Pesan saat kuota harian Gemini habis di semua model"}
 }

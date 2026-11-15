@@ -2129,6 +2129,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Angka di screenshot ini tidak cocok untuk {asset}. Silakan isi sendiri.'**
   String screenshotUnusableMessage(String asset);
+
+  /// Pesan saat kuota harian Gemini habis di semua model
+  ///
+  /// In id, this message translates to:
+  /// **'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.'**
+  String get screenshotQuotaMessage;
 }
 
 class _AppLocalizationsDelegate

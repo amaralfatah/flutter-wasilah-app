@@ -172,7 +172,10 @@ class _ScreenshotFillButtonState extends ConsumerState<ScreenshotFillButton> {
       } else {
         _show(l10n.screenshotFilledMessage, isError: false);
       }
-    } on ScreenshotReadException catch (_) {
+    } on ScreenshotQuotaException catch (_) {
+      _show(l10n.screenshotQuotaMessage, isError: true);
+    } on ScreenshotReadException catch (error) {
+      debugPrint('Baca screenshot gagal: ${error.message}');
       _show(l10n.screenshotReadFailedMessage, isError: true);
     } finally {
       if (mounted) {
