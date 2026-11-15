@@ -1182,6 +1182,38 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get assetSearchButton => 'Cari saham, ETF, atau kripto';
+
+  @override
+  String get assetSearchButtonHint =>
+      'Nama, kode, dan simbol akan terisi sendiri.';
+
+  @override
+  String get assetSearchHint => 'Ketik kode atau nama, mis. BBCA atau Bitcoin';
+
+  @override
+  String get assetSearchIntro =>
+      'Cari saham, indeks, ETF, atau kripto yang ingin Anda tambahkan.';
+
+  @override
+  String get assetSearchEmptyMessage =>
+      'Tidak ada aset yang cocok. Coba kata lain, atau isi datanya sendiri di form.';
+
+  @override
+  String get assetSearchFailedMessage =>
+      'Pencarian butuh koneksi internet. Coba lagi, atau isi datanya sendiri di form.';
+
+  @override
   String get screenshotQuotaMessage =>
       'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.';
+
+  @override
+  String get assetSearchTabAll => 'Semua';
+
+  @override
+  String get hideSmallHoldingsLabel => 'Sembunyikan aset di bawah 1 USD';
+
+  @override
+  String get hideSmallHoldingsSubtitle =>
+      'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.';
 }

@@ -4,6 +4,8 @@ import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/validators.dart';
 import 'package:flutter_wasilah_app/features/market/data/market_symbol_suggestion.dart';
+import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
+import 'package:flutter_wasilah_app/features/market/presentation/pages/asset_search_page.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/asset_management_controller.dart';
@@ -32,6 +34,7 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
   final _codeController = TextEditingController();
   final _marketSymbolController = TextEditingController();
   AssetCategory _category = AssetCategory.other;
+  Key _categoryFieldKey = UniqueKey();
   bool _didPopulate = false;
 
   // Prefill simbol Yahoo berhenti begitu user pernah mengetik di field itu
@@ -88,6 +91,22 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         children: [
+          if (!_isEditing) ...[
+            OutlinedButton.icon(
+              onPressed: submitState.isLoading ? null : _searchAsset,
+              icon: const Icon(Icons.search),
+              label: Text(l10n.assetSearchButton),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.assetSearchButtonHint,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
           AppTextField(
             label: l10n.assetNameLabel,
             controller: _nameController,
@@ -115,6 +134,7 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppSelectField<AssetCategory>(
+            key: _categoryFieldKey,
             label: l10n.commonCategoryLabel,
             initialValue: _category,
             options: [
@@ -177,6 +197,27 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
     }
     final suggestion = suggestMarketSymbol(_category, _codeController.text);
     _marketSymbolController.text = suggestion ?? '';
+  }
+
+  /// Buka pencarian saham & kripto; hasil yang dipilih mengisi nama, kode,
+  /// kategori, dan simbol. Semua field tetap bisa diubah sesudahnya.
+  Future<void> _searchAsset() async {
+    final result = await Navigator.of(context).push<MarketSearchResult>(
+      MaterialPageRoute(builder: (_) => const AssetSearchPage()),
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _nameController.text = result.name;
+      _codeController.text = result.code;
+      _marketSymbolController.text = result.symbol;
+      _category = result.category;
+      // Simbol dari pencarian sudah pasti; jangan ditimpa tebakan prefill.
+      _marketSymbolEditedByUser = true;
+      // AppSelectField memakai initialValue, jadi perlu dibangun ulang.
+      _categoryFieldKey = UniqueKey();
+    });
   }
 
   Future<void> _submit(Asset? editingAsset) async {

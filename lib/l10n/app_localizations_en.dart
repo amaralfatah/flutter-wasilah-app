@@ -1200,6 +1200,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assetSearchButton => 'Search stocks, ETFs, or crypto';
+
+  @override
+  String get assetSearchButtonHint =>
+      'The name, code, and symbol are filled in for you.';
+
+  @override
+  String get assetSearchHint => 'Type a code or name, e.g. BBCA or Bitcoin';
+
+  @override
+  String get assetSearchIntro =>
+      'Search for the stock, index, ETF, or crypto you want to add.';
+
+  @override
+  String get assetSearchEmptyMessage =>
+      'No matching assets. Try another word, or fill in the form yourself.';
+
+  @override
+  String get assetSearchFailedMessage =>
+      'Search needs an internet connection. Try again, or fill in the form yourself.';
+
+  @override
   String get screenshotQuotaMessage =>
       'You\'ve used up today\'s screenshot reads. Fill in the numbers yourself, or try again tomorrow.';
+
+  @override
+  String get assetSearchTabAll => 'All';
+
+  @override
+  String get hideSmallHoldingsLabel => 'Hide assets under 1 USD';
+
+  @override
+  String get hideSmallHoldingsSubtitle =>
+      'Assets worth less than 1 USD won\'t show in your Portfolio list. They still count toward your total.';
 }

@@ -2130,11 +2130,65 @@ abstract class AppLocalizations {
   /// **'Angka di screenshot ini tidak cocok untuk {asset}. Silakan isi sendiri.'**
   String screenshotUnusableMessage(String asset);
 
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Cari saham, ETF, atau kripto'**
+  String get assetSearchButton;
+
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Nama, kode, dan simbol akan terisi sendiri.'**
+  String get assetSearchButtonHint;
+
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik kode atau nama, mis. BBCA atau Bitcoin'**
+  String get assetSearchHint;
+
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Cari saham, indeks, ETF, atau kripto yang ingin Anda tambahkan.'**
+  String get assetSearchIntro;
+
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada aset yang cocok. Coba kata lain, atau isi datanya sendiri di form.'**
+  String get assetSearchEmptyMessage;
+
+  /// Pencarian saham & kripto di form aset
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian butuh koneksi internet. Coba lagi, atau isi datanya sendiri di form.'**
+  String get assetSearchFailedMessage;
+
   /// Pesan saat kuota harian Gemini habis di semua model
   ///
   /// In id, this message translates to:
   /// **'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.'**
   String get screenshotQuotaMessage;
+
+  /// Tab semua hasil di halaman cari aset
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get assetSearchTabAll;
+
+  /// Label switch sembunyikan holding bernilai kecil di Setelan
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan aset di bawah 1 USD'**
+  String get hideSmallHoldingsLabel;
+
+  /// Penjelasan switch sembunyikan holding bernilai kecil
+  ///
+  /// In id, this message translates to:
+  /// **'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.'**
+  String get hideSmallHoldingsSubtitle;
 }
 
 class _AppLocalizationsDelegate

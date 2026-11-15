@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
+import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
+import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:http/http.dart' as http;
 
 /// Klien untuk endpoint chart Yahoo Finance yang tidak resmi. Seluruh
@@ -18,6 +20,8 @@ class YahooFinanceClient {
   final DateTime Function() _clock;
 
   static const _baseUrl = 'https://query1.finance.yahoo.com/v8/finance/chart';
+  static const _searchUrl =
+      'https://query1.finance.yahoo.com/v1/finance/search';
   static const _timeout = Duration(seconds: 10);
   static const _userAgent =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -115,6 +119,126 @@ class YahooFinanceClient {
     );
 
     return (quote: quote, series: series);
+  }
+
+  /// Cari saham dan kripto lewat endpoint pencarian Yahoo. Hasil selain
+  /// saham (`EQUITY`) dan kripto (`CRYPTOCURRENCY`) dibuang; saham IDX
+  /// (`.JK`) diletakkan paling atas. Gagal jaringan atau bentuk response
+  /// yang tak terduga menjadi [MarketDataUnavailableException].
+  Future<List<MarketSearchResult>> search(String query) async {
+    var trimmed = query.trim();
+    // Yahoo tidak mengenal sebutan "IHSG"; padanannya `^JKSE`.
+    if (trimmed.toUpperCase() == 'IHSG') {
+      trimmed = '^JKSE';
+    }
+    if (trimmed.isEmpty) {
+      return const [];
+    }
+
+    final uri = Uri.parse(_searchUrl).replace(
+      queryParameters: {
+        'q': trimmed,
+        'quotesCount': '15',
+        'newsCount': '0',
+        'listsCount': '0',
+      },
+    );
+
+    final http.Response response;
+    try {
+      response = await _httpClient
+          .get(uri, headers: {'User-Agent': _userAgent})
+          .timeout(_timeout);
+    } on Exception catch (_) {
+      throw const MarketDataUnavailableException();
+    }
+    if (response.statusCode != HttpStatus.ok) {
+      throw const MarketDataUnavailableException();
+    }
+
+    final Object? body;
+    try {
+      body = jsonDecode(response.body);
+    } on FormatException {
+      throw const MarketDataUnavailableException();
+    }
+    final quotes = _mapOf(body)?['quotes'];
+    if (quotes is! List) {
+      throw const MarketDataUnavailableException();
+    }
+
+    final results = <MarketSearchResult>[
+      for (final raw in quotes) ?_searchResultOf(_mapOf(raw)),
+    ];
+    // sort stabil: urutan relevansi Yahoo tetap terjaga di dalam grup.
+    final idx = results.where((r) => r.symbol.endsWith('.JK'));
+    final others = results.where((r) => !r.symbol.endsWith('.JK'));
+    return [...idx, ...others];
+  }
+
+  static MarketSearchResult? _searchResultOf(Map<String, dynamic>? quote) {
+    final symbol = quote?['symbol'];
+    if (quote == null || symbol is! String || symbol.trim().isEmpty) {
+      return null;
+    }
+    final category = switch (quote['quoteType']) {
+      'EQUITY' => AssetCategory.stock,
+      'CRYPTOCURRENCY' => AssetCategory.crypto,
+      'ETF' || 'INDEX' => AssetCategory.indexEtf,
+      _ => null,
+    };
+    if (category == null) {
+      return null;
+    }
+
+    final upperSymbol = symbol.trim().toUpperCase();
+    final longName = quote['longname'];
+    final shortName = quote['shortname'];
+    var name = longName is String && longName.trim().isNotEmpty
+        ? longName.trim()
+        : shortName is String && shortName.trim().isNotEmpty
+        ? shortName.trim()
+        : upperSymbol;
+
+    final String code;
+    if (category == AssetCategory.crypto) {
+      // `BTC-USD` -> kode `BTC`; nama "Bitcoin USD" -> "Bitcoin".
+      final dash = upperSymbol.indexOf('-');
+      code = dash > 0 ? upperSymbol.substring(0, dash) : upperSymbol;
+      if (dash > 0) {
+        final quoteCurrency = upperSymbol.substring(dash + 1);
+        final suffix = ' $quoteCurrency';
+        if (name.toUpperCase().endsWith(suffix) &&
+            name.length > suffix.length) {
+          name = name.substring(0, name.length - suffix.length);
+        }
+      }
+    } else {
+      // `BBCA.JK` -> `BBCA`; simbol bursa lain dipertahankan apa adanya
+      // kecuali akhiran bursanya.
+      // Indeks: `^JKSE` -> `JKSE`.
+      final bare = upperSymbol.startsWith('^')
+          ? upperSymbol.substring(1)
+          : upperSymbol;
+      final dot = bare.indexOf('.');
+      code = dot > 0 ? bare.substring(0, dot) : bare;
+      // "PT Bank Central Asia Tbk" -> "Bank Central Asia Tbk", seperti
+      // nama emiten di Stockbit.
+      if (name.startsWith('PT ') && name.length > 3) {
+        name = name.substring(3);
+      }
+    }
+
+    final exchange = quote['exchDisp'];
+    return MarketSearchResult(
+      symbol: upperSymbol,
+      name: name,
+      code: code,
+      category: category,
+      exchange: exchange is String && exchange.trim().isNotEmpty
+          ? exchange.trim()
+          : null,
+    );
   }
 
   /// Mata uang dari `meta.currency`. Tanpa mata uang, harga tidak bisa

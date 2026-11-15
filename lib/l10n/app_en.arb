@@ -493,5 +493,14 @@
   "screenshotPickFailedMessage": "Couldn't open your gallery. Please try again.",
   "screenshotPartlyFilledMessage": "Some numbers are filled in. {feedback}",
   "screenshotUnusableMessage": "The numbers in this screenshot don't fit {asset}. Please fill them in yourself.",
-  "screenshotQuotaMessage": "You've used up today's screenshot reads. Fill in the numbers yourself, or try again tomorrow."
+  "assetSearchButton": "Search stocks, ETFs, or crypto",
+  "assetSearchButtonHint": "The name, code, and symbol are filled in for you.",
+  "assetSearchHint": "Type a code or name, e.g. BBCA or Bitcoin",
+  "assetSearchIntro": "Search for the stock, index, ETF, or crypto you want to add.",
+  "assetSearchEmptyMessage": "No matching assets. Try another word, or fill in the form yourself.",
+  "assetSearchFailedMessage": "Search needs an internet connection. Try again, or fill in the form yourself.",
+  "screenshotQuotaMessage": "You've used up today's screenshot reads. Fill in the numbers yourself, or try again tomorrow.",
+  "assetSearchTabAll": "All",
+  "hideSmallHoldingsLabel": "Hide assets under 1 USD",
+  "hideSmallHoldingsSubtitle": "Assets worth less than 1 USD won't show in your Portfolio list. They still count toward your total."
 }

@@ -1,11 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/database/app_database.dart';
 import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
+import 'package:flutter_wasilah_app/features/market/data/asset_logo_repository.dart';
 import 'package:flutter_wasilah_app/features/market/data/market_repository.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
+import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
 import 'package:flutter_wasilah_app/features/market/data/yahoo_finance_client.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 final httpClientProvider = Provider<http.Client>((ref) {
   final client = http.Client();
@@ -49,6 +54,29 @@ final AutoDisposeFutureProviderFamily<double, String> fxRateToIdrProvider =
         marketQuoteProvider('${normalized}IDR=X').future,
       );
       return result.quote.price;
+    });
+
+/// Hasil pencarian saham & kripto untuk `query`. Tidak di-cache ke
+/// database: pencarian memang butuh koneksi internet.
+final AutoDisposeFutureProviderFamily<List<MarketSearchResult>, String>
+marketSearchProvider = FutureProvider.autoDispose
+    .family<List<MarketSearchResult>, String>((ref, query) {
+      return ref.watch(yahooFinanceClientProvider).search(query);
+    });
+
+final assetLogoRepositoryProvider = Provider<AssetLogoRepository>((ref) {
+  return AssetLogoRepository(
+    ref.watch(httpClientProvider),
+    directory: getApplicationSupportDirectory,
+  );
+});
+
+/// File logo untuk simbol pasar, atau `null` (pakai ikon kategori).
+/// `autoDispose`: logo yang gagal diunduh saat offline dicoba lagi saat
+/// layar dibuka berikutnya; logo yang sudah tersimpan dibaca dari file.
+final AutoDisposeFutureProviderFamily<File?, String> assetLogoProvider =
+    FutureProvider.autoDispose.family<File?, String>((ref, symbol) {
+      return ref.watch(assetLogoRepositoryProvider).logoFor(symbol);
     });
 
 typedef ChartArgs = ({String symbol, ChartRange range});

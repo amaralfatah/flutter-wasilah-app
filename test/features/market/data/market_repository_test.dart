@@ -7,6 +7,7 @@ import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
 import 'package:flutter_wasilah_app/features/market/data/market_repository.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
+import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
 import 'package:flutter_wasilah_app/features/market/data/yahoo_finance_client.dart';
 import 'package:http/http.dart' as http;
@@ -252,4 +253,7 @@ class _FakeYahooFinanceClient implements YahooFinanceClient {
   ) {
     return _handler(symbol, range);
   }
+
+  @override
+  Future<List<MarketSearchResult>> search(String query) async => const [];
 }

@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 
 /// Logo per simbol pasar (prefix sebelum `.`, mis. `BMRI.JK` -> `bmri`).
-/// Ditambah manual seiring aset baru; di luar daftar ini jatuh ke
-/// [AssetCategoryIcon] biasa (icon kategori).
+/// Logo bawaan ini didahulukan; aset lain memakai logo unduhan
+/// ([assetLogoProvider]) dan jatuh ke icon kategori bila tidak ada.
 const Map<String, String> _logoAssetBySymbol = {
   'BMRI': 'assets/logos/bmri.svg',
   'BTC': 'assets/logos/btc.svg',
   'SPY': 'assets/logos/spy.svg',
 };
 
-class AssetCategoryIcon extends StatelessWidget {
+class AssetCategoryIcon extends ConsumerWidget {
   const AssetCategoryIcon({
     required this.category,
     super.key,
@@ -31,7 +33,7 @@ class AssetCategoryIcon extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Tanpa logo: lingkaran abu netral dengan ikon kategori, supaya warna
     // tetap tenang seperti Stockbit (warna hanya untuk naik/turun).
     final colorScheme = Theme.of(context).colorScheme;
@@ -42,20 +44,43 @@ class AssetCategoryIcon extends StatelessWidget {
         ? Colors.white
         : Colors.black87;
 
-    final logoAsset = _logoAssetForSymbol(marketSymbol);
+    final fallback = CircleAvatar(
+      radius: radius,
+      backgroundColor: background,
+      foregroundColor: foreground,
+      child: Icon(_iconForCategory(category), size: radius),
+    );
 
-    // Logo brand didesain untuk latar putih; paksa putih terlepas dari tema
-    // agar warna aslinya (mis. biru Mandiri, oranye BTC) tidak bentrok.
+    final symbol = marketSymbol;
+    final logoAsset = _logoAssetForSymbol(symbol);
+    if (logoAsset != null) {
+      return _logoCircle(SvgPicture.asset(logoAsset));
+    }
+    if (symbol == null || symbol.trim().isEmpty) {
+      return fallback;
+    }
+
+    // Selama logo diunduh, atau bila tidak ada, ikon kategori tetap tampil.
+    final logoFile = ref.watch(assetLogoProvider(symbol)).valueOrNull;
+    if (logoFile == null) {
+      return fallback;
+    }
+    return _logoCircle(
+      Image.file(
+        logoFile,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => fallback,
+      ),
+    );
+  }
+
+  // Logo brand didesain untuk latar putih; paksa putih terlepas dari tema
+  // agar warna aslinya (mis. biru Mandiri, oranye BTC) tidak bentrok.
+  Widget _logoCircle(Widget logo) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: logoAsset != null ? Colors.white : background,
-      foregroundColor: foreground,
-      child: logoAsset != null
-          ? Padding(
-              padding: EdgeInsets.all(radius * 0.2),
-              child: SvgPicture.asset(logoAsset),
-            )
-          : Icon(_iconForCategory(category), size: radius),
+      backgroundColor: Colors.white,
+      child: Padding(padding: EdgeInsets.all(radius * 0.2), child: logo),
     );
   }
 
