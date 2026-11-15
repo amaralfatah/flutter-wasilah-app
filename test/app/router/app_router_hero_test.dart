@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_wasilah_app/core/router/app_router.dart';
 import 'package:flutter_wasilah_app/core/router/route_names.dart';
+import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/mock_portfolio_repository.dart';
 
@@ -14,9 +16,12 @@ void main() {
   testWidgets('navigating to asset detail does not throw hero tag conflicts', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
     final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
     final container = ProviderContainer(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
         portfolioRepositoryProvider.overrideWithValue(repository),
         assetRepositoryProvider.overrideWithValue(repository),
       ],

@@ -163,8 +163,9 @@ void main() {
     await tester.pumpAndSettle();
     // Master aset dikelola dari Setelan, terpisah dari tab Portofolio.
     expect(find.text('Daftar aset'), findsOneWidget);
+    // ListView lazy: baris paling bawah baru dibangun setelah digulir.
+    await tester.scrollUntilVisible(find.text('Tentang aplikasi'), 200);
     expect(find.text('Tentang aplikasi'), findsOneWidget);
-    await tester.ensureVisible(find.text('Tentang aplikasi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tentang aplikasi'));
     await tester.pumpAndSettle();
@@ -216,6 +217,16 @@ class _FakePreferencesService implements PreferencesService {
   @override
   Future<void> writeAutoRecordMarketValues({required bool enabled}) async {
     _autoRecordMarketValues = enabled;
+  }
+
+  bool _hideSmallHoldings = false;
+
+  @override
+  bool readHideSmallHoldings() => _hideSmallHoldings;
+
+  @override
+  Future<void> writeHideSmallHoldings({required bool enabled}) async {
+    _hideSmallHoldings = enabled;
   }
 
   ThemeMode _themeMode = ThemeMode.system;

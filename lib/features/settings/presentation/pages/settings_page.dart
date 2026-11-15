@@ -6,6 +6,7 @@ import 'package:flutter_wasilah_app/core/router/route_names.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/features/backup/presentation/widgets/backup_section.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/auto_market_record_provider.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:flutter_wasilah_app/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:flutter_wasilah_app/features/settings/providers/locale_provider.dart';
 import 'package:flutter_wasilah_app/features/settings/providers/theme_mode_provider.dart';
@@ -27,6 +28,8 @@ class SettingsPage extends ConsumerWidget {
     final autoRecordController = ref.read(
       autoRecordMarketValuesProvider.notifier,
     );
+    final hideSmall = ref.watch(hideSmallHoldingsProvider);
+    final hideSmallController = ref.read(hideSmallHoldingsProvider.notifier);
     final l10n = context.l10n;
 
     return Scaffold(
@@ -68,6 +71,20 @@ class SettingsPage extends ConsumerWidget {
             ),
             onTap: () => unawaited(
               autoRecordController.setEnabled(enabled: !autoRecord),
+            ),
+          ),
+          const SettingsDivider(),
+          SettingsTile(
+            icon: Icons.visibility_off_outlined,
+            title: l10n.hideSmallHoldingsLabel,
+            subtitle: l10n.hideSmallHoldingsSubtitle,
+            trailing: Switch(
+              value: hideSmall,
+              onChanged: (enabled) =>
+                  unawaited(hideSmallController.setEnabled(enabled: enabled)),
+            ),
+            onTap: () => unawaited(
+              hideSmallController.setEnabled(enabled: !hideSmall),
             ),
           ),
           SettingsSectionHeader(l10n.settingsBackupSection),

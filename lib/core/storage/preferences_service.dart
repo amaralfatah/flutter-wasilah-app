@@ -36,6 +36,12 @@ abstract interface class PreferencesService {
   bool readAutoRecordMarketValues();
 
   Future<void> writeAutoRecordMarketValues({required bool enabled});
+
+  /// Sembunyikan holding bernilai di bawah 1 USD dari daftar portofolio;
+  /// bawaan nonaktif.
+  bool readHideSmallHoldings();
+
+  Future<void> writeHideSmallHoldings({required bool enabled});
 }
 
 class SharedPreferencesService implements PreferencesService {
@@ -49,6 +55,7 @@ class SharedPreferencesService implements PreferencesService {
   static const _localeKey = 'locale';
   static const _displayCurrencyKeyPrefix = 'display_currency_';
   static const _autoRecordMarketValuesKey = 'auto_record_market_values';
+  static const _hideSmallHoldingsKey = 'hide_small_holdings';
 
   final SharedPreferences _preferences;
 
@@ -157,6 +164,14 @@ class SharedPreferencesService implements PreferencesService {
   @override
   Future<void> writeAutoRecordMarketValues({required bool enabled}) =>
       _preferences.setBool(_autoRecordMarketValuesKey, enabled);
+
+  @override
+  bool readHideSmallHoldings() =>
+      _preferences.getBool(_hideSmallHoldingsKey) ?? false;
+
+  @override
+  Future<void> writeHideSmallHoldings({required bool enabled}) =>
+      _preferences.setBool(_hideSmallHoldingsKey, enabled);
 }
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {

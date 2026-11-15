@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/router/route_names.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
+import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
@@ -89,6 +91,12 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
     final marketRecords = ref.watch(marketValueRecordsProvider);
     final isSaving = ref.watch(updateAssetValueControllerProvider).isLoading;
     final pendingMarketCount = ref.watch(pendingMarketRecordsProvider).length;
+    // Batas 1 USD dalam IDR (nilai holding disimpan IDR). Kurs hanya diambil
+    // bila setelannya aktif; tanpa kurs (offline, gagal) tidak ada yang
+    // disembunyikan.
+    final smallHoldingThreshold = ref.watch(hideSmallHoldingsProvider)
+        ? ref.watch(fxRateToIdrProvider('USD')).valueOrNull
+        : null;
     final l10n = context.l10n;
 
     return Scaffold(
@@ -149,8 +157,14 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
 
           // Holding bernilai 0 (sudah dijual/habis) dipisah supaya tidak
           // menyesaki list aktif, tapi datanya tetap tersimpan.
+          // Holding di bawah 1 USD ikut disembunyikan bila setelannya aktif.
           final activeAssets = filteredAssets
-              .where((asset) => asset.currentValue != 0)
+              .where(
+                (asset) =>
+                    asset.currentValue != 0 &&
+                    (smallHoldingThreshold == null ||
+                        asset.currentValue.abs() >= smallHoldingThreshold),
+              )
               .toList(growable: false);
           final archivedAssets = filteredAssets
               .where((asset) => asset.currentValue == 0)
