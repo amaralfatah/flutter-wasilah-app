@@ -8,11 +8,14 @@ import 'package:flutter_wasilah_app/features/backup/data/backup_snapshot.dart';
 void main() {
   group('BackupSnapshotService', () {
     late Directory tempDirectory;
-    const service = BackupSnapshotService();
+    late BackupSnapshotService service;
 
     setUp(() async {
       tempDirectory = await Directory.systemTemp.createTemp(
         'wasilah_snapshot_test_',
+      );
+      service = BackupSnapshotService(
+        tempDirectory: () async => tempDirectory,
       );
     });
 

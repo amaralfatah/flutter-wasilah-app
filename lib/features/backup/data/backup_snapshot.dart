@@ -6,10 +6,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
 class BackupSnapshotService {
-  const BackupSnapshotService();
+  const BackupSnapshotService({
+    Future<Directory> Function() tempDirectory = getTemporaryDirectory,
+  }) : _tempDirectory = tempDirectory;
+
+  /// Folder tempat snapshot ditulis. Bisa diganti di test, karena
+  /// `path_provider` tidak tersedia tanpa platform.
+  final Future<Directory> Function() _tempDirectory;
 
   Future<File> createSnapshot(AppDatabase database) async {
-    final tempDir = await getTemporaryDirectory();
+    final tempDir = await _tempDirectory();
     final snapshotPath = p.join(
       tempDir.path,
       'wasilah_backup_${DateTime.now().millisecondsSinceEpoch}.sqlite',
