@@ -1141,7 +1141,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get autoRecordMarketValuesSubtitle =>
-      'Nilai saham, kripto, dan ETF dicatat sekali sebulan saat Anda membuka app.';
+      'Saham, kripto, dan ETF dicatat bulanan saat aplikasi dibuka.';
 
   @override
   String autoRecordMarketValuesSuccess(int count) {
@@ -1215,7 +1215,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hideSmallHoldingsSubtitle =>
-      'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.';
+      'Disembunyikan dari daftar Portofolio, tetap dihitung dalam total.';
 
   @override
   String get hiddenBalanceSemantic => 'disembunyikan';

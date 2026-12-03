@@ -2073,7 +2073,7 @@ abstract class AppLocalizations {
   /// Penjelasan switch catat nilai pasar otomatis
   ///
   /// In id, this message translates to:
-  /// **'Nilai saham, kripto, dan ETF dicatat sekali sebulan saat Anda membuka app.'**
+  /// **'Saham, kripto, dan ETF dicatat bulanan saat aplikasi dibuka.'**
   String get autoRecordMarketValuesSubtitle;
 
   /// Snackbar setelah nilai pasar dicatat otomatis
@@ -2187,7 +2187,7 @@ abstract class AppLocalizations {
   /// Penjelasan switch sembunyikan holding bernilai kecil
   ///
   /// In id, this message translates to:
-  /// **'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.'**
+  /// **'Disembunyikan dari daftar Portofolio, tetap dihitung dalam total.'**
   String get hideSmallHoldingsSubtitle;
 
   /// Kata pengganti nominal uang pada pembaca layar saat mode sembunyikan saldo aktif

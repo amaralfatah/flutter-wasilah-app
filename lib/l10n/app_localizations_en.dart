@@ -1154,12 +1154,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get autoRecordMarketValuesLabel =>
-      'Record market values automatically';
+  String get autoRecordMarketValuesLabel => 'Auto-record market values';
 
   @override
   String get autoRecordMarketValuesSubtitle =>
-      'Stock, crypto, and ETF values are recorded once a month when you open the app.';
+      'Records stocks, crypto, and ETFs monthly on app launch.';
 
   @override
   String autoRecordMarketValuesSuccess(int count) {
@@ -1233,7 +1232,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideSmallHoldingsSubtitle =>
-      'Assets worth less than 1 USD won\'t show in your Portfolio list. They still count toward your total.';
+      'Hidden from the Portfolio list, still included in totals.';
 
   @override
   String get hiddenBalanceSemantic => 'hidden';

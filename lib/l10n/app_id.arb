@@ -825,7 +825,7 @@
   "@convertedAtTodayRateNote": {"description": "Keterangan di kartu metrik saat angka dikonversi ke mata uang lain", "placeholders": {"currency": {"type": "String"}, "rate": {"type": "String"}}},
   "autoRecordMarketValuesLabel": "Catat nilai pasar otomatis",
   "@autoRecordMarketValuesLabel": {"description": "Label switch catat nilai pasar otomatis di Setelan"},
-  "autoRecordMarketValuesSubtitle": "Nilai saham, kripto, dan ETF dicatat sekali sebulan saat Anda membuka app.",
+  "autoRecordMarketValuesSubtitle": "Saham, kripto, dan ETF dicatat bulanan saat aplikasi dibuka.",
   "@autoRecordMarketValuesSubtitle": {"description": "Penjelasan switch catat nilai pasar otomatis"},
   "autoRecordMarketValuesSuccess": "Nilai pasar {count} aset untuk bulan ini sudah dicatat otomatis",
   "@autoRecordMarketValuesSuccess": {"description": "Snackbar setelah nilai pasar dicatat otomatis", "placeholders": {"count": {"type": "int"}}},
@@ -863,7 +863,7 @@
   "@assetSearchTabAll": {"description": "Tab semua hasil di halaman cari aset"},
   "hideSmallHoldingsLabel": "Sembunyikan aset di bawah 1 USD",
   "@hideSmallHoldingsLabel": {"description": "Label switch sembunyikan holding bernilai kecil di Setelan"},
-  "hideSmallHoldingsSubtitle": "Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.",
+  "hideSmallHoldingsSubtitle": "Disembunyikan dari daftar Portofolio, tetap dihitung dalam total.",
   "@hideSmallHoldingsSubtitle": {"description": "Penjelasan switch sembunyikan holding bernilai kecil"},
   "hiddenBalanceSemantic": "disembunyikan",
   "@hiddenBalanceSemantic": {"description": "Kata pengganti nominal uang pada pembaca layar saat mode sembunyikan saldo aktif"}
