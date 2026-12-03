@@ -2195,6 +2195,240 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'disembunyikan'**
   String get hiddenBalanceSemantic;
+
+  /// Tooltip tombol bagikan di AppBar
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get shareActionTooltip;
+
+  /// Label tombol utama bagikan di sheet preview
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get shareButtonLabel;
+
+  /// Label tombol simpan kartu ke galeri di sheet preview
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get shareSaveButtonLabel;
+
+  /// Snackbar setelah kartu berhasil disimpan ke galeri
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu disimpan ke galeri.'**
+  String get shareSavedMessage;
+
+  /// Snackbar saat simpan ke galeri gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan ke galeri. Coba lagi.'**
+  String get shareSaveFailedMessage;
+
+  /// Snackbar saat izin penyimpanan galeri ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Izin galeri ditolak. Aktifkan di pengaturan perangkat.'**
+  String get shareSavePermissionDeniedMessage;
+
+  /// Judul sheet preview kartu bagikan
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kartu'**
+  String get shareSheetTitle;
+
+  /// Snackbar saat gagal mengekspor atau membagikan kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan gambar. Coba lagi.'**
+  String get shareFailedMessage;
+
+  /// Tab jenis kartu performa portofolio
+  ///
+  /// In id, this message translates to:
+  /// **'Performa'**
+  String get shareTabPerformance;
+
+  /// Tab jenis kartu alokasi per kategori
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get shareTabByCategory;
+
+  /// Tab jenis kartu alokasi per aset
+  ///
+  /// In id, this message translates to:
+  /// **'Aset'**
+  String get shareTabByAsset;
+
+  /// Opsi ukuran kartu kecil 16:10
+  ///
+  /// In id, this message translates to:
+  /// **'Kecil'**
+  String get shareSizeSmall;
+
+  /// Opsi ukuran kartu besar 73:100
+  ///
+  /// In id, this message translates to:
+  /// **'Besar'**
+  String get shareSizeLarge;
+
+  /// Switch tampilkan nominal uang pada kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan nominal'**
+  String get shareShowNominalLabel;
+
+  /// Judul kartu share performa portofolio
+  ///
+  /// In id, this message translates to:
+  /// **'Performa Portofolio'**
+  String get sharePerfTitle;
+
+  /// Label periode sepanjang waktu di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Sepanjang waktu'**
+  String get shareAllTimeLabel;
+
+  /// Label angka utama return di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Return'**
+  String get shareReturnLabel;
+
+  /// Subjudul sejak bulan mulai investasi di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Sejak {monthYear}'**
+  String shareSinceLabel(String monthYear);
+
+  /// Subjudul mulai beli aset di kartu share satu aset
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai beli {monthYear}'**
+  String shareBuyingSinceLabel(String monthYear);
+
+  /// Label kolom modal di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Modal'**
+  String get shareInvestedLabel;
+
+  /// Label kolom nilai kini di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai kini'**
+  String get shareCurrentValueLabel;
+
+  /// Label untung di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Untung'**
+  String get shareProfitLabel;
+
+  /// Label rugi di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Rugi'**
+  String get shareLossLabel;
+
+  /// Label lama investasi di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Lama investasi'**
+  String get shareDurationLabel;
+
+  /// Label jumlah aset di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Aset'**
+  String get shareAssetsLabel;
+
+  /// Label aset paling cuan di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Paling cuan'**
+  String get shareTopGainerLabel;
+
+  /// Label harga rata-rata beli di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Harga rata-rata'**
+  String get shareAvgPriceLabel;
+
+  /// Label harga kini di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Harga kini'**
+  String get shareCurrentPriceLabel;
+
+  /// Label porsi alokasi aset di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Porsi'**
+  String get shareWeightLabel;
+
+  /// Label nilai pasar aset di kartu share
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get shareValueLabel;
+
+  /// Judul kartu share alokasi per kategori
+  ///
+  /// In id, this message translates to:
+  /// **'Alokasi per Kategori'**
+  String get shareAllocCategoryTitle;
+
+  /// Judul kartu share alokasi per aset
+  ///
+  /// In id, this message translates to:
+  /// **'Alokasi per Aset'**
+  String get shareAllocAssetTitle;
+
+  /// Kata kategori di tengah donat alokasi
+  ///
+  /// In id, this message translates to:
+  /// **'kategori'**
+  String get shareCategoriesWord;
+
+  /// Kata aset di tengah donat alokasi
+  ///
+  /// In id, this message translates to:
+  /// **'aset'**
+  String get shareAssetsWord;
+
+  /// Label kelompok aset lainnya di kartu alokasi per aset
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya ({count})'**
+  String shareOthersLabel(int count);
+
+  /// Durasi investasi tahun dan bulan
+  ///
+  /// In id, this message translates to:
+  /// **'{years} thn {months} bln'**
+  String shareDurationYearsMonths(int years, int months);
+
+  /// Durasi investasi tahun genap
+  ///
+  /// In id, this message translates to:
+  /// **'{years} thn'**
+  String shareDurationYears(int years);
+
+  /// Durasi investasi kurang dari setahun
+  ///
+  /// In id, this message translates to:
+  /// **'{months} bln'**
+  String shareDurationMonths(int months);
+
+  /// Durasi investasi kurang dari sebulan
+  ///
+  /// In id, this message translates to:
+  /// **'< 1 bln'**
+  String get shareDurationUnderMonth;
 }
 
 class _AppLocalizationsDelegate

@@ -1219,4 +1219,134 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hiddenBalanceSemantic => 'disembunyikan';
+
+  @override
+  String get shareActionTooltip => 'Bagikan';
+
+  @override
+  String get shareButtonLabel => 'Bagikan';
+
+  @override
+  String get shareSaveButtonLabel => 'Simpan';
+
+  @override
+  String get shareSavedMessage => 'Kartu disimpan ke galeri.';
+
+  @override
+  String get shareSaveFailedMessage => 'Gagal menyimpan ke galeri. Coba lagi.';
+
+  @override
+  String get shareSavePermissionDeniedMessage =>
+      'Izin galeri ditolak. Aktifkan di pengaturan perangkat.';
+
+  @override
+  String get shareSheetTitle => 'Bagikan kartu';
+
+  @override
+  String get shareFailedMessage => 'Gagal membagikan gambar. Coba lagi.';
+
+  @override
+  String get shareTabPerformance => 'Performa';
+
+  @override
+  String get shareTabByCategory => 'Kategori';
+
+  @override
+  String get shareTabByAsset => 'Aset';
+
+  @override
+  String get shareSizeSmall => 'Kecil';
+
+  @override
+  String get shareSizeLarge => 'Besar';
+
+  @override
+  String get shareShowNominalLabel => 'Tampilkan nominal';
+
+  @override
+  String get sharePerfTitle => 'Performa Portofolio';
+
+  @override
+  String get shareAllTimeLabel => 'Sepanjang waktu';
+
+  @override
+  String get shareReturnLabel => 'Return';
+
+  @override
+  String shareSinceLabel(String monthYear) {
+    return 'Sejak $monthYear';
+  }
+
+  @override
+  String shareBuyingSinceLabel(String monthYear) {
+    return 'Mulai beli $monthYear';
+  }
+
+  @override
+  String get shareInvestedLabel => 'Modal';
+
+  @override
+  String get shareCurrentValueLabel => 'Nilai kini';
+
+  @override
+  String get shareProfitLabel => 'Untung';
+
+  @override
+  String get shareLossLabel => 'Rugi';
+
+  @override
+  String get shareDurationLabel => 'Lama investasi';
+
+  @override
+  String get shareAssetsLabel => 'Aset';
+
+  @override
+  String get shareTopGainerLabel => 'Paling cuan';
+
+  @override
+  String get shareAvgPriceLabel => 'Harga rata-rata';
+
+  @override
+  String get shareCurrentPriceLabel => 'Harga kini';
+
+  @override
+  String get shareWeightLabel => 'Porsi';
+
+  @override
+  String get shareValueLabel => 'Nilai';
+
+  @override
+  String get shareAllocCategoryTitle => 'Alokasi per Kategori';
+
+  @override
+  String get shareAllocAssetTitle => 'Alokasi per Aset';
+
+  @override
+  String get shareCategoriesWord => 'kategori';
+
+  @override
+  String get shareAssetsWord => 'aset';
+
+  @override
+  String shareOthersLabel(int count) {
+    return 'Lainnya ($count)';
+  }
+
+  @override
+  String shareDurationYearsMonths(int years, int months) {
+    return '$years thn $months bln';
+  }
+
+  @override
+  String shareDurationYears(int years) {
+    return '$years thn';
+  }
+
+  @override
+  String shareDurationMonths(int months) {
+    return '$months bln';
+  }
+
+  @override
+  String get shareDurationUnderMonth => '< 1 bln';
 }

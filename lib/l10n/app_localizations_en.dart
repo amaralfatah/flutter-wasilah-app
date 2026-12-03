@@ -1236,4 +1236,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiddenBalanceSemantic => 'hidden';
+
+  @override
+  String get shareActionTooltip => 'Share';
+
+  @override
+  String get shareButtonLabel => 'Share';
+
+  @override
+  String get shareSaveButtonLabel => 'Save';
+
+  @override
+  String get shareSavedMessage => 'Card saved to gallery.';
+
+  @override
+  String get shareSaveFailedMessage =>
+      'Couldn\'t save to gallery. Please try again.';
+
+  @override
+  String get shareSavePermissionDeniedMessage =>
+      'Gallery permission denied. Enable it in device settings.';
+
+  @override
+  String get shareSheetTitle => 'Share card';
+
+  @override
+  String get shareFailedMessage => 'Couldn\'t share image. Please try again.';
+
+  @override
+  String get shareTabPerformance => 'Performance';
+
+  @override
+  String get shareTabByCategory => 'Category';
+
+  @override
+  String get shareTabByAsset => 'Asset';
+
+  @override
+  String get shareSizeSmall => 'Small';
+
+  @override
+  String get shareSizeLarge => 'Large';
+
+  @override
+  String get shareShowNominalLabel => 'Show amounts';
+
+  @override
+  String get sharePerfTitle => 'Portfolio Performance';
+
+  @override
+  String get shareAllTimeLabel => 'All time';
+
+  @override
+  String get shareReturnLabel => 'Return';
+
+  @override
+  String shareSinceLabel(String monthYear) {
+    return 'Since $monthYear';
+  }
+
+  @override
+  String shareBuyingSinceLabel(String monthYear) {
+    return 'Buying since $monthYear';
+  }
+
+  @override
+  String get shareInvestedLabel => 'Invested';
+
+  @override
+  String get shareCurrentValueLabel => 'Current value';
+
+  @override
+  String get shareProfitLabel => 'Profit';
+
+  @override
+  String get shareLossLabel => 'Loss';
+
+  @override
+  String get shareDurationLabel => 'Investing for';
+
+  @override
+  String get shareAssetsLabel => 'Assets';
+
+  @override
+  String get shareTopGainerLabel => 'Top gainer';
+
+  @override
+  String get shareAvgPriceLabel => 'Avg. price';
+
+  @override
+  String get shareCurrentPriceLabel => 'Current price';
+
+  @override
+  String get shareWeightLabel => 'Weight';
+
+  @override
+  String get shareValueLabel => 'Value';
+
+  @override
+  String get shareAllocCategoryTitle => 'Allocation by Category';
+
+  @override
+  String get shareAllocAssetTitle => 'Allocation by Asset';
+
+  @override
+  String get shareCategoriesWord => 'categories';
+
+  @override
+  String get shareAssetsWord => 'assets';
+
+  @override
+  String shareOthersLabel(int count) {
+    return 'Others ($count)';
+  }
+
+  @override
+  String shareDurationYearsMonths(int years, int months) {
+    return '${years}y ${months}m';
+  }
+
+  @override
+  String shareDurationYears(int years) {
+    return '${years}y';
+  }
+
+  @override
+  String shareDurationMonths(int months) {
+    return '${months}m';
+  }
+
+  @override
+  String get shareDurationUnderMonth => '< 1m';
 }

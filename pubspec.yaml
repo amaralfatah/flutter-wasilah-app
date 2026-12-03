@@ -52,6 +52,8 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.39
   uuid: ^4.6.0
   image_picker: ^1.2.4
+  share_plus: ^13.3.1
+  gal: ^3.0.1
 
 dev_dependencies:
   flutter_test:
@@ -85,6 +87,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - assets/logos/
+    - assets/icon/logo-pakaya.svg
     # Berisi gemini.json (API key, diabaikan git); boleh tidak ada.
     - assets/secrets/
 

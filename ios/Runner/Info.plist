@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sararia Portfolio menyimpan kartu ringkasan portofolio ke galeri Anda.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Sararia Portfolio membuka screenshot pilihan Anda untuk mengisi angka transaksi.</string>
 	<key>UIApplicationSceneManifest</key>
