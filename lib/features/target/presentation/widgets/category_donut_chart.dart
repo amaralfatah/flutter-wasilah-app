@@ -1,25 +1,29 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 
 /// Cincin alokasi aktual dengan total nilai di tengahnya. Legenda tidak
 /// digambar di sini: daftar target di bawahnya memakai warna yang sama.
-class CategoryDonutChart extends StatelessWidget {
+class CategoryDonutChart extends ConsumerWidget {
   const CategoryDonutChart({required this.items, super.key});
 
   final List<TargetAllocationData> items;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final hide = ref.watch(hideBalanceProvider);
     final segments = items
         .where((item) => item.actualPercentage > 0)
         .toList(growable: false);
@@ -61,13 +65,15 @@ class CategoryDonutChart extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formatCurrency(totalValue),
-                      maxLines: 1,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                  BalanceVisibilityTap(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        hide ? maskedBalance : formatCurrency(totalValue),
+                        maxLines: 1,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

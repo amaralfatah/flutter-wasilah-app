@@ -8,6 +8,7 @@ import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_pos
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/features/target/presentation/widgets/target_allocation_item.dart';
 import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
 import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +32,7 @@ class TargetDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final targetItemsValue = ref.watch(targetAllocationItemsProvider);
     final assetsValue = ref.watch(positionListProvider);
+    final hide = ref.watch(hideBalanceProvider);
     final l10n = context.l10n;
 
     return Scaffold(
@@ -106,17 +109,25 @@ class TargetDetailPage extends ConsumerWidget {
                           label: item.differenceValue < 0
                               ? l10n.targetSummaryToAdd
                               : l10n.targetSummaryToTrim,
-                          value: formatCurrency(item.differenceValue.abs()),
+                          value: hide
+                              ? maskedBalance
+                              : formatCurrency(item.differenceValue.abs()),
+                          toggleBalanceOnTap: true,
                         ),
                       _TargetValueTile(
                         label: l10n.reasonableRangeTitle,
-                        value:
-                            '${formatCompactCurrency(item.lowerBoundValue)}'
-                            ' – ${formatCompactCurrency(item.upperBoundValue)}',
+                        value: hide
+                            ? maskedBalance
+                            : '${formatCompactCurrency(item.lowerBoundValue)}'
+                                  ' – '
+                                  '${formatCompactCurrency(
+                                    item.upperBoundValue,
+                                  )}',
                         subtitle:
                             '${_formatPercent(item.lowerBound)}'
                             ' – ${_formatPercent(item.upperBound)}',
                         onInfoTap: () => _showToleranceInfo(context, item),
+                        toggleBalanceOnTap: true,
                       ),
                     ],
                   ),
@@ -163,19 +174,23 @@ class TargetDetailPage extends ConsumerWidget {
 
 /// Kepala halaman ala detail saham Stockbit: nama tebal, keterangan abu,
 /// nominal besar, dan baris perubahan berwarna dengan panah; ikon di kanan.
-class _TargetHero extends StatelessWidget {
+class _TargetHero extends ConsumerWidget {
   const _TargetHero({required this.item});
 
   final TargetAllocationData item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final hide = ref.watch(hideBalanceProvider);
     final color = item.status == TargetStatus.onTrack
         ? theme.colorScheme.onSurfaceVariant
         : item.statusColor(context);
     final difference = item.differenceValue;
+    final differenceAmount = hide
+        ? maskedBalance
+        : formatSignedNumber(difference);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,48 +214,52 @@ class _TargetHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  formatCurrency(item.actualValue),
-                  style: theme.textTheme.headlineSmall,
+              BalanceVisibilityTap(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    hide ? maskedBalance : formatCurrency(item.actualValue),
+                    style: theme.textTheme.headlineSmall,
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  if (difference.round() != 0)
-                    Icon(
-                      difference > 0 ? Icons.north_east : Icons.south_east,
-                      size: 14,
-                      color: color,
-                    ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text:
-                                '${formatSignedNumber(difference)} '
-                                '(${formatSignedPercentage(
-                                  item.differencePercentage,
-                                )})',
-                            style: TextStyle(color: color),
-                          ),
-                          TextSpan(
-                            text: '  ${l10n.targetHeroFromTarget}',
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+              BalanceVisibilityTap(
+                child: Row(
+                  children: [
+                    if (difference.round() != 0)
+                      Icon(
+                        difference > 0 ? Icons.north_east : Icons.south_east,
+                        size: 14,
+                        color: color,
                       ),
-                      style: theme.textTheme.bodyMedium,
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text:
+                                  '$differenceAmount '
+                                  '(${formatSignedPercentage(
+                                    item.differencePercentage,
+                                  )})',
+                              style: TextStyle(color: color),
+                            ),
+                            TextSpan(
+                              text: '  ${l10n.targetHeroFromTarget}',
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -257,14 +276,15 @@ class _TargetHero extends StatelessWidget {
 
 /// Ringkasan ala kartu akun Stockbit: nilai target, alokasi aktual, dan
 /// selisih alokasi.
-class _TargetSummaryCard extends StatelessWidget {
+class _TargetSummaryCard extends ConsumerWidget {
   const _TargetSummaryCard({required this.item});
 
   final TargetAllocationData item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final hide = ref.watch(hideBalanceProvider);
     final differenceColor = item.status == TargetStatus.onTrack
         ? null
         : item.statusColor(context);
@@ -277,9 +297,11 @@ class _TargetSummaryCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SummaryMetric(
-              label: l10n.targetValueLabel,
-              value: formatNumber(item.targetValue),
+            child: BalanceVisibilityTap(
+              child: SummaryMetric(
+                label: l10n.targetValueLabel,
+                value: hide ? maskedBalance : formatNumber(item.targetValue),
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -312,6 +334,7 @@ class _TargetValueTile extends StatelessWidget {
     this.subtitle,
     this.valueColor,
     this.onInfoTap,
+    this.toggleBalanceOnTap = false,
   });
 
   final String label;
@@ -319,6 +342,7 @@ class _TargetValueTile extends StatelessWidget {
   final String? subtitle;
   final Color? valueColor;
   final VoidCallback? onInfoTap;
+  final bool toggleBalanceOnTap;
 
   @override
   Widget build(BuildContext context) {
@@ -326,6 +350,14 @@ class _TargetValueTile extends StatelessWidget {
     final onInfoTap = this.onInfoTap;
     final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    final valueWidget = Text(
+      value,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: valueColor,
+        fontWeight: FontWeight.w600,
+      ),
+      textAlign: TextAlign.end,
     );
 
     return ListTile(
@@ -347,14 +379,9 @@ class _TargetValueTile extends StatelessWidget {
               ],
             ),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: Text(
-        value,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: valueColor,
-          fontWeight: FontWeight.w600,
-        ),
-        textAlign: TextAlign.end,
-      ),
+      trailing: toggleBalanceOnTap
+          ? BalanceVisibilityTap(child: valueWidget)
+          : valueWidget,
     );
   }
 }

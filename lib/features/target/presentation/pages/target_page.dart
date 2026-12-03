@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/router/route_names.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/features/target/presentation/widgets/category_donut_chart.dart';
 import 'package:flutter_wasilah_app/features/target/presentation/widgets/target_allocation_item.dart';
 import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
 import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
 import 'package:go_router/go_router.dart';
@@ -104,14 +106,15 @@ class TargetPage extends ConsumerWidget {
 /// Ringkasan rebalancing ala kartu akun Stockbit: total nilai yang perlu
 /// ditambah/dikurangi agar kategori di luar batas wajar kembali ke
 /// targetnya, dan berapa kategori yang di luar batas.
-class _RebalanceSummaryCard extends StatelessWidget {
+class _RebalanceSummaryCard extends ConsumerWidget {
   const _RebalanceSummaryCard({required this.items});
 
   final List<TargetAllocationData> items;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final hide = ref.watch(hideBalanceProvider);
     final offTrack = items
         .where((item) => item.status != TargetStatus.onTrack)
         .toList(growable: false);
@@ -130,17 +133,21 @@ class _RebalanceSummaryCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SummaryMetric(
-              label: l10n.targetSummaryToAdd,
-              value: formatNumber(toAdd),
+            child: BalanceVisibilityTap(
+              child: SummaryMetric(
+                label: l10n.targetSummaryToAdd,
+                value: hide ? maskedBalance : formatNumber(toAdd),
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: SummaryMetric(
-              label: l10n.targetSummaryToTrim,
-              alignment: MetricAlignment.center,
-              value: formatNumber(toTrim),
+            child: BalanceVisibilityTap(
+              child: SummaryMetric(
+                label: l10n.targetSummaryToTrim,
+                alignment: MetricAlignment.center,
+                value: hide ? maskedBalance : formatNumber(toTrim),
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

@@ -229,6 +229,16 @@ class _FakePreferencesService implements PreferencesService {
     _hideSmallHoldings = enabled;
   }
 
+  bool _hideBalance = false;
+
+  @override
+  bool readHideBalance() => _hideBalance;
+
+  @override
+  Future<void> writeHideBalance({required bool hidden}) async {
+    _hideBalance = hidden;
+  }
+
   ThemeMode _themeMode = ThemeMode.system;
   DateTime? _lastBackupAt;
   bool _autoBackupEnabled = true;

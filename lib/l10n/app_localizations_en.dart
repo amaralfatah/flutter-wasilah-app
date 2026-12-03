@@ -1234,4 +1234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hideSmallHoldingsSubtitle =>
       'Assets worth less than 1 USD won\'t show in your Portfolio list. They still count toward your total.';
+
+  @override
+  String get hiddenBalanceSemantic => 'hidden';
 }

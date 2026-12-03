@@ -864,5 +864,7 @@
   "hideSmallHoldingsLabel": "Sembunyikan aset di bawah 1 USD",
   "@hideSmallHoldingsLabel": {"description": "Label switch sembunyikan holding bernilai kecil di Setelan"},
   "hideSmallHoldingsSubtitle": "Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.",
-  "@hideSmallHoldingsSubtitle": {"description": "Penjelasan switch sembunyikan holding bernilai kecil"}
+  "@hideSmallHoldingsSubtitle": {"description": "Penjelasan switch sembunyikan holding bernilai kecil"},
+  "hiddenBalanceSemantic": "disembunyikan",
+  "@hiddenBalanceSemantic": {"description": "Kata pengganti nominal uang pada pembaca layar saat mode sembunyikan saldo aktif"}
 }

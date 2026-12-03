@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
@@ -6,9 +7,11 @@ import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_summary.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
 
 /// Ringkasan portofolio ala kartu akun Stockbit: grid 3x2 dengan kas di kiri
@@ -16,7 +19,7 @@ import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
 /// Total Equity), ditutup baris pintasan ke histori. Beda dengan Stockbit,
 /// modal dan return ikut menghitung kas karena kas di sini dana serok yang
 /// jadi bagian strategi, bukan saldo menganggur.
-class PortfolioSummaryCard extends StatelessWidget {
+class PortfolioSummaryCard extends ConsumerWidget {
   const PortfolioSummaryCard({
     required this.summary,
     super.key,
@@ -27,8 +30,9 @@ class PortfolioSummaryCard extends StatelessWidget {
   final VoidCallback? onViewHistory;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final hide = ref.watch(hideBalanceProvider);
     // Aset bernilai 0 sudah nonaktif/diarsipkan; historinya tetap tersimpan
     // tapi tidak lagi ikut dihitung sebagai kepemilikan aktif.
     final activeAssets = summary.positions
@@ -54,7 +58,7 @@ class PortfolioSummaryCard extends StatelessWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       child: Semantics(
-        label: _semanticLabel(context, l10n, cash, profitLoss),
+        label: _semanticLabel(context, l10n, cash, profitLoss, hide: hide),
         excludeSemantics: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,18 +74,30 @@ class PortfolioSummaryCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: SummaryMetric(
-                          label: l10n.dashboardCashLabel,
-                          value: formatNumber(cash),
+                        child: BalanceVisibilityTap(
+                          child: SummaryMetric(
+                            label: l10n.dashboardCashLabel,
+                            value: hide ? maskedBalance : formatNumber(cash),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
-                        child: SummaryMetric(
-                          label: l10n.dashboardCapitalLabel,
-                          alignment: MetricAlignment.center,
-                          value: capital == null ? '-' : formatNumber(capital),
-                        ),
+                        child: capital == null
+                            ? SummaryMetric(
+                                label: l10n.dashboardCapitalLabel,
+                                alignment: MetricAlignment.center,
+                                value: '-',
+                              )
+                            : BalanceVisibilityTap(
+                                child: SummaryMetric(
+                                  label: l10n.dashboardCapitalLabel,
+                                  alignment: MetricAlignment.center,
+                                  value: hide
+                                      ? maskedBalance
+                                      : formatNumber(capital),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -97,15 +113,23 @@ class PortfolioSummaryCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: SummaryMetric(
-                          label: l10n.dashboardProfitLossLabel,
-                          value: profitLoss == null
-                              ? '-'
-                              : formatSignedNumber(profitLoss.amount),
-                          valueColor: profitLoss == null
-                              ? null
-                              : profitLossColorOf(context, profitLoss.amount),
-                        ),
+                        child: profitLoss == null
+                            ? SummaryMetric(
+                                label: l10n.dashboardProfitLossLabel,
+                                value: '-',
+                              )
+                            : BalanceVisibilityTap(
+                                child: SummaryMetric(
+                                  label: l10n.dashboardProfitLossLabel,
+                                  value: hide
+                                      ? maskedBalance
+                                      : formatSignedNumber(profitLoss.amount),
+                                  valueColor: profitLossColorOf(
+                                    context,
+                                    profitLoss.amount,
+                                  ),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -124,10 +148,14 @@ class PortfolioSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
-                        child: SummaryMetric(
-                          label: l10n.dashboardPortfolioValueLabel,
-                          alignment: MetricAlignment.end,
-                          value: formatNumber(summary.totalValue),
+                        child: BalanceVisibilityTap(
+                          child: SummaryMetric(
+                            label: l10n.dashboardPortfolioValueLabel,
+                            alignment: MetricAlignment.end,
+                            value: hide
+                                ? maskedBalance
+                                : formatNumber(summary.totalValue),
+                          ),
                         ),
                       ),
                     ],
@@ -212,12 +240,14 @@ class PortfolioSummaryCard extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     double cash,
-    ({double amount, double cost, double? percentage})? profitLoss,
-  ) {
+    ({double amount, double cost, double? percentage})? profitLoss, {
+    required bool hide,
+  }) {
+    final hiddenWord = l10n.hiddenBalanceSemantic;
     final buffer = StringBuffer(
       '${l10n.dashboardTotalPortfolioSemantic(
-        formatCurrency(summary.totalValue),
-        formatCurrency(cash),
+        hide ? hiddenWord : formatCurrency(summary.totalValue),
+        hide ? hiddenWord : formatCurrency(cash),
       )}.',
     );
     if (profitLoss != null) {
@@ -225,11 +255,14 @@ class PortfolioSummaryCard extends StatelessWidget {
       final suffix = percentage == null
           ? ''
           : ' (${formatSignedPercentage(percentage)})';
+      final amountText = hide
+          ? hiddenWord
+          : formatCurrency(profitLoss.amount.abs());
       buffer.write(
         ' ${l10n.dashboardProfitLossSemantic(
-          formatCurrency(profitLoss.cost),
+          hide ? hiddenWord : formatCurrency(profitLoss.cost),
           profitLossLabel(context, profitLoss.amount),
-          '${formatCurrency(profitLoss.amount.abs())}$suffix',
+          '$amountText$suffix',
         )}.',
       );
     }

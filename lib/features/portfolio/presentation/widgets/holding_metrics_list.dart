@@ -10,8 +10,10 @@ import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/update_asset_value/currency_picker.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/display_currency_provider.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 
 /// Kartu metrik holding ala "Portfolio Detail" Stockbit: baris label di
 /// kiri dan angka di kanan tanpa garis pemisah — unit, harga rata-rata,
@@ -36,6 +38,7 @@ class HoldingMetricsList extends ConsumerWidget {
     }?.quote;
     final totalCost = position.totalCost;
     final profitLoss = position.profitLoss;
+    final hide = ref.watch(hideBalanceProvider);
     final profitColor = profitLoss == null
         ? null
         : profitLossColorOf(context, profitLoss);
@@ -68,6 +71,9 @@ class HoldingMetricsList extends ConsumerWidget {
 
     // Modal, nilai, dan untung/rugi tersimpan dalam IDR.
     String money(double idr, {bool signed = false}) {
+      if (hide) {
+        return maskedBalance;
+      }
       if (display == 'USD' && usdRate != null) {
         return signed
             ? formatSignedPrice(idr / usdRate, 'USD')
@@ -93,7 +99,8 @@ class HoldingMetricsList extends ConsumerWidget {
           if (position.quantity case final quantity?)
             _MetricRow(
               label: l10n.quantityLabel,
-              value: formatQuantity(quantity),
+              value: hide ? maskedBalance : formatQuantity(quantity),
+              toggleBalanceOnTap: true,
             ),
           if (position.avgBuyPrice case final avgBuyPrice?)
             _MetricRow(
@@ -124,16 +131,19 @@ class HoldingMetricsList extends ConsumerWidget {
             _MetricRow(
               label: l10n.totalCostLabel,
               value: money(totalCost),
+              toggleBalanceOnTap: true,
             ),
           _MetricRow(
             label: l10n.commonCurrentValueLabel,
             value: money(position.currentValue),
+            toggleBalanceOnTap: true,
           ),
           if (profitLoss != null && totalCost != null && !isCash) ...[
             _MetricRow(
               label: profitLossLabel(context, profitLoss),
               value: money(profitLoss, signed: true),
               valueColor: profitColor,
+              toggleBalanceOnTap: true,
             ),
             if (position.profitLossPercentage case final percentage?)
               _MetricRow(
@@ -202,15 +212,26 @@ class _CurrencyToggle extends StatelessWidget {
 }
 
 class _MetricRow extends StatelessWidget {
-  const _MetricRow({required this.label, required this.value, this.valueColor});
+  const _MetricRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.toggleBalanceOnTap = false,
+  });
 
   final String label;
   final String value;
   final Color? valueColor;
+  final bool toggleBalanceOnTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final valueWidget = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: textTheme.bodyMedium?.copyWith(color: valueColor),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -218,11 +239,10 @@ class _MetricRow extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: textTheme.bodyMedium)),
           const SizedBox(width: AppSpacing.md),
-          Text(
-            value,
-            textAlign: TextAlign.end,
-            style: textTheme.bodyMedium?.copyWith(color: valueColor),
-          ),
+          if (toggleBalanceOnTap)
+            BalanceVisibilityTap(child: valueWidget)
+          else
+            valueWidget,
         ],
       ),
     );

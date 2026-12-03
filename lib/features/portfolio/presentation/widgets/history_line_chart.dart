@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
@@ -7,12 +8,13 @@ import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
 import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
 import 'package:flutter_wasilah_app/features/market/presentation/widgets/price_line_chart.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 
 /// Chart nilai histori ala "Performance" Stockbit: garis hijau/merah
 /// berisian gradasi, acuan putus-putus di nilai awal, sumbu Y kanan, dan
 /// garis modal sebagai pembanding (seperti garis IHSG di Stockbit).
-class HistoryLineChart extends StatelessWidget {
+class HistoryLineChart extends ConsumerWidget {
   const HistoryLineChart({
     required this.history,
     super.key,
@@ -46,7 +48,7 @@ class HistoryLineChart extends StatelessWidget {
   final double? costReturn;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (history.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -54,6 +56,7 @@ class HistoryLineChart extends StatelessWidget {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hide = ref.watch(hideBalanceProvider);
 
     // Satu titik tidak bisa digambar sebagai garis. Tampilkan penjelasan,
     // jangan menghilang begitu saja — kalau tidak, grafik akan lenyap tanpa
@@ -133,17 +136,21 @@ class HistoryLineChart extends StatelessWidget {
           label: l10n.historyChartSemanticLabelValueOnly(
             formatMonthYear(history.first.recordedAt, locale),
             formatMonthYear(history.last.recordedAt, locale),
-            formatCurrency(
-              points.map((p) => p.close).reduce((a, b) => a < b ? a : b),
-            ),
-            formatCurrency(
-              points.map((p) => p.close).reduce((a, b) => a > b ? a : b),
-            ),
+            hide
+                ? l10n.hiddenBalanceSemantic
+                : formatCurrency(
+                    points.map((p) => p.close).reduce((a, b) => a < b ? a : b),
+                  ),
+            hide
+                ? l10n.hiddenBalanceSemantic
+                : formatCurrency(
+                    points.map((p) => p.close).reduce((a, b) => a > b ? a : b),
+                  ),
           ),
           child: Padding(
             padding: EdgeInsets.only(
               left: horizontalPadding,
-              right: AppSpacing.sm,
+              right: hide ? horizontalPadding : AppSpacing.sm,
             ),
             child: PriceLineChart(
               points: points,
@@ -153,6 +160,7 @@ class HistoryLineChart extends StatelessWidget {
               formatValue: formatNumber,
               formatAxis: formatAxisCompact,
               showExtremeLabels: false,
+              showYAxis: !hide,
               secondaryValues: hasCost ? costs : null,
               secondaryColor: costColor,
               onScrub: onScrub == null
@@ -172,7 +180,7 @@ class HistoryLineChart extends StatelessWidget {
           padding: EdgeInsets.only(
             left: horizontalPadding,
             // Sejajar ujung kanan plot, bukan kolom sumbu Y.
-            right: AppSpacing.sm + 56,
+            right: hide ? horizontalPadding : AppSpacing.sm + 56,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

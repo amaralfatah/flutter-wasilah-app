@@ -6,8 +6,10 @@ import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
 import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 
 /// Baris aset bergaya tabel portofolio (ala Stockbit): kode, modal, nilai,
 /// dan untung/rugi terlihat sekaligus tanpa membuka detail.
@@ -36,6 +38,7 @@ class AssetListItem extends ConsumerWidget {
     final cost = asset.totalCost;
     final profitLoss = asset.profitLoss;
     final profitLossPercentage = asset.profitLossPercentage;
+    final hide = ref.watch(hideBalanceProvider);
     final profitLossStyle = profitLoss == null
         ? primaryStyle
         : primaryStyle?.copyWith(
@@ -45,7 +48,7 @@ class AssetListItem extends ConsumerWidget {
 
     return Semantics(
       button: onTap != null,
-      label: _semanticLabel(context, l10n),
+      label: _semanticLabel(context, l10n, hide: hide),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -68,13 +71,16 @@ class AssetListItem extends ConsumerWidget {
             ),
           ),
           cost: _Cell.number(
-            primary: cost == null ? '-' : formatNumber(cost),
+            primary: cost == null
+                ? '-'
+                : (hide ? maskedBalance : formatNumber(cost)),
             secondary: formatPercentage(asset.allocationPercentage),
             primaryStyle: primaryStyle,
             secondaryStyle: captionStyle,
+            toggleBalanceOnTap: cost != null,
           ),
           value: _Cell.number(
-            primary: formatNumber(asset.currentValue),
+            primary: hide ? maskedBalance : formatNumber(asset.currentValue),
             secondary: _currentPriceText(ref),
             primaryStyle: primaryStyle,
             // Harga kini berwarna sesuai perubahan harian, seperti Stockbit.
@@ -84,9 +90,12 @@ class AssetListItem extends ConsumerWidget {
               ),
               _ => captionStyle,
             },
+            toggleBalanceOnTap: true,
           ),
           profitLoss: _Cell.number(
-            primary: profitLoss == null ? '-' : formatSignedNumber(profitLoss),
+            primary: profitLoss == null
+                ? '-'
+                : (hide ? maskedBalance : formatSignedNumber(profitLoss)),
             secondary: profitLossPercentage == null
                 ? '-'
                 : formatSignedPercentage(profitLossPercentage),
@@ -96,6 +105,7 @@ class AssetListItem extends ConsumerWidget {
                 : captionStyle?.copyWith(
                     color: profitLossColorOf(context, profitLoss),
                   ),
+            toggleBalanceOnTap: profitLoss != null,
           ),
         ),
       ),
@@ -132,11 +142,16 @@ class AssetListItem extends ConsumerWidget {
         .change;
   }
 
-  String _semanticLabel(BuildContext context, AppLocalizations l10n) {
+  String _semanticLabel(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool hide,
+  }) {
+    final hiddenWord = l10n.hiddenBalanceSemantic;
     final buffer = StringBuffer(
       '${asset.code}, ${asset.name}. '
       '${l10n.assetSemanticValueAllocation(
-        formatCurrency(asset.currentValue),
+        hide ? hiddenWord : formatCurrency(asset.currentValue),
         formatPercentage(asset.allocationPercentage),
       )}.',
     );
@@ -145,9 +160,9 @@ class AssetListItem extends ConsumerWidget {
     if (cost != null && profitLoss != null) {
       buffer.write(
         ' ${l10n.assetSemanticCostProfitLoss(
-          formatCurrency(cost),
+          hide ? hiddenWord : formatCurrency(cost),
           profitLossLabel(context, profitLoss),
-          formatCurrency(profitLoss.abs()),
+          hide ? hiddenWord : formatCurrency(profitLoss.abs()),
         )}.',
       );
     }
@@ -265,6 +280,7 @@ class _Cell extends StatelessWidget {
     required String secondary,
     required TextStyle? primaryStyle,
     required TextStyle? secondaryStyle,
+    bool toggleBalanceOnTap = false,
   }) {
     Widget fit(String text, TextStyle? style) => FittedBox(
       fit: BoxFit.scaleDown,
@@ -272,9 +288,13 @@ class _Cell extends StatelessWidget {
       child: Text(text, style: style, maxLines: 1),
     );
 
+    final primaryWidget = fit(primary, primaryStyle);
+
     return _Cell(
       crossAxisAlignment: CrossAxisAlignment.end,
-      primary: fit(primary, primaryStyle),
+      primary: toggleBalanceOnTap
+          ? BalanceVisibilityTap(child: primaryWidget)
+          : primaryWidget,
       secondary: fit(secondary, secondaryStyle),
     );
   }

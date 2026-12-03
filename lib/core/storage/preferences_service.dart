@@ -42,6 +42,12 @@ abstract interface class PreferencesService {
   bool readHideSmallHoldings();
 
   Future<void> writeHideSmallHoldings({required bool enabled});
+
+  /// Sembunyikan nominal saldo dan jumlah unit di layar tampilan; bawaan
+  /// nonaktif.
+  bool readHideBalance();
+
+  Future<void> writeHideBalance({required bool hidden});
 }
 
 class SharedPreferencesService implements PreferencesService {
@@ -56,6 +62,7 @@ class SharedPreferencesService implements PreferencesService {
   static const _displayCurrencyKeyPrefix = 'display_currency_';
   static const _autoRecordMarketValuesKey = 'auto_record_market_values';
   static const _hideSmallHoldingsKey = 'hide_small_holdings';
+  static const _hideBalanceKey = 'hide_balance';
 
   final SharedPreferences _preferences;
 
@@ -172,6 +179,13 @@ class SharedPreferencesService implements PreferencesService {
   @override
   Future<void> writeHideSmallHoldings({required bool enabled}) =>
       _preferences.setBool(_hideSmallHoldingsKey, enabled);
+
+  @override
+  bool readHideBalance() => _preferences.getBool(_hideBalanceKey) ?? false;
+
+  @override
+  Future<void> writeHideBalance({required bool hidden}) =>
+      _preferences.setBool(_hideBalanceKey, hidden);
 }
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {

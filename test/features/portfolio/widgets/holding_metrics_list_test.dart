@@ -6,6 +6,7 @@ import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dar
 import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/holding_metrics_list.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,9 +33,10 @@ Future<PortfolioPosition> _btcBoughtInIdr(WidgetTester tester) async {
 
 Future<SharedPreferences> _pump(
   WidgetTester tester,
-  PortfolioPosition position,
-) async {
-  SharedPreferences.setMockInitialValues({});
+  PortfolioPosition position, {
+  bool hideBalance = false,
+}) async {
+  SharedPreferences.setMockInitialValues({'hide_balance': hideBalance});
   final preferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
@@ -115,4 +117,23 @@ void main() {
 
     expect(find.text('Tampilkan dalam'), findsNothing);
   });
+
+  testWidgets(
+    'hide balance masks quantity and nominals while keeping prices and return',
+    (tester) async {
+      await _pump(tester, await _btcBoughtInIdr(tester), hideBalance: true);
+
+      // Jumlah unit, modal, nilai saat ini, dan nominal untung/rugi disensor.
+      expect(find.text('0,01'), findsNothing);
+      expect(find.text('16.000.000'), findsNothing);
+      expect(find.text('17.600.000'), findsNothing);
+      expect(find.text('+1.600.000'), findsNothing);
+      expect(find.text(maskedBalance), findsNWidgets(4));
+
+      // Harga rata-rata, harga pasar per unit, dan persen return tetap tampil.
+      expect(find.text('Rp1.600.000.000,00'), findsOneWidget);
+      expect(find.text('1.760.000.000'), findsOneWidget);
+      expect(find.text('+10,00%'), findsOneWidget);
+    },
+  );
 }

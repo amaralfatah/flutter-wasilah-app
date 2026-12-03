@@ -64,9 +64,12 @@ void main() {
     (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
       final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
       final container = ProviderContainer(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
           portfolioRepositoryProvider.overrideWithValue(repository),
           assetRepositoryProvider.overrideWithValue(repository),
         ],

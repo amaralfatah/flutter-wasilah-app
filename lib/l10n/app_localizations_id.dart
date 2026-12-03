@@ -1216,4 +1216,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get hideSmallHoldingsSubtitle =>
       'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.';
+
+  @override
+  String get hiddenBalanceSemantic => 'disembunyikan';
 }

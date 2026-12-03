@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_wasilah_app/core/router/app_router.dart';
+import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/mock_portfolio_repository.dart';
 
@@ -36,9 +38,12 @@ Future<void> _pumpShell(WidgetTester tester, {required double width}) async {
   tester.view.physicalSize = Size(width, 900) * tester.view.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
 
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
   final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
   final container = ProviderContainer(
     overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
       portfolioRepositoryProvider.overrideWithValue(repository),
       assetRepositoryProvider.overrideWithValue(repository),
     ],

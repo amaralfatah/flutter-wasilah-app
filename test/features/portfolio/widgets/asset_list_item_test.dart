@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
 import 'package:flutter_wasilah_app/core/theme/app_theme.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/holding.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _asset(double value) => PortfolioPosition(
   asset: const Asset(
@@ -34,8 +37,12 @@ Future<void> _pumpRow(
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
       child: MaterialApp(
         theme: AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -95,5 +102,49 @@ void main() {
       await _pumpRow(tester, value: 45000000, screenWidth: 360, textScale: 2);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'ketuk nominal menyembunyikan angka tanpa memicu navigasi baris',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
+        var rowTapped = false;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(preferences),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: AppListCard(
+                  children: [
+                    AssetListItem(
+                      asset: _asset(2500000),
+                      onTap: () => rowTapped = true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('2.500.000'));
+        await tester.pumpAndSettle();
+
+        expect(rowTapped, isFalse);
+        expect(find.text('2.500.000'), findsNothing);
+        expect(find.text(maskedBalance), findsOneWidget);
+
+        await tester.tap(find.text('BTC'));
+        await tester.pumpAndSettle();
+        expect(rowTapped, isTrue);
+      },
+    );
   });
 }

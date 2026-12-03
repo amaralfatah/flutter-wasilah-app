@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 
 /// Baris alokasi ala "Portfolio Allocation" Stockbit: ikon, kategori dan
 /// nilainya, persen aktual di kanan, lalu bar tipis selebar baris. Di
 /// bawah bar: target dan selisihnya dalam rupiah sekaligus persen.
-class TargetAllocationItem extends StatelessWidget {
+class TargetAllocationItem extends ConsumerWidget {
   const TargetAllocationItem({required this.item, super.key, this.onTap});
 
   final TargetAllocationData item;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final hide = ref.watch(hideBalanceProvider);
     final mutedStyle = textTheme.bodySmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
@@ -32,9 +36,19 @@ class TargetAllocationItem extends StatelessWidget {
         ? colorScheme.onSurfaceVariant
         : item.statusColor(context);
     final category = item.category.localizedLabel(l10n);
+    final differenceAmount = hide
+        ? maskedBalance
+        : formatSignedNumber(item.differenceValue);
     final differenceText =
-        '${formatSignedNumber(item.differenceValue)} '
+        '$differenceAmount '
         '(${formatSignedPercentage(item.differencePercentage)})';
+
+    final actualValueText = hide
+        ? maskedBalance
+        : formatCurrency(item.actualValue);
+    final semanticDifference = hide
+        ? l10n.hiddenBalanceSemantic
+        : formatSignedCurrency(item.differenceValue);
 
     return Semantics(
       button: onTap != null,
@@ -45,7 +59,7 @@ class TargetAllocationItem extends StatelessWidget {
             formatPercentage(item.targetPercentage),
           )}. '
           '${l10n.targetDifferenceLabel} '
-          '${formatSignedCurrency(item.differenceValue)}, '
+          '$semanticDifference, '
           '${item.status.localizedLabel(l10n)}.',
       excludeSemantics: true,
       child: InkWell(
@@ -69,23 +83,28 @@ class TargetAllocationItem extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: category,
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  category,
                                   style: textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                TextSpan(
-                                  text: '  ${formatCurrency(item.actualValue)}',
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              BalanceVisibilityTap(
+                                child: Text(
+                                  actualValueText,
                                   style: mutedStyle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -127,11 +146,13 @@ class TargetAllocationItem extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
-                            child: Text(
-                              differenceText,
-                              maxLines: 1,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: differenceColor,
+                            child: BalanceVisibilityTap(
+                              child: Text(
+                                differenceText,
+                                maxLines: 1,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: differenceColor,
+                                ),
                               ),
                             ),
                           ),

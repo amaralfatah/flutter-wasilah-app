@@ -502,5 +502,6 @@
   "screenshotQuotaMessage": "You've used up today's screenshot reads. Fill in the numbers yourself, or try again tomorrow.",
   "assetSearchTabAll": "All",
   "hideSmallHoldingsLabel": "Hide assets under 1 USD",
-  "hideSmallHoldingsSubtitle": "Assets worth less than 1 USD won't show in your Portfolio list. They still count toward your total."
+  "hideSmallHoldingsSubtitle": "Assets worth less than 1 USD won't show in your Portfolio list. They still count toward your total.",
+  "hiddenBalanceSemantic": "hidden"
 }

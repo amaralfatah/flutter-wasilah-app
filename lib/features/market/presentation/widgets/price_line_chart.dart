@@ -28,6 +28,7 @@ class PriceLineChart extends StatefulWidget {
     this.secondaryColor,
     this.tickTarget = 8,
     this.showExtremeLabels = true,
+    this.showYAxis = true,
   });
 
   /// Titik chart, terurut lama ke baru.
@@ -58,6 +59,10 @@ class PriceLineChart extends StatefulWidget {
   /// Label nilai tertinggi/terendah di garis; chart performa portofolio
   /// Stockbit tidak menampilkannya.
   final bool showExtremeLabels;
+
+  /// Tampilkan kolom label nominal sumbu Y di kanan; dinonaktifkan saat mode
+  /// sembunyikan saldo aktif pada grafik histori portofolio/aset.
+  final bool showYAxis;
 
   @override
   State<PriceLineChart> createState() => _PriceLineChartState();
@@ -164,30 +169,31 @@ class _PriceLineChartState extends State<PriceLineChart> {
               },
             ),
           ),
-          SizedBox(
-            width: _axisWidth,
-            child: Stack(
-              children: [
-                for (final tick in ticks)
-                  Positioned(
-                    top:
-                        _insetY +
-                        _yFraction(tick, scaleMin, scaleMax) *
-                            (_chartHeight - 2 * _insetY) -
-                        8,
-                    right: 0,
-                    child: Text(
-                      widget.formatAxis?.call(tick) ??
-                          formatAxisPrice(tick, widget.currency),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 11,
-                        color: colorScheme.onSurfaceVariant,
+          if (widget.showYAxis)
+            SizedBox(
+              width: _axisWidth,
+              child: Stack(
+                children: [
+                  for (final tick in ticks)
+                    Positioned(
+                      top:
+                          _insetY +
+                          _yFraction(tick, scaleMin, scaleMax) *
+                              (_chartHeight - 2 * _insetY) -
+                          8,
+                      right: 0,
+                      child: Text(
+                        widget.formatAxis?.call(tick) ??
+                            formatAxisPrice(tick, widget.currency),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

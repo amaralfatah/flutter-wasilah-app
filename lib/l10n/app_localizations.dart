@@ -2189,6 +2189,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Aset yang nilainya kurang dari 1 USD tidak muncul di daftar Portofolio. Nilainya tetap ikut dihitung di total.'**
   String get hideSmallHoldingsSubtitle;
+
+  /// Kata pengganti nominal uang pada pembaca layar saat mode sembunyikan saldo aktif
+  ///
+  /// In id, this message translates to:
+  /// **'disembunyikan'**
+  String get hiddenBalanceSemantic;
 }
 
 class _AppLocalizationsDelegate

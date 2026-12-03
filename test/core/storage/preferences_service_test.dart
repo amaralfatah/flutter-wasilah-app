@@ -45,5 +45,19 @@ void main() {
         expect(preferences.readBackupConnected(), isFalse);
       },
     );
+
+    test('defaults hide balance to false and persists toggle', () async {
+      final preferences = SharedPreferencesService(
+        await SharedPreferences.getInstance(),
+      );
+
+      expect(preferences.readHideBalance(), isFalse);
+
+      await preferences.writeHideBalance(hidden: true);
+      expect(preferences.readHideBalance(), isTrue);
+
+      await preferences.writeHideBalance(hidden: false);
+      expect(preferences.readHideBalance(), isFalse);
+    });
   });
 }

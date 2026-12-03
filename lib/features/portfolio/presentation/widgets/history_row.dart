@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
 import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_change_calculator.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 
 /// Header tabel histori ala "Total Equity Return" Stockbit:
 /// Tanggal · Nilai · Perubahan.
@@ -37,7 +40,7 @@ class HistoryTableHeader extends StatelessWidget {
 
 /// Satu baris histori: bulan, nilai, dan perubahan dari snapshot
 /// sebelumnya dalam rupiah sekaligus persen (`+1.221.000 (+8,47%)`).
-class HistoryRow extends StatelessWidget {
+class HistoryRow extends ConsumerWidget {
   const HistoryRow({
     required this.snapshot,
     required this.previous,
@@ -61,10 +64,11 @@ class HistoryRow extends StatelessWidget {
   final String? detail;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final hide = ref.watch(hideBalanceProvider);
     final previous = this.previous;
     final amount = previous == null
         ? null
@@ -72,11 +76,14 @@ class HistoryRow extends StatelessWidget {
     final percent = previous == null || previous.totalValue == 0
         ? null
         : amount! / previous.totalValue * 100;
-    final changeText = amount == null
+    final amountText = amount == null
+        ? null
+        : (hide ? maskedBalance : formatSignedNumber(amount));
+    final changeText = amountText == null
         ? l10n.initialDataLabel
         : percent == null
-        ? formatSignedNumber(amount)
-        : '${formatSignedNumber(amount)} (${formatSignedPercentage(percent)})';
+        ? amountText
+        : '$amountText (${formatSignedPercentage(percent)})';
     final detail = this.detail;
 
     return _HistoryTableRow(
@@ -102,20 +109,35 @@ class HistoryRow extends StatelessWidget {
             ),
         ],
       ),
-      value: Text(
-        formatNumber(snapshot.totalValue),
-        style: textTheme.bodyMedium,
-      ),
-      change: Text(
-        changeText,
-        style: textTheme.bodyMedium?.copyWith(
-          color: historyChangeColor(
-            context,
-            percent ?? amount,
-            isFirstSnapshot: previous == null,
-          ),
+      value: BalanceVisibilityTap(
+        child: Text(
+          hide ? maskedBalance : formatNumber(snapshot.totalValue),
+          style: textTheme.bodyMedium,
         ),
       ),
+      change: amount == null
+          ? Text(
+              changeText,
+              style: textTheme.bodyMedium?.copyWith(
+                color: historyChangeColor(
+                  context,
+                  percent ?? amount,
+                  isFirstSnapshot: previous == null,
+                ),
+              ),
+            )
+          : BalanceVisibilityTap(
+              child: Text(
+                changeText,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: historyChangeColor(
+                    context,
+                    percent ?? amount,
+                    isFirstSnapshot: previous == null,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

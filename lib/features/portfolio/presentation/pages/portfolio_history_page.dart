@@ -12,6 +12,7 @@ import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapsho
 import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_delete.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_line_chart.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_row.dart';
+import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
 import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_wasilah_app/shared/widgets/app_error_view.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
+import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
 import 'package:flutter_wasilah_app/shared/widgets/delete_swipe_background.dart';
 import 'package:flutter_wasilah_app/shared/widgets/period_tabs.dart';
 import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
@@ -352,16 +354,17 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
 
 /// Hero "Total Equity" Stockbit: label kecil tebal dan nominal besar. Saat
 /// chart di-scrub, menampilkan titik yang disentuh beserta bulannya.
-class _EquityHero extends StatelessWidget {
+class _EquityHero extends ConsumerWidget {
   const _EquityHero({required this.current, required this.isScrubbing});
 
   final ValueSnapshot current;
   final bool isScrubbing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final hide = ref.watch(hideBalanceProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -375,12 +378,14 @@ class _EquityHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              formatCurrency(current.totalValue),
-              style: theme.textTheme.headlineSmall,
+          BalanceVisibilityTap(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                hide ? maskedBalance : formatCurrency(current.totalValue),
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
           ),
           if (isScrubbing)
