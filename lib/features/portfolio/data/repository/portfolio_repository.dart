@@ -31,10 +31,6 @@ abstract interface class PortfolioRepository {
   /// bila tak ada histori tersisa, aset keluar dari portofolio.
   Future<void> deleteAssetSnapshot(String snapshotId);
 
-  /// Menghapus satu baris histori portofolio gabungan
-  /// (`portfolio_snapshots`). Independen dari histori per-aset.
-  Future<void> deletePortfolioSnapshot(String snapshotId);
-
   /// Meng-upsert holding aset [assetId]: bila belum punya holding, baris
   /// baru dibuat (mendukung alur tambah aset dua langkah -- buat master
   /// dulu, lalu isi nilainya lewat sini).

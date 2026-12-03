@@ -178,16 +178,6 @@ class DriftPortfolioRepository implements PortfolioRepository {
   }
 
   @override
-  Future<void> deletePortfolioSnapshot(String snapshotId) async {
-    await _database.writePortfolio(
-      () => _database.customStatement(
-        'DELETE FROM portfolio_snapshots WHERE id = ?',
-        [snapshotId],
-      ),
-    );
-  }
-
-  @override
   Future<void> removeFromPortfolio(String assetId) async {
     await _database.writePortfolio(() async {
       final months = await _database

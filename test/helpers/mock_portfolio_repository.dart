@@ -287,12 +287,6 @@ class MockPortfolioRepository implements AssetRepository, PortfolioRepository {
   }
 
   @override
-  Future<void> deletePortfolioSnapshot(String snapshotId) async {
-    await _beginWrite();
-    _portfolioHistory.removeWhere((snapshot) => snapshot.id == snapshotId);
-  }
-
-  @override
   Future<void> removeFromPortfolio(String assetId) async {
     await _beginWrite();
     _holdings.remove(assetId);

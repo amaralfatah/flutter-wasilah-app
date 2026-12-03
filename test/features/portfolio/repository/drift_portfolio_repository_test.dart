@@ -472,23 +472,6 @@ void main() {
       },
     );
 
-    test('deletes a portfolio snapshot independently', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
-      await _track(database, _btc, 10000000, DateTime(2026, 7));
-
-      final snapshot = (await repository.getPortfolioHistory()).single;
-      await repository.deletePortfolioSnapshot(snapshot.id);
-
-      expect(await repository.getPortfolioHistory(), isEmpty);
-      expect(await repository.getAssetHistory('btc'), hasLength(1));
-      expect(
-        (await repository.getPositionByAssetId('btc'))!.currentValue,
-        10000000,
-      );
-    });
-
     test(
       'removeFromPortfolio drops holding and history, then recomputes totals',
       () async {

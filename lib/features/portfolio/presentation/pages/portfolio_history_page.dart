@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
@@ -9,7 +7,6 @@ import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
 import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/time_weighted_return.dart';
 import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_delete.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_line_chart.dart';
 import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_row.dart';
 import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
@@ -22,7 +19,6 @@ import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
 import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
 import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
-import 'package:flutter_wasilah_app/shared/widgets/delete_swipe_background.dart';
 import 'package:flutter_wasilah_app/shared/widgets/period_tabs.dart';
 import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
@@ -61,7 +57,6 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
   _HistoryPeriod _period = _HistoryPeriod.all;
   bool _yearly = false;
   ValueSnapshot? _scrubbed;
-  final Set<String> _removedIds = {};
 
   @override
   Widget build(BuildContext context) {
@@ -84,23 +79,13 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
           }
 
           // Terbaru dulu, seperti dari provider.
-          final visibleHistory = history
-              .where((item) => !_removedIds.contains(item.id))
-              .toList();
-          if (visibleHistory.isEmpty) {
-            return AppEmptyState(
-              title: l10n.commonEmptyHistoryTitle,
-              message: l10n.emptyHistoryMessage,
-              icon: Icons.history_toggle_off_outlined,
-            );
-          }
           final from = _period.startFrom(DateTime.now());
           final filteredHistory = from == null
-              ? visibleHistory
-              : visibleHistory
+              ? history
+              : history
                     .where((item) => !item.recordedAt.isBefore(from))
                     .toList();
-          final twr = timeWeightedReturn(visibleHistory, from: from);
+          final twr = timeWeightedReturn(history, from: from);
           // Terlama ke terbaru, untuk chart.
           final chronological = filteredHistory.reversed.toList();
 
@@ -115,7 +100,7 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _EquityHero(
-                  current: _scrubbed ?? visibleHistory.first,
+                  current: _scrubbed ?? history.first,
                   isScrubbing: _scrubbed != null,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -201,12 +186,12 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
                   children: [
                     const HistoryTableHeader(),
                     if (_yearly)
-                      ..._yearlyRows(visibleHistory)
+                      ..._yearlyRows(history)
                     else
                       for (final item in filteredHistory)
-                        _dismissibleRow(
-                          item,
-                          _previousOf(visibleHistory, item),
+                        HistoryRow(
+                          snapshot: item,
+                          previous: _previousOf(history, item),
                         ),
                   ],
                 ),
@@ -325,30 +310,6 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
     return index < 0 || index + 1 >= newestFirst.length
         ? null
         : newestFirst[index + 1];
-  }
-
-  Widget _dismissibleRow(ValueSnapshot item, ValueSnapshot? previous) {
-    return Dismissible(
-      key: ValueKey(item.id),
-      direction: DismissDirection.endToStart,
-      background: const DeleteSwipeBackground(),
-      confirmDismiss: (_) => confirmDeleteHistory(context),
-      onDismissed: (_) {
-        setState(() => _removedIds.add(item.id));
-        unawaited(_deleteSnapshot(item.id));
-      },
-      child: HistoryRow(snapshot: item, previous: previous),
-    );
-  }
-
-  Future<void> _deleteSnapshot(String snapshotId) {
-    return deleteHistoryEntry(
-      context,
-      delete: () => ref
-          .read(portfolioRepositoryProvider)
-          .deletePortfolioSnapshot(snapshotId),
-      onFailed: () => setState(() => _removedIds.remove(snapshotId)),
-    );
   }
 }
 

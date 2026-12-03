@@ -235,11 +235,6 @@ class _DashboardNoTargetRepository implements PortfolioRepository {
   }
 
   @override
-  Future<void> deletePortfolioSnapshot(String snapshotId) {
-    throw UnimplementedError();
-  }
-
-  @override
   Future<void> recordAssetValues(
     List<AssetValueRecord> records, {
     required DateTime recordedAt,
