@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/pages/dashboard_page.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/pages/portfolio_history_page.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/pages/portfolio_page.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/features/settings/presentation/pages/settings_page.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/pages/target_detail_page.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/pages/target_form_page.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/pages/target_page.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/widgets/target_allocation_item.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_primary_button.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_select_field.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_history_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
+import 'package:sararia_portfolio/features/target/presentation/pages/target_detail_page.dart';
+import 'package:sararia_portfolio/features/target/presentation/pages/target_form_page.dart';
+import 'package:sararia_portfolio/features/target/presentation/pages/target_page.dart';
+import 'package:sararia_portfolio/features/target/presentation/widgets/target_allocation_item.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
+import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
 
 import '../../helpers/mock_portfolio_repository.dart';
 

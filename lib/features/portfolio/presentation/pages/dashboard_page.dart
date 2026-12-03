@@ -1,19 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/target_progress_card.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
-import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/target_progress_card.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -24,8 +27,24 @@ class DashboardPage extends ConsumerWidget {
     final targetsValue = ref.watch(allocationTargetProvider);
     final l10n = context.l10n;
 
+    final hasActivePositions =
+        summaryValue.valueOrNull?.positions.any(
+          (position) => position.currentValue > 0,
+        ) ??
+        false;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Sararia Portfolio')),
+      appBar: AppBar(
+        title: const Text('Sararia Portfolio'),
+        actions: [
+          if (hasActivePositions)
+            IconButton(
+              onPressed: () => unawaited(showPortfolioShareSheet(context)),
+              tooltip: l10n.shareActionTooltip,
+              icon: Icon(Icons.adaptive.share),
+            ),
+        ],
+      ),
       body: AsyncValueView(
         value: summaryValue,
         onRetry: () => ref.invalidate(portfolioSummaryProvider),

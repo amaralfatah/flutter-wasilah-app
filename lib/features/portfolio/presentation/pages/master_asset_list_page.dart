@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/features/market/presentation/widgets/market_sparkline.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_category_icon.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/features/market/presentation/widgets/market_sparkline.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Daftar master aset: identitas aset saja (nama, kode, kategori, simbol
 /// pasar), tanpa nilai. Nilai dicatat di halaman Portofolio.

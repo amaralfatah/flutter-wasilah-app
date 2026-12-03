@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/utils/validators.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations_en.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations_id.dart';
+import 'package:sararia_portfolio/core/utils/validators.dart';
+import 'package:sararia_portfolio/l10n/app_localizations_en.dart';
+import 'package:sararia_portfolio/l10n/app_localizations_id.dart';
 
 void main() {
   final id = AppLocalizationsId();

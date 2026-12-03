@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/database/app_database.dart';
-import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
-import 'package:flutter_wasilah_app/features/market/data/market_repository.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
-import 'package:flutter_wasilah_app/features/market/data/yahoo_finance_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sararia_portfolio/core/database/app_database.dart';
+import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/features/market/data/market_repository.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
+import 'package:sararia_portfolio/features/market/data/yahoo_finance_client.dart';
 
 YahooFinanceClient _clientReturning(
   Future<({MarketQuote quote, PriceSeries series})> Function(

@@ -1,22 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/widgets/category_donut_chart.dart';
-import 'package:flutter_wasilah_app/features/target/presentation/widgets/target_allocation_item.dart';
-import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
-import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
-import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
+import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
+import 'package:sararia_portfolio/features/target/presentation/widgets/category_donut_chart.dart';
+import 'package:sararia_portfolio/features/target/presentation/widgets/target_allocation_item.dart';
+import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
 // Horizontal 0: AppListCard full-bleed sampai tepi layar. Konten lain
 // (chart, empty state) mengatur padding horizontalnya sendiri.
@@ -35,8 +39,29 @@ class TargetPage extends ConsumerWidget {
     final targetItemsValue = ref.watch(targetAllocationItemsProvider);
     final l10n = context.l10n;
 
+    final canShare =
+        targetItemsValue.valueOrNull?.any(
+          (item) => item.actualPercentage > 0,
+        ) ??
+        false;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.targetTitle)),
+      appBar: AppBar(
+        title: Text(l10n.targetTitle),
+        actions: [
+          if (canShare)
+            IconButton(
+              onPressed: () => unawaited(
+                showPortfolioShareSheet(
+                  context,
+                  initialKind: ShareCardKind.allocationByCategory,
+                ),
+              ),
+              tooltip: l10n.shareActionTooltip,
+              icon: Icon(Icons.adaptive.share),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'target_create_fab',
         onPressed: () => context.push(RouteNames.targetCreate),

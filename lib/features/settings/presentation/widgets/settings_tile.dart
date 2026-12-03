@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 
 class SettingsSectionHeader extends StatelessWidget {
   const SettingsSectionHeader(this.label, {super.key});

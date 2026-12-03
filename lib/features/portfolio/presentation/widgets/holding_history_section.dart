@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_delete.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_line_chart.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_row.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_error_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
-import 'package:flutter_wasilah_app/shared/widgets/delete_swipe_background.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_delete.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_line_chart.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/delete_swipe_background.dart';
 
 /// Grafik dan daftar histori snapshot satu holding; baris bisa digeser
 /// untuk dihapus.

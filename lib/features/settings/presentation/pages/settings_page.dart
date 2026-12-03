@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/backup/presentation/widgets/backup_section.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/auto_market_record_provider.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_small_holdings_provider.dart';
-import 'package:flutter_wasilah_app/features/settings/presentation/widgets/settings_tile.dart';
-import 'package:flutter_wasilah_app/features/settings/providers/locale_provider.dart';
-import 'package:flutter_wasilah_app/features/settings/providers/theme_mode_provider.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/backup/presentation/widgets/backup_section.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/auto_market_record_provider.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
+import 'package:sararia_portfolio/features/settings/presentation/widgets/settings_tile.dart';
+import 'package:sararia_portfolio/features/settings/providers/locale_provider.dart';
+import 'package:sararia_portfolio/features/settings/providers/theme_mode_provider.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});

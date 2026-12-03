@@ -1,7 +1,7 @@
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 
 /// Kategori yang nilainya mengikuti harga pasar: jumlah unit × harga Yahoo
 /// mewakili nilai sebenarnya. Logam mulia (harga spot global ≠ harga

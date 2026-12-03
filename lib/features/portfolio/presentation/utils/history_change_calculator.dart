@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
 
 /// Peta perubahan persentase tiap snapshot dibanding snapshot sebelumnya
 /// (lebih lama), dipakai sama antara histori portofolio dan histori aset.

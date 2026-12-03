@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/database/app_database.dart';
-import 'package:flutter_wasilah_app/features/backup/data/backup_snapshot.dart';
+import 'package:sararia_portfolio/core/database/app_database.dart';
+import 'package:sararia_portfolio/features/backup/data/backup_snapshot.dart';
 
 void main() {
   group('BackupSnapshotService', () {

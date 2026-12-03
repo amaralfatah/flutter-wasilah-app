@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
 
 Future<bool> confirmDeleteHistory(BuildContext context) {
   final l10n = context.l10n;

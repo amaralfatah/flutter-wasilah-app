@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/market/data/asset_logo_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sararia_portfolio/features/market/data/asset_logo_repository.dart';
 
 final _png = List<int>.filled(8, 1);
 

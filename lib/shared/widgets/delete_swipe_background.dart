@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 /// Latar merah di balik baris yang digeser untuk dihapus.
 class DeleteSwipeBackground extends StatelessWidget {

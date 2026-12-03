@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/database/app_database.dart';
+import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
 void main() {

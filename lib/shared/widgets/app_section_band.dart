@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 /// Pita selebar layar pemisah section, ala Stockbit: tanpa [label] jadi
 /// jeda tebal antarblok; dengan [label] jadi judul grup (mis. tahun) di

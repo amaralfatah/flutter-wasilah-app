@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_category_icon.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 
 /// Halaman cari saham & kripto, meniru layar search Stockbit: kotak cari
 /// di app bar, tab per kategori, lalu daftar per bagian dengan logo,

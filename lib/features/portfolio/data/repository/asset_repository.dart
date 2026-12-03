@@ -1,4 +1,4 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
 /// CRUD master data aset (`assets`). Nilai porto (current value, modal,
 /// dst) hidup di `PortfolioRepository`, bukan di sini.

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/holding_metrics_list.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/holding_metrics_list.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/mock_portfolio_repository.dart';

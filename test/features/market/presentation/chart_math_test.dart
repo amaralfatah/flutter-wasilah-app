@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
-import 'package:flutter_wasilah_app/features/market/presentation/chart_math.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
+import 'package:sararia_portfolio/features/market/presentation/chart_math.dart';
 
 void main() {
   group('niceTicks', () {

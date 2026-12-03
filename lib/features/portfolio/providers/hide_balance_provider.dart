@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 
 /// Pengganti nominal uang dan jumlah unit saat mode sembunyikan saldo aktif.
 const maskedBalance = '••••••';

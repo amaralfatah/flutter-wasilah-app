@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/app_router.dart';
-import 'package:flutter_wasilah_app/core/theme/app_theme.dart';
-import 'package:flutter_wasilah_app/features/backup/providers/backup_controller.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/auto_market_record_provider.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
-import 'package:flutter_wasilah_app/features/settings/providers/locale_provider.dart';
-import 'package:flutter_wasilah_app/features/settings/providers/theme_mode_provider.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/core/router/app_router.dart';
+import 'package:sararia_portfolio/core/theme/app_theme.dart';
+import 'package:sararia_portfolio/features/backup/providers/backup_controller.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/auto_market_record_provider.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:sararia_portfolio/features/settings/providers/locale_provider.dart';
+import 'package:sararia_portfolio/features/settings/providers/theme_mode_provider.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 class App extends ConsumerStatefulWidget {
   const App({super.key});

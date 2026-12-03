@@ -1,5 +1,5 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
 
 /// Label kategori aset sesuai bahasa aplikasi. Pakai ini di UI, bukan
 /// `AssetCategoryX.label` (selalu bahasa Indonesia).

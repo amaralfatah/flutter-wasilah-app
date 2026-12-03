@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
-import 'package:flutter_wasilah_app/core/theme/app_theme.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/holding.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/theme/app_theme.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _asset(double value) => PortfolioPosition(

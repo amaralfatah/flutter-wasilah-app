@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/validators.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/validators.dart';
 
 class RupiahInputFormatter extends TextInputFormatter {
   const RupiahInputFormatter();

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 /// Mata uang yang bisa dipilih untuk field nominal di form update nilai.
 const updateValueCurrencies = ['IDR', 'USD'];

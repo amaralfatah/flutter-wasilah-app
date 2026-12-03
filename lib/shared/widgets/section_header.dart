@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({

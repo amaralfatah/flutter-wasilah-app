@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/allocation_target.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/holding.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/asset_repository.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/asset_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 
 /// Implementasi in-memory untuk master aset sekaligus porto, dengan state
 /// bersama supaya satu instance bisa dipasang ke kedua provider repository.

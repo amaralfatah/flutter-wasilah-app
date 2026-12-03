@@ -1,24 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_list_item.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_small_holdings_provider.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
-import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/confirm_dialog.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
+import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 // Horizontal 0: daftar holding (AppListCard/_ArchivedAssetsSection) full-bleed
 // sampai tepi layar. Widget lain yang butuh jarak (mis. AppEmptyState)
@@ -99,10 +103,25 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         : null;
     final l10n = context.l10n;
 
+    final hasActivePositions =
+        assetsValue.valueOrNull?.any((position) => position.currentValue > 0) ??
+        false;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.portfolioTitle),
         actions: [
+          if (hasActivePositions)
+            IconButton(
+              onPressed: () => unawaited(
+                showPortfolioShareSheet(
+                  context,
+                  initialKind: ShareCardKind.allocationByAsset,
+                ),
+              ),
+              tooltip: l10n.shareActionTooltip,
+              icon: Icon(Icons.adaptive.share),
+            ),
           // Disembunyikan bila tak ada harga baru (mis. offline): harga
           // cache tidak boleh tercatat sebagai nilai bulan ini.
           if (marketRecords.records.isNotEmpty)

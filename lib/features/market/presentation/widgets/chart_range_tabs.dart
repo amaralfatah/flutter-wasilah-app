@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/period_tabs.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 
 /// Tab teks rata seperti Stockbit (1D 1W 1M 3M YTD 1Y 3Y 5Y), bukan
 /// `SegmentedButton` -- delapan opsi terlalu banyak untuk gaya chip.

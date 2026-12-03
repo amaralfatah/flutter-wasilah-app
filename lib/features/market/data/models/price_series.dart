@@ -1,5 +1,5 @@
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 
 part 'price_series.freezed.dart';
 

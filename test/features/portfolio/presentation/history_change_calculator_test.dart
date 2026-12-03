@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_change_calculator.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_change_calculator.dart';
 
 PortfolioSnapshot _snapshot(String id, double value) =>
     PortfolioSnapshot(id: id, totalValue: value, recordedAt: DateTime(2026));

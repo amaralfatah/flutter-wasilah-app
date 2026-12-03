@@ -2,29 +2,30 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/router/route_names.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/asset_category_icon.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_row.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/holding_metrics_list.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/record_purchase_sheet.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/record_sale_sheet.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/update_value_bar.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/update_asset_value_controller.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_error_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
-import 'package:flutter_wasilah_app/shared/widgets/confirm_dialog.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/holding_metrics_list.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/record_purchase_sheet.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/record_sale_sheet.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/update_value_bar.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/update_asset_value_controller.dart';
+import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
+import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Detail satu holding portofolio: nilai, modal, PnL, dan histori. Identitas
 /// aset (nama, kategori, simbol) hanya ditampilkan; diubah di master aset.
@@ -65,6 +66,11 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
           // Bar bawah untuk aksi harian beli/jual; Edit portofolio (koreksi
           // posisi) dan Keluarkan (hapus nilai & histori) di menu ⋮.
           appBar: _HoldingDetailAppBar(
+            onShare: position.isHeld && position.currentValue > 0
+                ? () => unawaited(
+                    showHoldingShareSheet(context, position: position),
+                  )
+                : null,
             onUpdateValue: isCash
                 ? null
                 : () => unawaited(
@@ -175,8 +181,13 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
 
 class _HoldingDetailAppBar extends StatelessWidget
     implements PreferredSizeWidget {
-  const _HoldingDetailAppBar({this.onUpdateValue, this.onRemoveFromPortfolio});
+  const _HoldingDetailAppBar({
+    this.onShare,
+    this.onUpdateValue,
+    this.onRemoveFromPortfolio,
+  });
 
+  final VoidCallback? onShare;
   final VoidCallback? onUpdateValue;
   final VoidCallback? onRemoveFromPortfolio;
 
@@ -186,12 +197,19 @@ class _HoldingDetailAppBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final onShare = this.onShare;
     final onRemove = onRemoveFromPortfolio;
     final onUpdateValue = this.onUpdateValue;
 
     return AppBar(
       title: Text(l10n.holdingDetailTitle),
       actions: [
+        if (onShare != null)
+          IconButton(
+            onPressed: onShare,
+            tooltip: l10n.shareActionTooltip,
+            icon: Icon(Icons.adaptive.share),
+          ),
         if (onRemove != null)
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.moreActionsTooltip,

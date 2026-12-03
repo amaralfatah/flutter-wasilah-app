@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 
 void main() {
   group('formatCurrency', () {

@@ -1,4 +1,4 @@
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
 
 /// Panjang maksimum catatan update nilai.
 const noteMaxLength = 200;

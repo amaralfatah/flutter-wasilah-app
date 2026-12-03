@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 /// Label statis kecil di atas field, seperti form Stockbit, menggantikan
 /// label mengambang di dalam isian.

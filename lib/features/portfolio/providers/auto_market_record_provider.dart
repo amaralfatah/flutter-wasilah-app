@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 
 /// Setelan "catat nilai pasar otomatis": saat app dibuka dan ada holding
 /// bernilai pasar yang belum dicatat bulan ini, nilainya langsung dicatat

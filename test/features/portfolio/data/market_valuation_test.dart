@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/market_valuation.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/holding.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 
 void main() {
   final priceAt = DateTime(2026, 10, 2, 15, 30);

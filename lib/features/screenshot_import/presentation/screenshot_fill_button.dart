@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
-import 'package:flutter_wasilah_app/features/screenshot_import/providers/screenshot_reader_provider.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/screenshot_import/data/gemini_screenshot_reader.dart';
+import 'package:sararia_portfolio/features/screenshot_import/providers/screenshot_reader_provider.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 /// Tombol "Isi dari screenshot": pilih screenshot dari galeri, baca dengan
 /// Gemini, lalu serahkan angkanya ke [onRead] untuk mengisi form. Tidak

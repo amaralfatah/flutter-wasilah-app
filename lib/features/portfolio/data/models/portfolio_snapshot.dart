@@ -1,5 +1,5 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
 
 part 'portfolio_snapshot.freezed.dart';
 

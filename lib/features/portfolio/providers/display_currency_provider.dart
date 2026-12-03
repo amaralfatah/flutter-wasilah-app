@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 
 /// Mata uang yang dipilih untuk menampilkan detail satu aset (`IDR`/`USD`);
 /// `null` berarti mengikuti mata uang harga beli aset. Diingat per aset.

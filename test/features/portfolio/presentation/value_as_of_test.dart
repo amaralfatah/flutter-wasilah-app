@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/value_as_of.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/value_as_of.dart';
 
 AssetSnapshot _snapshot(DateTime recordedAt, double value) => AssetSnapshot(
   id: 'cash-${recordedAt.year}-${recordedAt.month}',

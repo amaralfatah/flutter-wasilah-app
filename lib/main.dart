@@ -1,4 +1,4 @@
-import 'package:flutter_wasilah_app/bootstrap.dart';
+import 'package:sararia_portfolio/bootstrap.dart';
 
 Future<void> main() async {
   await bootstrap();

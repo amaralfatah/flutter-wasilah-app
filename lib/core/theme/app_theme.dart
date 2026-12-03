@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 abstract final class AppTheme {
   static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) =>

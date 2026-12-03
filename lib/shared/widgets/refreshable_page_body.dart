@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
 /// Lebar baca maksimum konten. Material 3 meminta konten dibatasi di window
 /// lebar; tanpa ini satu baris teks membentang penuh layar tablet.

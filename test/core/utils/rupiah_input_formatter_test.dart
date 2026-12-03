@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/utils/rupiah_input_formatter.dart';
+import 'package:sararia_portfolio/core/utils/rupiah_input_formatter.dart';
 
 TextEditingValue _format(String text) => const RupiahInputFormatter()
     .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: text));

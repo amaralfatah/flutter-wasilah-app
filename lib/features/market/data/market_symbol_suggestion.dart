@@ -1,4 +1,4 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
 /// Prefill simbol Yahoo Finance dari kategori dan kode aset, mis. saham
 /// `BMRI` -> `BMRI.JK`. `null` bila kategori tidak biasa punya harga pasar

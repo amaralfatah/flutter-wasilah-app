@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/market/data/market_symbol_suggestion.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/market/data/market_symbol_suggestion.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
 void main() {
   group('suggestMarketSymbol', () {

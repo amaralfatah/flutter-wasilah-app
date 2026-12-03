@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/router/app_router.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/core/router/app_router.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/mock_portfolio_repository.dart';

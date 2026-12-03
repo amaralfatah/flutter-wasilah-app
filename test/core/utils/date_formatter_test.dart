@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 
 void main() {
   const idLocale = Locale('id');

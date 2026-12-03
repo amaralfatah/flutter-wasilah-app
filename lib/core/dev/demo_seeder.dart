@@ -1,8 +1,8 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/market_valuation.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/allocation_target.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/asset_repository.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/asset_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 
 /// Isi database dengan data contoh untuk pengujian manual di emulator
 /// (`flutter run --dart-define=SEED_DEMO=true`). Hanya berjalan di debug.

@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sararia_portfolio/features/screenshot_import/data/gemini_screenshot_reader.dart';
 
 String _geminiBody(Map<String, Object?> answer) => jsonEncode({
   'candidates': [

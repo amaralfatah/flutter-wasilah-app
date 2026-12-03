@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 
 /// Tick sumbu Y "nice number" (kelipatan 1/2/5 x 10^n) yang mencakup
 /// [min]..[max], kira-kira sejumlah [target].

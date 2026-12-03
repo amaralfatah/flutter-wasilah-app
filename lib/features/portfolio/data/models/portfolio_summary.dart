@@ -1,7 +1,7 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/allocation_target.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 
 part 'portfolio_summary.freezed.dart';
 

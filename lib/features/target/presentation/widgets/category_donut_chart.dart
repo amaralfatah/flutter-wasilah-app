@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/features/target/providers/target_providers.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 
 /// Cincin alokasi aktual dengan total nilai di tengahnya. Legenda tidak
 /// digambar di sini: daftar target di bawahnya memakai warna yang sama.

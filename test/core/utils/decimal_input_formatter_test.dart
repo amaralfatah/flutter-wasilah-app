@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/utils/decimal_input_formatter.dart';
+import 'package:sararia_portfolio/core/utils/decimal_input_formatter.dart';
 
 String _type(String old, String next, {int maxDecimals = 8}) {
   return DecimalInputFormatter(maxDecimals: maxDecimals)

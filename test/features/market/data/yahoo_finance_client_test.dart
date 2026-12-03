@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/features/market/data/yahoo_finance_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/yahoo_finance_client.dart';
 
 const _bmriChartJson = '''
 {

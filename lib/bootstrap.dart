@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/app.dart';
-import 'package:flutter_wasilah_app/core/dev/demo_seeder.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/app.dart';
+import 'package:sararia_portfolio/core/dev/demo_seeder.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> bootstrap() async {

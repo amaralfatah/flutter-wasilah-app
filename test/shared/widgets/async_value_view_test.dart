@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 
 void main() {
   testWidgets('keeps showing data while a dependency reloads the provider', (

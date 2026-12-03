@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
-import 'package:flutter_wasilah_app/features/market/presentation/widgets/price_line_chart.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
+import 'package:sararia_portfolio/features/market/presentation/widgets/price_line_chart.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 /// Chart nilai histori ala "Performance" Stockbit: garis hijau/merah
 /// berisian gradasi, acuan putus-putus di nilai awal, sumbu Y kanan, dan

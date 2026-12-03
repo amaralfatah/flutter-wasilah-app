@@ -1,27 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/date_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/profit_loss_formatter.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/time_weighted_return.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/value_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_line_chart.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/history_row.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/l10n/app_localizations.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_empty_state.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_error_view.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_list_card.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_loading.dart';
-import 'package:flutter_wasilah_app/shared/widgets/app_section_band.dart';
-import 'package:flutter_wasilah_app/shared/widgets/balance_visibility_tap.dart';
-import 'package:flutter_wasilah_app/shared/widgets/period_tabs.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
-import 'package:flutter_wasilah_app/shared/widgets/summary_metric.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_line_chart.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
+import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
 class PortfolioHistoryPage extends ConsumerStatefulWidget {
   const PortfolioHistoryPage({super.key});
@@ -63,8 +66,20 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
     final historyValue = ref.watch(portfolioHistoryProvider);
     final l10n = context.l10n;
 
+    final canShare = historyValue.valueOrNull?.isNotEmpty ?? false;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyTitle)),
+      appBar: AppBar(
+        title: Text(l10n.historyTitle),
+        actions: [
+          if (canShare)
+            IconButton(
+              onPressed: () => unawaited(showPortfolioShareSheet(context)),
+              tooltip: l10n.shareActionTooltip,
+              icon: Icon(Icons.adaptive.share),
+            ),
+        ],
+      ),
       body: historyValue.when(
         data: (history) {
           if (history.isEmpty) {

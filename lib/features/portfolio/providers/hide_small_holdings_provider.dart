@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/storage/preferences_service.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 
 /// Setelan "sembunyikan aset di bawah 1 USD": holding yang nilainya lebih
 /// dari 0 tapi kurang dari 1 USD tidak ditampilkan di daftar portofolio.

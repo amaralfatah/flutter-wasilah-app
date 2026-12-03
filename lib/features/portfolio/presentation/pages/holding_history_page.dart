@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/theme/app_spacing.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/utils/history_delete.dart';
-import 'package:flutter_wasilah_app/features/portfolio/presentation/widgets/holding_history_section.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
-import 'package:flutter_wasilah_app/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_delete.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/holding_history_section.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Histori lengkap satu holding (chart + tabel, baris bisa digeser untuk
 /// dihapus); dibuka dari "Lihat semua" di kartu histori Detail Portofolio,

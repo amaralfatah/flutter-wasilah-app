@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wasilah_app/core/theme/app_colors.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
-import 'package:flutter_wasilah_app/core/utils/percentage_formatter.dart';
-import 'package:flutter_wasilah_app/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
 /// Format untung/rugi bertanda, misalnya `+Rp2.000.000 (+20%)`.
 ///

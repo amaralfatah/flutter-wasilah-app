@@ -1,14 +1,14 @@
 import 'package:drift/drift.dart';
-import 'package:flutter_wasilah_app/core/database/app_database.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/allocation_target.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/holding.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/drift_asset_repository.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/core/database/app_database.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/drift_asset_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 
 class DriftPortfolioRepository implements PortfolioRepository {
   DriftPortfolioRepository(this._database);

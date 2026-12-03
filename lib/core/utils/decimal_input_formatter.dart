@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_wasilah_app/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 
 /// Input angka desimal format Indonesia (`1.234,56`) yang menerima titik
 /// maupun koma sebagai tanda desimal, mengikuti tombol yang ada di keyboard.

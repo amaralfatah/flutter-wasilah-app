@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/features/market/providers/market_providers.dart';
-import 'package:flutter_wasilah_app/features/screenshot_import/data/gemini_screenshot_reader.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/screenshot_import/data/gemini_screenshot_reader.dart';
 
 /// API key dan model Gemini dari `assets/secrets/gemini.json` (diabaikan
 /// git; contohnya `gemini.example.json`). `null` bila file atau key-nya

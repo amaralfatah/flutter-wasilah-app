@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
 /// Satu hasil pencarian aset dari Yahoo Finance, sudah dipetakan ke isian
 /// form aset (nama, kode, kategori, simbol pasar).

@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/chart_range.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_quote.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/market_search_result.dart';
-import 'package:flutter_wasilah_app/features/market/data/models/price_series.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset.dart';
 import 'package:http/http.dart' as http;
+import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
+import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
 /// Klien untuk endpoint chart Yahoo Finance yang tidak resmi. Seluruh
 /// akses ke Yahoo terkurung di sini supaya gampang diganti bila endpoint

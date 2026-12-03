@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/time_weighted_return.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
 
 AssetSnapshot _snapshot(DateTime recordedAt, double value, double? cost) {
   return AssetSnapshot(

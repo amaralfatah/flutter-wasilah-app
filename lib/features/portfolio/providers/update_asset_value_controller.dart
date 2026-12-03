@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_wasilah_app/core/errors/app_exceptions.dart';
-import 'package:flutter_wasilah_app/core/utils/validators.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/market_valuation.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/models/portfolio_position.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/purchase_math.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/repository/portfolio_repository.dart';
-import 'package:flutter_wasilah_app/features/portfolio/data/sale_math.dart';
-import 'package:flutter_wasilah_app/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/core/utils/validators.dart';
+import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/purchase_math.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/sale_math.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 
 final updateAssetValueControllerProvider =
     AsyncNotifierProvider<UpdateAssetValueController, void>(

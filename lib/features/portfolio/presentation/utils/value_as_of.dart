@@ -1,4 +1,4 @@
-import 'package:flutter_wasilah_app/features/portfolio/data/models/asset_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
 
 /// Nilai aset per [date] dari [history] (snapshot bulanan): snapshot
 /// terakhir di bulan [date] atau sebelumnya. Snapshot bulan [date] ikut
