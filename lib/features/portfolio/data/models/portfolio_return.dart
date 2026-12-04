@@ -2,8 +2,8 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 
 /// Untung/rugi gabungan portofolio: `amount` dalam rupiah, `cost` modal
-/// yang dipakai menghitung return (kas ikut), dan `percentage` return
-/// sederhana `(nilai - modal) / modal * 100` (`null` bila modal 0).
+/// aset investasi (tanpa kas, sama dengan "Modal" di Beranda), dan
+/// `percentage` return `amount / cost * 100` (`null` bila modal 0).
 typedef PortfolioReturn = ({double amount, double cost, double? percentage});
 
 /// Posisi aktif: aset bernilai 0 sudah nonaktif/diarsipkan, historinya
@@ -14,21 +14,24 @@ List<PortfolioPosition> activePositionsOf(List<PortfolioPosition> positions) {
       .toList(growable: false);
 }
 
-/// Untung/rugi gabungan dari [activeAssets], termasuk kas; `null` bila
-/// belum ada aset yang punya modal. Aset tanpa modal dianggap impas
-/// (modal = nilai) supaya tidak terbaca sebagai untung — sama dengan
-/// perhitungan histori portofolio.
+/// Untung/rugi gabungan dari [activeAssets] tanpa kas (kas selalu impas,
+/// jadi hanya mengencerkan persen); `null` bila tak ada aset non-kas yang
+/// punya modal. Aset tanpa modal dianggap impas (modal = nilai).
 ///
-/// Satu-satunya rumus return portofolio: dipakai kartu ringkasan Beranda
-/// dan kartu share Performa Portofolio agar angkanya tidak bisa berbeda.
+/// Penyebutnya sama dengan [investedCapitalOf], jadi untung/rugi dibagi
+/// "Modal" yang tampil = persen yang tampil. Satu-satunya rumus return
+/// portofolio: dipakai kartu Beranda dan kartu share.
 PortfolioReturn? totalPortfolioReturn(List<PortfolioPosition> activeAssets) {
-  if (activeAssets.every((asset) => asset.totalCost == null)) {
+  final nonCash = activeAssets
+      .where((asset) => asset.category != AssetCategory.cash)
+      .toList(growable: false);
+  if (nonCash.every((asset) => asset.totalCost == null)) {
     return null;
   }
 
   var value = 0.0;
   var cost = 0.0;
-  for (final asset in activeAssets) {
+  for (final asset in nonCash) {
     value += asset.currentValue;
     cost += asset.totalCost ?? asset.currentValue;
   }
@@ -36,7 +39,7 @@ PortfolioReturn? totalPortfolioReturn(List<PortfolioPosition> activeAssets) {
   return (
     amount: value - cost,
     cost: cost,
-    percentage: cost == 0 ? null : (value - cost) / cost * 100,
+    percentage: cost <= 0 ? null : (value - cost) / cost * 100,
   );
 }
 
@@ -54,4 +57,22 @@ double? investedCapitalOf(List<PortfolioPosition> activeAssets) {
     0,
     (sum, asset) => sum + (asset.totalCost ?? asset.currentValue),
   );
+}
+
+/// Return satu periode, bersih dari setoran/penarikan (Modified Dietz,
+/// arus dianggap terjadi di tengah periode).
+///
+/// Arus bersih `F = costEnd - costStart`; `amount = vEnd - vStart - F`;
+/// `percentage = amount / (vStart + 0.5 * F) * 100`. `percentage` `null`
+/// bila penyebut <= 0.
+({double amount, double? percentage}) periodReturn({
+  required double valueStart,
+  required double costStart,
+  required double valueEnd,
+  required double costEnd,
+}) {
+  final flow = costEnd - costStart;
+  final amount = valueEnd - valueStart - flow;
+  final base = valueStart + 0.5 * flow;
+  return (amount: amount, percentage: base <= 0 ? null : amount / base * 100);
 }

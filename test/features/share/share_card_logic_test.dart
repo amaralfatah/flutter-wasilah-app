@@ -7,7 +7,6 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_posit
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_formatters.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/l10n/app_localizations_en.dart';
@@ -61,14 +60,14 @@ void main() {
 
   group('share_card_formatters', () {
     test('formats signed return percentages with zero-sign guard', () {
-      expect(formatShareReturnPercent(62.5, idLocale), '+62,5%');
-      expect(formatShareReturnPercent(62.5, enLocale), '+62.5%');
+      expect(formatShareReturnPercent(62.5, idLocale), '+62,50%');
+      expect(formatShareReturnPercent(62.5, enLocale), '+62.50%');
       expect(
-        formatShareReturnPercent(-8.6, idLocale),
-        '${shareMinusSign}8,6%',
+        formatShareReturnPercent(-5.787, idLocale),
+        '${shareMinusSign}5,79%',
       );
-      expect(formatShareReturnPercent(-0.04, idLocale), '0,0%');
-      expect(formatShareReturnPercent(0.04, enLocale), '0.0%');
+      expect(formatShareReturnPercent(-0.004, idLocale), '0,00%');
+      expect(formatShareReturnPercent(0.004, enLocale), '0.00%');
     });
 
     test('formats compact IDR for ID and EN locales', () {
@@ -209,11 +208,7 @@ void main() {
         );
 
         final expected = totalPortfolioReturn(activePositionsOf(positions))!;
-        expect(expected.percentage, closeTo(33.3333333, 1e-6));
-        expect(
-          timeWeightedReturn(history)!.cumulative,
-          isNot(closeTo(expected.percentage!, 1)),
-        );
+        expect(expected.percentage, closeTo(50, 1e-6));
         expect(data.returnPercentage, closeTo(expected.percentage!, 1e-9));
         expect(data.profitLoss, 20_000_000);
         expect(data.totalValue, 80_000_000);

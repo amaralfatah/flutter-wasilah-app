@@ -8,12 +8,21 @@ import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_r
 /// (`flutter run --dart-define=SEED_DEMO=true`). Hanya berjalan di debug.
 const seedDemoData = bool.fromEnvironment('SEED_DEMO');
 
-/// Kurs USD contoh; nilai aset USD dikonversi dengan kurs ini.
-const _usdRate = 16000.0;
+/// Kurs USD contoh, dekat kurs pasar Desember 2026; nilai aset USD
+/// dikonversi dengan kurs ini.
+const _usdRate = 18400.0;
 
-/// Kenaikan nilai per bulan, dari 5 bulan lalu sampai bulan ini, supaya
-/// grafik histori dan untung/rugi punya bentuk.
-const _monthlyFactors = [0.88, 0.94, 0.91, 0.99, 1.04, 1.08];
+/// Harga relatif tiap bulan (dari 5 bulan lalu sampai bulan ini) untuk
+/// simulasi DCA: tiap bulan aset dibeli dengan nominal sama di harga bulan
+/// itu, jadi modal naik bertahap dan harga rata-rata terbentuk dari semua
+/// pembelian. Harga sempat turun lalu naik, supaya terlihat beda return
+/// Histori (pertumbuhan harga, arus modal dikeluarkan) dengan return
+/// Beranda (untung terhadap seluruh modal yang disetor).
+///
+/// Aset berharga pasar dibeli sampai bulan lalu dan tidak dicatat bulan
+/// ini: nilainya diisi pencatatan otomatis dengan harga asli saat app
+/// dibuka, jadi titik terakhir Histori sama dengan nilai di Beranda.
+const _priceFactors = [0.90, 0.96, 0.92, 1.00, 1.04, 1.06];
 
 typedef _DemoHolding = ({
   Asset asset,
@@ -57,7 +66,7 @@ List<_DemoHolding> _demoHoldings() {
         marketSymbol: 'BTC-USD',
       ),
       quantity: 0.015,
-      avgBuyPrice: 1450000000,
+      avgBuyPrice: 900000000,
     ),
     priced(
       asset: const Asset(
@@ -68,7 +77,7 @@ List<_DemoHolding> _demoHoldings() {
         marketSymbol: 'ETH-USD',
       ),
       quantity: 0.5,
-      avgBuyPrice: 2800,
+      avgBuyPrice: 1700,
       priceCurrency: 'USD',
     ),
     priced(
@@ -80,7 +89,7 @@ List<_DemoHolding> _demoHoldings() {
         marketSymbol: 'BBCA.JK',
       ),
       quantity: 20,
-      avgBuyPrice: 9200,
+      avgBuyPrice: 6500,
     ),
     priced(
       asset: const Asset(
@@ -91,7 +100,7 @@ List<_DemoHolding> _demoHoldings() {
         marketSymbol: 'SPY',
       ),
       quantity: 3,
-      avgBuyPrice: 520,
+      avgBuyPrice: 650,
       priceCurrency: 'USD',
     ),
     priced(
@@ -169,25 +178,58 @@ Future<bool> seedDemoPortfolio({
     await assets.createAsset(holding.asset);
   }
 
-  // Histori bulanan dari yang terlama; bulan ini dicatat per hari ini.
-  for (var i = 0; i < _monthlyFactors.length; i++) {
-    final monthsAgo = _monthlyFactors.length - 1 - i;
-    final recordedAt = monthsAgo == 0
+  final months = _priceFactors.length;
+  DateTime recordedAtOf(int i) {
+    final monthsAgo = months - 1 - i;
+    return monthsAgo == 0
         ? DateTime(today.year, today.month, today.day)
         : DateTime(today.year, today.month - monthsAgo, 15);
-    for (final holding in holdings) {
-      final isCash = holding.asset.category == AssetCategory.cash;
-      final isUsd = holding.priceCurrency == 'USD';
+  }
+
+  for (final holding in holdings) {
+    final isUsd = holding.priceCurrency == 'USD';
+    final fxRate = isUsd ? _usdRate : 1.0;
+
+    // Kas tidak di-DCA: saldonya tetap sama dengan modal tiap bulan.
+    if (holding.asset.category == AssetCategory.cash) {
+      for (var i = 0; i < months; i++) {
+        await portfolio.updateAssetValue(
+          assetId: holding.asset.id,
+          totalValue: holding.totalCost,
+          recordedAt: recordedAtOf(i),
+          totalCost: holding.totalCost,
+          priceCurrency: holding.priceCurrency,
+          fxCurrency: isUsd ? 'USD' : null,
+          fxRate: isUsd ? _usdRate : null,
+        );
+      }
+      continue;
+    }
+
+    // Aset berharga pasar dibeli sampai bulan lalu (lihat [_priceFactors]).
+    final buyMonths = holding.asset.marketSymbol != null ? months - 1 : months;
+    final meanFactor =
+        _priceFactors.take(buyMonths).reduce((a, b) => a + b) / buyMonths;
+    // Satuan unit dalam IDR; reksa dana tanpa unit dianggap 1 unit NAB.
+    final totalUnits =
+        (holding.quantity ?? 1) * lotToShareFactor(holding.asset.marketSymbol);
+    final averageUnitPrice = holding.totalCost / totalUnits;
+    final unitsPerBuy = totalUnits / buyMonths;
+
+    var units = 0.0;
+    var cost = 0.0;
+    for (var i = 0; i < buyMonths; i++) {
+      final unitPrice = averageUnitPrice * _priceFactors[i] / meanFactor;
+      units += unitsPerBuy;
+      cost += unitsPerBuy * unitPrice;
+      final lots = units / lotToShareFactor(holding.asset.marketSymbol);
       await portfolio.updateAssetValue(
         assetId: holding.asset.id,
-        // Kas tak untung/rugi: nilainya tetap sama dengan modal.
-        totalValue: isCash
-            ? holding.totalCost
-            : (holding.totalCost * _monthlyFactors[i]).roundToDouble(),
-        recordedAt: recordedAt,
-        totalCost: holding.totalCost,
-        quantity: holding.quantity,
-        avgBuyPrice: holding.avgBuyPrice,
+        totalValue: (units * unitPrice).roundToDouble(),
+        recordedAt: recordedAtOf(i),
+        totalCost: cost.roundToDouble(),
+        quantity: holding.quantity == null ? null : lots,
+        avgBuyPrice: holding.quantity == null ? null : cost / units / fxRate,
         priceCurrency: holding.priceCurrency,
         fxCurrency: isUsd ? 'USD' : null,
         fxRate: isUsd ? _usdRate : null,

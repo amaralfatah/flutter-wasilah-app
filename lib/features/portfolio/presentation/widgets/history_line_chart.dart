@@ -23,7 +23,6 @@ class HistoryLineChart extends ConsumerWidget {
     this.horizontalPadding = AppSpacing.xl,
     this.valueLabel,
     this.valueReturn,
-    this.costReturn,
   });
 
   /// Snapshots ordered oldest to newest.
@@ -42,10 +41,9 @@ class HistoryLineChart extends ConsumerWidget {
   /// Label garis nilai di legenda; default "Nilai".
   final String? valueLabel;
 
-  /// Return garis nilai & modal selama periode, ditampilkan di kotak
-  /// legenda seperti kotak "Portfolio -8,81% | IHSG -38,95%" Stockbit.
+  /// Untung terhadap modal di titik terakhir chart (rumus yang sama dengan
+  /// Beranda), ditampilkan di kotak legenda nilai.
   final double? valueReturn;
-  final double? costReturn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,14 +119,9 @@ class HistoryLineChart extends ConsumerWidget {
                     value: valueReturn,
                   ),
                 ),
+                // Separuh lebar, seperti sebelum kotak Modal dihapus.
                 const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _LegendItem(
-                    color: costColor,
-                    label: l10n.dashboardCapitalLabel,
-                    value: costReturn,
-                  ),
-                ),
+                const Spacer(),
               ],
             ),
           ),
@@ -201,7 +194,7 @@ class HistoryLineChart extends ConsumerWidget {
 }
 
 /// Kotak legenda ala "Portfolio | IHSG" Stockbit: garis warna, label, dan
-/// return periode di kanan.
+/// di kanan persen bertanda [value] bila ada.
 class _LegendItem extends StatelessWidget {
   const _LegendItem({required this.color, required this.label, this.value});
 

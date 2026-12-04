@@ -42,27 +42,30 @@ String _intlLocale(Locale locale) => _isEnglish(locale) ? 'en_US' : 'id_ID';
 
 double _round1(double value) => (value.abs() * 10).round() / 10;
 
-/// Tanda mengikuti angka setelah dibulatkan 1 desimal, sehingga `-0.04`
-/// tampil `0,0` tanpa tanda minus.
+double _round2(double value) => (value.abs() * 100).round() / 100;
+
+/// Tanda mengikuti angka setelah dibulatkan 2 desimal, sehingga `-0.004`
+/// tampil `0,00` tanpa tanda minus.
 String shareSignOf(double value) {
-  if (_round1(value) == 0) {
+  if (_round2(value) == 0) {
     return '';
   }
   return value > 0 ? '+' : shareMinusSign;
 }
 
-/// Apakah angka bernilai negatif setelah dibulatkan 1 desimal.
-bool isShareNegative(double value) => _round1(value) != 0 && value < 0;
+/// Apakah angka bernilai negatif setelah dibulatkan 2 desimal.
+bool isShareNegative(double value) => _round2(value) != 0 && value < 0;
 
 String formatShareDecimal(double value, int digits, Locale locale) {
   final pattern = digits <= 0 ? '#,##0' : '#,##0.${'0' * digits}';
   return NumberFormat(pattern, _intlLocale(locale)).format(value.abs());
 }
 
-/// Persentase bertanda untuk angka hero return, mis. `+62,5%` / `−8.6%`.
+/// Persentase bertanda untuk angka hero return, 2 desimal seperti Beranda,
+/// mis. `+62,50%` / `−8.60%`.
 String formatShareReturnPercent(double value, Locale locale) {
-  final rounded = _round1(value);
-  return '${shareSignOf(value)}${formatShareDecimal(rounded, 1, locale)}%';
+  final rounded = _round2(value);
+  return '${shareSignOf(value)}${formatShareDecimal(rounded, 2, locale)}%';
 }
 
 /// Persentase tanpa tanda untuk legenda donat dan porsi alokasi.

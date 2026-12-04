@@ -5,10 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/date_formatter.dart';
-import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
-import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_period.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_line_chart.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
@@ -24,7 +23,6 @@ import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
-import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
 class PortfolioHistoryPage extends ConsumerStatefulWidget {
   const PortfolioHistoryPage({super.key});
@@ -48,12 +46,7 @@ enum _HistoryPeriod {
 
   final int? months;
 
-  /// Batas awal periode; `null` untuk semua histori.
-  DateTime? startFrom(DateTime now) => switch (this) {
-    _HistoryPeriod.all => null,
-    _HistoryPeriod.yearToDate => DateTime(now.year),
-    _ => DateTime(now.year, now.month - months!, now.day),
-  };
+  bool get isYearToDate => this == _HistoryPeriod.yearToDate;
 }
 
 class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
@@ -94,13 +87,12 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
           }
 
           // Terbaru dulu, seperti dari provider.
-          final from = _period.startFrom(DateTime.now());
-          final filteredHistory = from == null
-              ? history
-              : history
-                    .where((item) => !item.recordedAt.isBefore(from))
-                    .toList();
-          final twr = timeWeightedReturn(history, from: from);
+          final filteredHistory = snapshotsInPeriod(
+            history,
+            DateTime.now(),
+            months: _period.months,
+            yearToDate: _period.isYearToDate,
+          );
           // Terlama ke terbaru, untuk chart.
           final chronological = filteredHistory.reversed.toList();
 
@@ -132,9 +124,13 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
                 else
                   HistoryLineChart(
                     history: chronological,
-                    valueLabel: l10n.historyPortfolioLegend,
-                    valueReturn: twr?.cumulative,
-                    costReturn: _costReturn(chronological),
+                    valueLabel: _period == _HistoryPeriod.all
+                        ? l10n.historyReturnSinceStart
+                        : _periodLabel(l10n, _period),
+                    valueReturn: _returnShown(
+                      chronological,
+                      _scrubbed ?? chronological.last,
+                    ),
                     onScrub: (snapshot) => setState(() => _scrubbed = snapshot),
                   ),
                 const SizedBox(height: AppSpacing.md),
@@ -166,12 +162,6 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
-                      ),
-                      IconButton(
-                        onPressed: () => _showReturnInfo(context, twr),
-                        tooltip: l10n.sectionHeaderInfoTooltip,
-                        icon: const Icon(Icons.info_outline, size: 18),
-                        visualDensity: VisualDensity.compact,
                       ),
                     ],
                   ),
@@ -232,13 +222,35 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
         _HistoryPeriod.all => l10n.allFilterLabel,
       };
 
-  /// Pertumbuhan modal sepanjang periode, untuk kotak legenda "Modal".
-  double? _costReturn(List<ValueSnapshot> chronological) {
-    final costs = chronological.map((item) => item.totalCost).nonNulls;
-    if (costs.length < 2 || costs.first == 0) {
+  /// Return yang tampil di chart: sejak awal untuk "Semua", selain itu
+  /// return periode dari titik pertama jendela sampai [end], bersih dari
+  /// setoran/penarikan.
+  double? _returnShown(List<ValueSnapshot> chronological, ValueSnapshot end) {
+    if (_period == _HistoryPeriod.all) {
+      return _returnOf(end);
+    }
+    final start = chronological.first;
+    final startCost = start.totalCost;
+    final endCost = end.totalCost;
+    if (startCost == null || endCost == null) {
       return null;
     }
-    return (costs.last - costs.first) / costs.first * 100;
+    return periodReturn(
+      valueStart: start.totalValue,
+      costStart: startCost,
+      valueEnd: end.totalValue,
+      costEnd: endCost,
+    ).percentage;
+  }
+
+  /// Untung terhadap modal per [snapshot], rumus yang sama dengan return
+  /// di Beranda: satu angka return di seluruh app, tanpa TWR.
+  double? _returnOf(ValueSnapshot snapshot) {
+    final cost = snapshot.totalCost;
+    if (cost == null || cost == 0) {
+      return null;
+    }
+    return (snapshot.totalValue - cost) / cost * 100;
   }
 
   /// Satu baris per tahun: snapshot terakhir tahun itu dibanding snapshot
@@ -257,61 +269,6 @@ class _PortfolioHistoryPageState extends ConsumerState<PortfolioHistoryPage> {
           dateLabel: '${years[i]}',
         ),
     ];
-  }
-
-  Future<void> _showReturnInfo(
-    BuildContext context,
-    ({double cumulative, double? annualized})? twr,
-  ) {
-    final l10n = context.l10n;
-    return showDialog<void>(
-      context: context,
-      builder: (context) {
-        final annualized = twr?.annualized;
-        return AlertDialog(
-          title: Text(l10n.historyReturnSectionTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (twr != null) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: SummaryMetric(
-                        label: l10n.historyTwrSinceStartLabel,
-                        value: formatSignedPercentage(twr.cumulative),
-                        valueColor: profitLossColorOf(context, twr.cumulative),
-                      ),
-                    ),
-                    if (annualized != null)
-                      Expanded(
-                        child: SummaryMetric(
-                          label: l10n.historyTwrAnnualizedLabel,
-                          value: formatSignedPercentage(annualized),
-                          valueColor: profitLossColorOf(context, annualized),
-                          alignment: MetricAlignment.end,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Text(
-                l10n.historyTwrCaption,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.commonClose),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   /// Snapshot satu langkah lebih lama dari [item] di histori lengkap

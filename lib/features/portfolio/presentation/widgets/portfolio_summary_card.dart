@@ -38,9 +38,7 @@ class PortfolioSummaryCard extends ConsumerWidget {
         .where((asset) => asset.category == AssetCategory.cash)
         .fold<double>(0, (sum, asset) => sum + asset.currentValue);
     final profitLoss = totalPortfolioReturn(activeAssets);
-    // Modal yang ditampilkan di kartu ringkasan sengaja beda dari modal yang
-    // dipakai hitung return (profitLoss.cost): di sini kas dikeluarkan
-    // supaya angka "Modal" merepresentasikan aset investasi murni.
+    // Modal aset investasi (tanpa kas); sama dengan penyebut return.
     final capital = investedCapitalOf(activeAssets);
 
     return AppCard(

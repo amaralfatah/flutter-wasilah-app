@@ -158,7 +158,7 @@ void main() {
                     SizedBox(
                       width: 340,
                       child: ShareDonutCard(
-                        title: 'Alokasi per Kategori',
+                        title: 'Alokasi per kategori',
                         data: catAlloc,
                         digits: 0,
                         centerLabel: 'kategori',
@@ -171,7 +171,7 @@ void main() {
                     SizedBox(
                       width: 340,
                       child: ShareDonutCard(
-                        title: 'Alokasi per Aset',
+                        title: 'Alokasi per aset',
                         data: assetAlloc,
                         digits: 1,
                         centerLabel: 'aset',
@@ -192,7 +192,7 @@ void main() {
       }
     }
 
-    expect(find.text('+62,5%'), findsOneWidget);
+    expect(find.text('+62,50%'), findsOneWidget);
     expect(find.text('Sararia Portfolio'), findsNWidgets(4));
   });
 
@@ -247,7 +247,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Performa Portofolio'), findsOneWidget);
+    expect(find.text('Performa portofolio'), findsOneWidget);
 
     // Ganti ke ukuran Besar lalu nyalakan nominal.
     await tester.ensureVisible(find.text('Besar'));
@@ -264,12 +264,12 @@ void main() {
     await tester.ensureVisible(find.text('Kategori'));
     await tester.tap(find.text('Kategori'));
     await tester.pumpAndSettle();
-    expect(find.text('Alokasi per Kategori'), findsOneWidget);
+    expect(find.text('Alokasi per kategori'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Aset'));
     await tester.tap(find.text('Aset'));
     await tester.pumpAndSettle();
-    expect(find.text('Alokasi per Aset'), findsOneWidget);
+    expect(find.text('Alokasi per aset'), findsOneWidget);
 
     // Tombol Simpan dan Bagikan tampil berdampingan; Simpan mengekspor PNG.
     expect(find.text('Simpan'), findsOneWidget);
@@ -324,7 +324,7 @@ void main() {
             SizedBox(
               width: 353,
               child: ShareDonutCard(
-                title: 'Alokasi per Kategori',
+                title: 'Alokasi per kategori',
                 data: data,
                 digits: 0,
                 centerLabel: 'kategori',

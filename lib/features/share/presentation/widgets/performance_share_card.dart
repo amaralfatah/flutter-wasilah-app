@@ -6,7 +6,7 @@ import 'package:sararia_portfolio/features/share/presentation/widgets/share_card
 import 'package:sararia_portfolio/features/share/presentation/widgets/share_sparkline_chart.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 
-/// Kartu 1: **Performa Portofolio** (sepanjang waktu, TWR).
+/// Kartu 1: **Performa Portofolio** (sepanjang waktu, untung terhadap modal).
 class PerformanceShareCard extends StatelessWidget {
   const PerformanceShareCard({
     required this.data,
