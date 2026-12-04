@@ -15,8 +15,7 @@ class BalanceVisibilityTap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () =>
-          unawaited(ref.read(hideBalanceProvider.notifier).toggle()),
+      onTap: () => unawaited(ref.read(hideBalanceProvider.notifier).toggle()),
       child: child,
     );
   }

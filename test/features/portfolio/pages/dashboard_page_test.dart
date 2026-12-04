@@ -55,57 +55,60 @@ void main() {
   testWidgets(
     'tapping numbers masks balances, keeps percentages, and persists',
     (tester) async {
-    final semanticsHandle = tester.ensureSemantics();
-    try {
-      SharedPreferences.setMockInitialValues({});
-      final preferences = await SharedPreferences.getInstance();
-      final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
+        final repository = MockPortfolioRepository(
+          simulatedDelay: Duration.zero,
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(preferences),
-            portfolioRepositoryProvider.overrideWithValue(repository),
-            assetRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: const MaterialApp(
-            locale: Locale('id'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: DashboardPage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(preferences),
+              portfolioRepositoryProvider.overrideWithValue(repository),
+              assetRepositoryProvider.overrideWithValue(repository),
+            ],
+            child: const MaterialApp(
+              locale: Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: DashboardPage(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.visibility_outlined), findsNothing);
-      expect(find.byIcon(Icons.visibility_off_outlined), findsNothing);
+        expect(find.byIcon(Icons.visibility_outlined), findsNothing);
+        expect(find.byIcon(Icons.visibility_off_outlined), findsNothing);
 
-      await tester.tap(find.text('55.000.000'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('55.000.000'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('55.000.000'), findsNothing);
-      expect(find.text('6.600.000'), findsNothing);
-      expect(find.text(maskedBalance), findsWidgets);
-      // Persentase alokasi tetap terbaca saat nominal disembunyikan.
-      expect(find.textContaining('%'), findsWidgets);
-      expect(preferences.getBool('hide_balance'), isTrue);
+        expect(find.text('55.000.000'), findsNothing);
+        expect(find.text('6.600.000'), findsNothing);
+        expect(find.text(maskedBalance), findsWidgets);
+        // Persentase alokasi tetap terbaca saat nominal disembunyikan.
+        expect(find.textContaining('%'), findsWidgets);
+        expect(preferences.getBool('hide_balance'), isTrue);
 
-      final summarySemantics = tester.getSemantics(
-        find.byType(PortfolioSummaryCard),
-      );
-      expect(summarySemantics.label, contains('disembunyikan'));
-      expect(summarySemantics.label, isNot(contains('55.000.000')));
+        final summarySemantics = tester.getSemantics(
+          find.byType(PortfolioSummaryCard),
+        );
+        expect(summarySemantics.label, contains('disembunyikan'));
+        expect(summarySemantics.label, isNot(contains('55.000.000')));
 
-      await tester.tap(find.text(maskedBalance).first);
-      await tester.pumpAndSettle();
+        await tester.tap(find.text(maskedBalance).first);
+        await tester.pumpAndSettle();
 
-      expect(find.text('55.000.000'), findsOneWidget);
-      expect(preferences.getBool('hide_balance'), isFalse);
-    } finally {
-      semanticsHandle.dispose();
-    }
-  });
+        expect(find.text('55.000.000'), findsOneWidget);
+        expect(preferences.getBool('hide_balance'), isFalse);
+      } finally {
+        semanticsHandle.dispose();
+      }
+    },
+  );
 
   testWidgets('dashboard hides the update action while there are no assets', (
     tester,
