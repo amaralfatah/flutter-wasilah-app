@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sararia_portfolio/features/portfolio/data/purchase_math.dart';
-import 'package:sararia_portfolio/features/portfolio/data/sale_math.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 
 int _n = 0;
@@ -408,85 +406,6 @@ void main() {
     test('dividends ignored on cash', () {
       final p = replay([dep(100, d(1)), div(5, at: d(2))], isCash: true);
       expect(p.dividendsIdr, 0);
-    });
-  });
-
-  group('matches legacy math', () {
-    test('purchases equal applyPurchase', () {
-      final legacy = applyPurchase(
-        quantity: 10,
-        avgBuyPrice: 100,
-        totalCost: 16000000,
-        boughtQuantity: 5,
-        paid: 800 + 10,
-        rateToIdr: 16000,
-      )!;
-      final p = replay([
-        buy(10, 100, fx: 16000, at: d(1), currency: 'USD'),
-        buy(5, 160, fx: 16000, fee: 10, at: d(2), currency: 'USD'),
-      ]);
-      expect(p.quantity, legacy.quantity);
-      expect(p.avgPrice, closeTo(legacy.avgBuyPrice, 1e-9));
-      expect(p.costBasisIdr, closeTo(legacy.totalCost, 1e-6));
-    });
-
-    test('purchase with lot factor equals applyPurchase', () {
-      final legacy = applyPurchase(
-        quantity: 3,
-        avgBuyPrice: 1000,
-        totalCost: 300000,
-        boughtQuantity: 2,
-        paid: 240000,
-        rateToIdr: 1,
-        lotFactor: 100,
-      )!;
-      final p = replay([
-        buy(3, 1000, lot: 100, at: d(1)),
-        buy(2, 1200, lot: 100, at: d(2)),
-      ], lotFactor: 100);
-      expect(p.avgPrice, closeTo(legacy.avgBuyPrice, 1e-9));
-      expect(p.costBasisIdr, closeTo(legacy.totalCost, 1e-6));
-    });
-
-    test('sale equals applySale', () {
-      final legacy = applySale(
-        quantity: 0.0008,
-        avgBuyPrice: 78125,
-        totalCost: 1000000,
-        soldQuantity: 0.0004,
-        received: 40,
-        rateToIdr: 16000,
-      )!;
-      // Build the same starting point explicitly: cost Rp1.000.000.
-      final start = Tx(
-        id: 'o',
-        assetId: 'a',
-        type: TxType.buy,
-        quantity: 0.0008,
-        pricePerUnit: 78125,
-        fxRateToIdr: 1000000 / (0.0008 * 78125),
-        amount: 0.0008 * 78125,
-        occurredAt: d(1),
-        createdAt: d(1),
-      );
-      // received $40 => amount 40
-      final s2 = replay([
-        start,
-        Tx(
-          id: 's',
-          assetId: 'a',
-          type: TxType.sell,
-          quantity: 0.0004,
-          pricePerUnit: 100000,
-          fxRateToIdr: 16000,
-          amount: 40,
-          occurredAt: d(2),
-          createdAt: d(2),
-        ),
-      ]);
-      expect(s2.quantity, closeTo(legacy.quantity, 1e-12));
-      expect(s2.costBasisIdr, closeTo(legacy.totalCost!, 1e-6));
-      expect(s2.realizedIdr, closeTo(legacy.realizedProfit!, 1e-6));
     });
   });
 

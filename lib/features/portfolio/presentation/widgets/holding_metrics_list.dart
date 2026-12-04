@@ -8,7 +8,7 @@ import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/update_asset_value/currency_picker.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/currency_picker.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/display_currency_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';

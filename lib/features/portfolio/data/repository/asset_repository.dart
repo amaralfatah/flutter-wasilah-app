@@ -1,7 +1,7 @@
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
-/// CRUD master data aset (`assets`). Nilai porto (current value, modal,
-/// dst) hidup di `PortfolioRepository`, bukan di sini.
+/// CRUD master data aset (`assets`). Posisi (jumlah, modal, nilai)
+/// dihitung di `PortfolioRepository`, bukan di sini.
 abstract interface class AssetRepository {
   Future<List<Asset>> getAssets();
 
@@ -12,7 +12,7 @@ abstract interface class AssetRepository {
   Future<void> updateAsset(Asset asset);
 
   /// Menghapus master aset. Melempar `AssetHasHoldingException` (lihat
-  /// `core/errors/app_exceptions.dart`) bila aset masih punya holding porto
-  /// dan/atau histori snapshot -- keluarkan dari portofolio dulu.
+  /// `core/errors/app_exceptions.dart`) bila aset masih punya transaksi.
+  /// Histori lama dan harga manualnya ikut terhapus bersama asetnya.
   Future<void> deleteAsset(String assetId);
 }

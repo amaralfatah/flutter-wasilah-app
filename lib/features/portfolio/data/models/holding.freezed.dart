@@ -21,7 +21,10 @@ mixin _$Holding {
 /// murni; tidak dipakai untuk menghitung PnL (PnL selalu IDR).
  double? get avgBuyPrice;/// Mata uang [avgBuyPrice] (mis. `IDR`, `USD`). `null` dianggap `IDR`.
 /// Tidak ditebak dari kategori: BTC bisa dibeli dalam IDR atau USD.
- String? get priceCurrency;
+ String? get priceCurrency;/// Untung yang sudah terealisasi dari penjualan, IDR.
+ double get realizedPnl;/// Total dividen/bunga/kupon yang diterima (bersih pajak), IDR.
+ double get dividends;/// Total modal semua pembelian (termasuk biaya), IDR. 0 untuk kas.
+ double get totalBought;
 /// Create a copy of Holding
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,16 +35,16 @@ $HoldingCopyWith<Holding> get copyWith => _$HoldingCopyWithImpl<Holding>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Holding&&(identical(other.assetId, assetId) || other.assetId == assetId)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.totalCost, totalCost) || other.totalCost == totalCost)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.avgBuyPrice, avgBuyPrice) || other.avgBuyPrice == avgBuyPrice)&&(identical(other.priceCurrency, priceCurrency) || other.priceCurrency == priceCurrency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Holding&&(identical(other.assetId, assetId) || other.assetId == assetId)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.totalCost, totalCost) || other.totalCost == totalCost)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.avgBuyPrice, avgBuyPrice) || other.avgBuyPrice == avgBuyPrice)&&(identical(other.priceCurrency, priceCurrency) || other.priceCurrency == priceCurrency)&&(identical(other.realizedPnl, realizedPnl) || other.realizedPnl == realizedPnl)&&(identical(other.dividends, dividends) || other.dividends == dividends)&&(identical(other.totalBought, totalBought) || other.totalBought == totalBought));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,assetId,currentValue,lastUpdatedAt,totalCost,quantity,avgBuyPrice,priceCurrency);
+int get hashCode => Object.hash(runtimeType,assetId,currentValue,lastUpdatedAt,totalCost,quantity,avgBuyPrice,priceCurrency,realizedPnl,dividends,totalBought);
 
 @override
 String toString() {
-  return 'Holding(assetId: $assetId, currentValue: $currentValue, lastUpdatedAt: $lastUpdatedAt, totalCost: $totalCost, quantity: $quantity, avgBuyPrice: $avgBuyPrice, priceCurrency: $priceCurrency)';
+  return 'Holding(assetId: $assetId, currentValue: $currentValue, lastUpdatedAt: $lastUpdatedAt, totalCost: $totalCost, quantity: $quantity, avgBuyPrice: $avgBuyPrice, priceCurrency: $priceCurrency, realizedPnl: $realizedPnl, dividends: $dividends, totalBought: $totalBought)';
 }
 
 
@@ -52,7 +55,7 @@ abstract mixin class $HoldingCopyWith<$Res>  {
   factory $HoldingCopyWith(Holding value, $Res Function(Holding) _then) = _$HoldingCopyWithImpl;
 @useResult
 $Res call({
- String assetId, double currentValue, DateTime lastUpdatedAt, double? totalCost, double? quantity, double? avgBuyPrice, String? priceCurrency
+ String assetId, double currentValue, DateTime lastUpdatedAt, double? totalCost, double? quantity, double? avgBuyPrice, String? priceCurrency, double realizedPnl, double dividends, double totalBought
 });
 
 
@@ -69,7 +72,7 @@ class _$HoldingCopyWithImpl<$Res>
 
 /// Create a copy of Holding
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? assetId = null,Object? currentValue = null,Object? lastUpdatedAt = null,Object? totalCost = freezed,Object? quantity = freezed,Object? avgBuyPrice = freezed,Object? priceCurrency = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? assetId = null,Object? currentValue = null,Object? lastUpdatedAt = null,Object? totalCost = freezed,Object? quantity = freezed,Object? avgBuyPrice = freezed,Object? priceCurrency = freezed,Object? realizedPnl = null,Object? dividends = null,Object? totalBought = null,}) {
   return _then(_self.copyWith(
 assetId: null == assetId ? _self.assetId : assetId // ignore: cast_nullable_to_non_nullable
 as String,currentValue: null == currentValue ? _self.currentValue : currentValue // ignore: cast_nullable_to_non_nullable
@@ -78,7 +81,10 @@ as DateTime,totalCost: freezed == totalCost ? _self.totalCost : totalCost // ign
 as double?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as double?,avgBuyPrice: freezed == avgBuyPrice ? _self.avgBuyPrice : avgBuyPrice // ignore: cast_nullable_to_non_nullable
 as double?,priceCurrency: freezed == priceCurrency ? _self.priceCurrency : priceCurrency // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,realizedPnl: null == realizedPnl ? _self.realizedPnl : realizedPnl // ignore: cast_nullable_to_non_nullable
+as double,dividends: null == dividends ? _self.dividends : dividends // ignore: cast_nullable_to_non_nullable
+as double,totalBought: null == totalBought ? _self.totalBought : totalBought // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 
@@ -163,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency,  double realizedPnl,  double dividends,  double totalBought)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Holding() when $default != null:
-return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency);case _:
+return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency,_that.realizedPnl,_that.dividends,_that.totalBought);case _:
   return orElse();
 
 }
@@ -184,10 +190,10 @@ return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.total
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency,  double realizedPnl,  double dividends,  double totalBought)  $default,) {final _that = this;
 switch (_that) {
 case _Holding():
-return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency);case _:
+return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency,_that.realizedPnl,_that.dividends,_that.totalBought);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +210,10 @@ return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.total
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String assetId,  double currentValue,  DateTime lastUpdatedAt,  double? totalCost,  double? quantity,  double? avgBuyPrice,  String? priceCurrency,  double realizedPnl,  double dividends,  double totalBought)?  $default,) {final _that = this;
 switch (_that) {
 case _Holding() when $default != null:
-return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency);case _:
+return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.totalCost,_that.quantity,_that.avgBuyPrice,_that.priceCurrency,_that.realizedPnl,_that.dividends,_that.totalBought);case _:
   return null;
 
 }
@@ -219,7 +225,7 @@ return $default(_that.assetId,_that.currentValue,_that.lastUpdatedAt,_that.total
 
 
 class _Holding extends Holding {
-  const _Holding({required this.assetId, required this.currentValue, required this.lastUpdatedAt, this.totalCost, this.quantity, this.avgBuyPrice, this.priceCurrency}): super._();
+  const _Holding({required this.assetId, required this.currentValue, required this.lastUpdatedAt, this.totalCost, this.quantity, this.avgBuyPrice, this.priceCurrency, this.realizedPnl = 0, this.dividends = 0, this.totalBought = 0}): super._();
   
 
 @override final  String assetId;
@@ -236,6 +242,12 @@ class _Holding extends Holding {
 /// Mata uang [avgBuyPrice] (mis. `IDR`, `USD`). `null` dianggap `IDR`.
 /// Tidak ditebak dari kategori: BTC bisa dibeli dalam IDR atau USD.
 @override final  String? priceCurrency;
+/// Untung yang sudah terealisasi dari penjualan, IDR.
+@override@JsonKey() final  double realizedPnl;
+/// Total dividen/bunga/kupon yang diterima (bersih pajak), IDR.
+@override@JsonKey() final  double dividends;
+/// Total modal semua pembelian (termasuk biaya), IDR. 0 untuk kas.
+@override@JsonKey() final  double totalBought;
 
 /// Create a copy of Holding
 /// with the given fields replaced by the non-null parameter values.
@@ -247,16 +259,16 @@ _$HoldingCopyWith<_Holding> get copyWith => __$HoldingCopyWithImpl<_Holding>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Holding&&(identical(other.assetId, assetId) || other.assetId == assetId)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.totalCost, totalCost) || other.totalCost == totalCost)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.avgBuyPrice, avgBuyPrice) || other.avgBuyPrice == avgBuyPrice)&&(identical(other.priceCurrency, priceCurrency) || other.priceCurrency == priceCurrency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Holding&&(identical(other.assetId, assetId) || other.assetId == assetId)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.totalCost, totalCost) || other.totalCost == totalCost)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.avgBuyPrice, avgBuyPrice) || other.avgBuyPrice == avgBuyPrice)&&(identical(other.priceCurrency, priceCurrency) || other.priceCurrency == priceCurrency)&&(identical(other.realizedPnl, realizedPnl) || other.realizedPnl == realizedPnl)&&(identical(other.dividends, dividends) || other.dividends == dividends)&&(identical(other.totalBought, totalBought) || other.totalBought == totalBought));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,assetId,currentValue,lastUpdatedAt,totalCost,quantity,avgBuyPrice,priceCurrency);
+int get hashCode => Object.hash(runtimeType,assetId,currentValue,lastUpdatedAt,totalCost,quantity,avgBuyPrice,priceCurrency,realizedPnl,dividends,totalBought);
 
 @override
 String toString() {
-  return 'Holding(assetId: $assetId, currentValue: $currentValue, lastUpdatedAt: $lastUpdatedAt, totalCost: $totalCost, quantity: $quantity, avgBuyPrice: $avgBuyPrice, priceCurrency: $priceCurrency)';
+  return 'Holding(assetId: $assetId, currentValue: $currentValue, lastUpdatedAt: $lastUpdatedAt, totalCost: $totalCost, quantity: $quantity, avgBuyPrice: $avgBuyPrice, priceCurrency: $priceCurrency, realizedPnl: $realizedPnl, dividends: $dividends, totalBought: $totalBought)';
 }
 
 
@@ -267,7 +279,7 @@ abstract mixin class _$HoldingCopyWith<$Res> implements $HoldingCopyWith<$Res> {
   factory _$HoldingCopyWith(_Holding value, $Res Function(_Holding) _then) = __$HoldingCopyWithImpl;
 @override @useResult
 $Res call({
- String assetId, double currentValue, DateTime lastUpdatedAt, double? totalCost, double? quantity, double? avgBuyPrice, String? priceCurrency
+ String assetId, double currentValue, DateTime lastUpdatedAt, double? totalCost, double? quantity, double? avgBuyPrice, String? priceCurrency, double realizedPnl, double dividends, double totalBought
 });
 
 
@@ -284,7 +296,7 @@ class __$HoldingCopyWithImpl<$Res>
 
 /// Create a copy of Holding
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? assetId = null,Object? currentValue = null,Object? lastUpdatedAt = null,Object? totalCost = freezed,Object? quantity = freezed,Object? avgBuyPrice = freezed,Object? priceCurrency = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? assetId = null,Object? currentValue = null,Object? lastUpdatedAt = null,Object? totalCost = freezed,Object? quantity = freezed,Object? avgBuyPrice = freezed,Object? priceCurrency = freezed,Object? realizedPnl = null,Object? dividends = null,Object? totalBought = null,}) {
   return _then(_Holding(
 assetId: null == assetId ? _self.assetId : assetId // ignore: cast_nullable_to_non_nullable
 as String,currentValue: null == currentValue ? _self.currentValue : currentValue // ignore: cast_nullable_to_non_nullable
@@ -293,7 +305,10 @@ as DateTime,totalCost: freezed == totalCost ? _self.totalCost : totalCost // ign
 as double?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as double?,avgBuyPrice: freezed == avgBuyPrice ? _self.avgBuyPrice : avgBuyPrice // ignore: cast_nullable_to_non_nullable
 as double?,priceCurrency: freezed == priceCurrency ? _self.priceCurrency : priceCurrency // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,realizedPnl: null == realizedPnl ? _self.realizedPnl : realizedPnl // ignore: cast_nullable_to_non_nullable
+as double,dividends: null == dividends ? _self.dividends : dividends // ignore: cast_nullable_to_non_nullable
+as double,totalBought: null == totalBought ? _self.totalBought : totalBought // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 

@@ -3,154 +3,61 @@ import 'package:sararia_portfolio/features/portfolio/data/models/allocation_targ
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/asset_repository.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/transaction_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 
 /// Isi database dengan data contoh untuk pengujian manual di emulator
 /// (`flutter run --dart-define=SEED_DEMO=true`). Hanya berjalan di debug.
 const seedDemoData = bool.fromEnvironment('SEED_DEMO');
 
-/// Kurs USD contoh, dekat kurs pasar Desember 2026; nilai aset USD
-/// dikonversi dengan kurs ini.
-const _usdRate = 18400.0;
+const _btc = Asset(
+  id: 'demo-btc',
+  name: 'Bitcoin',
+  code: 'BTC',
+  category: AssetCategory.crypto,
+  marketSymbol: 'BTC-USD',
+);
+const _eth = Asset(
+  id: 'demo-eth',
+  name: 'Ethereum',
+  code: 'ETH',
+  category: AssetCategory.crypto,
+  marketSymbol: 'ETH-USD',
+);
+const _bbca = Asset(
+  id: 'demo-bbca',
+  name: 'Bank Central Asia',
+  code: 'BBCA',
+  category: AssetCategory.stock,
+  marketSymbol: 'BBCA.JK',
+);
+const _spy = Asset(
+  id: 'demo-spy',
+  name: 'SPDR S&P 500 ETF',
+  code: 'SPY',
+  category: AssetCategory.indexEtf,
+  marketSymbol: 'SPY',
+);
+const _emas = Asset(
+  id: 'demo-emas',
+  name: 'Emas Antam',
+  code: 'EMAS',
+  category: AssetCategory.preciousMetal,
+);
+const _rdpu = Asset(
+  id: 'demo-rdpu',
+  name: 'Reksa Dana Pasar Uang',
+  code: 'RDPU',
+  category: AssetCategory.mutualFund,
+);
+const _kas = Asset(
+  id: 'demo-kas',
+  name: 'Tabungan',
+  code: 'KAS',
+  category: AssetCategory.cash,
+);
 
-/// Harga relatif tiap bulan (dari 5 bulan lalu sampai bulan ini) untuk
-/// simulasi DCA: tiap bulan aset dibeli dengan nominal sama di harga bulan
-/// itu, jadi modal naik bertahap dan harga rata-rata terbentuk dari semua
-/// pembelian. Harga sempat turun lalu naik, supaya terlihat beda return
-/// Histori (pertumbuhan harga, arus modal dikeluarkan) dengan return
-/// Beranda (untung terhadap seluruh modal yang disetor).
-///
-/// Aset berharga pasar dibeli sampai bulan lalu dan tidak dicatat bulan
-/// ini: nilainya diisi pencatatan otomatis dengan harga asli saat app
-/// dibuka, jadi titik terakhir Histori sama dengan nilai di Beranda.
-const _priceFactors = [0.90, 0.96, 0.92, 1.00, 1.04, 1.06];
-
-typedef _DemoHolding = ({
-  Asset asset,
-  double? quantity,
-  double? avgBuyPrice,
-  String priceCurrency,
-
-  /// Modal dalam IDR.
-  double totalCost,
-});
-
-/// Aset contoh yang mewakili tiap kasus di app: BTC dibeli di exchange
-/// rupiah (harga beli IDR, harga pasar USD), ETH dan SPY ber-USD, saham IDX
-/// dalam lot, emas tanpa harga pasar, reksa dana tanpa unit, serta kas IDR
-/// dan USD.
-List<_DemoHolding> _demoHoldings() {
-  _DemoHolding priced({
-    required Asset asset,
-    required double quantity,
-    required double avgBuyPrice,
-    String priceCurrency = 'IDR',
-  }) {
-    final rate = priceCurrency == 'USD' ? _usdRate : 1.0;
-    return (
-      asset: asset,
-      quantity: quantity,
-      avgBuyPrice: avgBuyPrice,
-      priceCurrency: priceCurrency,
-      totalCost:
-          quantity * lotToShareFactor(asset.marketSymbol) * avgBuyPrice * rate,
-    );
-  }
-
-  return [
-    priced(
-      asset: const Asset(
-        id: 'demo-btc',
-        name: 'Bitcoin',
-        code: 'BTC',
-        category: AssetCategory.crypto,
-        marketSymbol: 'BTC-USD',
-      ),
-      quantity: 0.015,
-      avgBuyPrice: 900000000,
-    ),
-    priced(
-      asset: const Asset(
-        id: 'demo-eth',
-        name: 'Ethereum',
-        code: 'ETH',
-        category: AssetCategory.crypto,
-        marketSymbol: 'ETH-USD',
-      ),
-      quantity: 0.5,
-      avgBuyPrice: 1700,
-      priceCurrency: 'USD',
-    ),
-    priced(
-      asset: const Asset(
-        id: 'demo-bbca',
-        name: 'Bank Central Asia',
-        code: 'BBCA',
-        category: AssetCategory.stock,
-        marketSymbol: 'BBCA.JK',
-      ),
-      quantity: 20,
-      avgBuyPrice: 6500,
-    ),
-    priced(
-      asset: const Asset(
-        id: 'demo-spy',
-        name: 'SPDR S&P 500 ETF',
-        code: 'SPY',
-        category: AssetCategory.indexEtf,
-        marketSymbol: 'SPY',
-      ),
-      quantity: 3,
-      avgBuyPrice: 650,
-      priceCurrency: 'USD',
-    ),
-    priced(
-      asset: const Asset(
-        id: 'demo-emas',
-        name: 'Emas Antam',
-        code: 'EMAS',
-        category: AssetCategory.preciousMetal,
-      ),
-      quantity: 10,
-      avgBuyPrice: 1300000,
-    ),
-    (
-      asset: const Asset(
-        id: 'demo-rdpu',
-        name: 'Reksa Dana Pasar Uang',
-        code: 'RDPU',
-        category: AssetCategory.mutualFund,
-      ),
-      quantity: null,
-      avgBuyPrice: null,
-      priceCurrency: 'IDR',
-      totalCost: 15000000,
-    ),
-    (
-      asset: const Asset(
-        id: 'demo-kas',
-        name: 'Tabungan',
-        code: 'KAS',
-        category: AssetCategory.cash,
-      ),
-      quantity: null,
-      avgBuyPrice: null,
-      priceCurrency: 'IDR',
-      totalCost: 10000000,
-    ),
-    (
-      asset: const Asset(
-        id: 'demo-kas-usd',
-        name: 'Saldo Gotrade',
-        code: 'USD',
-        category: AssetCategory.cash,
-      ),
-      quantity: null,
-      avgBuyPrice: null,
-      priceCurrency: 'USD',
-      totalCost: 500 * _usdRate,
-    ),
-  ];
-}
+const List<Asset> _demoAssets = [_btc, _eth, _bbca, _spy, _emas, _rdpu, _kas];
 
 const Map<AssetCategory, double> _demoTargets = {
   AssetCategory.crypto: 25.0,
@@ -161,10 +68,19 @@ const Map<AssetCategory, double> _demoTargets = {
   AssetCategory.cash: 10.0,
 };
 
+/// Perubahan harga relatif titik histori portofolio (5 bulan lalu sampai
+/// bulan lalu): harga sempat turun lalu naik.
+const _snapshotFactors = [0.95, 0.99, 0.97, 1.02, 1.05];
+
 /// Mengisi data contoh bila database masih kosong; database yang sudah
 /// berisi aset tidak disentuh. `true` bila data contoh ditulis.
+///
+/// Mencakup tiap kasus di app: beli dicicil beberapa bulan, jual sebagian,
+/// dividen, setor dan tarik kas, aset USD dengan kurs, saham IDX dalam lot,
+/// serta emas dan reksa dana yang harganya dicatat sendiri.
 Future<bool> seedDemoPortfolio({
   required AssetRepository assets,
+  required TransactionRepository transactions,
   required PortfolioRepository portfolio,
   DateTime? now,
 }) async {
@@ -173,68 +89,154 @@ Future<bool> seedDemoPortfolio({
   }
 
   final today = now ?? DateTime.now();
-  final holdings = _demoHoldings();
-  for (final holding in holdings) {
-    await assets.createAsset(holding.asset);
+  for (final asset in _demoAssets) {
+    await assets.createAsset(asset);
   }
 
-  final months = _priceFactors.length;
-  DateTime recordedAtOf(int i) {
-    final monthsAgo = months - 1 - i;
-    return monthsAgo == 0
-        ? DateTime(today.year, today.month, today.day)
-        : DateTime(today.year, today.month - monthsAgo, 15);
+  DateTime monthsAgo(int months, [int day = 15]) =>
+      DateTime(today.year, today.month - months, day);
+  var counter = 0;
+  Tx tx(
+    Asset asset,
+    TxType type,
+    DateTime at, {
+    double quantity = 0,
+    double price = 0,
+    double? amount,
+    double fee = 0,
+    String currency = 'IDR',
+    double fx = 1,
+    String? note,
+  }) {
+    counter++;
+    return Tx(
+      id: 'demo-tx-${counter.toString().padLeft(3, '0')}',
+      assetId: asset.id,
+      type: type,
+      quantity: quantity,
+      pricePerUnit: price,
+      priceCurrency: currency,
+      fxRateToIdr: fx,
+      fee: fee,
+      amount: amount ?? quantity * lotToShareFactor(asset.marketSymbol) * price,
+      occurredAt: at,
+      createdAt: at,
+      note: note,
+    );
   }
 
-  for (final holding in holdings) {
-    final isUsd = holding.priceCurrency == 'USD';
-    final fxRate = isUsd ? _usdRate : 1.0;
+  final seeded = [
+    // Bitcoin dibeli di exchange rupiah: harga beli IDR, harga pasar USD.
+    tx(_btc, TxType.buy, monthsAgo(5), quantity: 0.005, price: 880000000),
+    tx(_btc, TxType.buy, monthsAgo(3), quantity: 0.005, price: 920000000),
+    tx(_btc, TxType.buy, monthsAgo(1), quantity: 0.005, price: 950000000),
+    tx(_btc, TxType.sell, monthsAgo(1, 25), quantity: 0.003, price: 1000000000),
+    // Ethereum dan SPY dibeli dalam dolar, dengan kurs saat beli.
+    tx(
+      _eth,
+      TxType.buy,
+      monthsAgo(4),
+      quantity: 0.3,
+      price: 1700,
+      currency: 'USD',
+      fx: 16300,
+    ),
+    tx(
+      _eth,
+      TxType.buy,
+      monthsAgo(1, 5),
+      quantity: 0.2,
+      price: 1900,
+      currency: 'USD',
+      fx: 16500,
+      fee: 2,
+    ),
+    tx(
+      _spy,
+      TxType.buy,
+      monthsAgo(2),
+      quantity: 3,
+      price: 650,
+      currency: 'USD',
+      fx: 16400,
+    ),
+    // Saham IDX dalam lot, harga per lembar, plus dividen.
+    tx(_bbca, TxType.buy, monthsAgo(5, 10), quantity: 10, price: 6500),
+    tx(_bbca, TxType.buy, monthsAgo(2, 10), quantity: 10, price: 6800),
+    tx(
+      _bbca,
+      TxType.dividend,
+      monthsAgo(1, 20),
+      amount: 200000,
+      fee: 20000,
+      note: 'Dividen tunai',
+    ),
+    // Emas dan reksa dana: harga dicatat sendiri.
+    tx(_emas, TxType.buy, monthsAgo(6), quantity: 5, price: 1300000),
+    tx(_emas, TxType.buy, monthsAgo(3, 20), quantity: 5, price: 1350000),
+    tx(_rdpu, TxType.buy, monthsAgo(4, 5), quantity: 15000, price: 1000),
+    // Kas: setor dan tarik.
+    tx(_kas, TxType.buy, monthsAgo(6, 1), quantity: 10000000, price: 1),
+    tx(_kas, TxType.buy, monthsAgo(2, 1), quantity: 5000000, price: 1),
+    tx(_kas, TxType.sell, monthsAgo(1, 12), quantity: 2000000, price: 1),
+  ]..sort(compareTx);
 
-    // Kas tidak di-DCA: saldonya tetap sama dengan modal tiap bulan.
-    if (holding.asset.category == AssetCategory.cash) {
-      for (var i = 0; i < months; i++) {
-        await portfolio.updateAssetValue(
-          assetId: holding.asset.id,
-          totalValue: holding.totalCost,
-          recordedAt: recordedAtOf(i),
-          totalCost: holding.totalCost,
-          priceCurrency: holding.priceCurrency,
-          fxCurrency: isUsd ? 'USD' : null,
-          fxRate: isUsd ? _usdRate : null,
-        );
-      }
-      continue;
-    }
+  for (final item in seeded) {
+    await transactions.addTransaction(item);
+  }
 
-    // Aset berharga pasar dibeli sampai bulan lalu (lihat [_priceFactors]).
-    final buyMonths = holding.asset.marketSymbol != null ? months - 1 : months;
-    final meanFactor =
-        _priceFactors.take(buyMonths).reduce((a, b) => a + b) / buyMonths;
-    // Satuan unit dalam IDR; reksa dana tanpa unit dianggap 1 unit NAB.
-    final totalUnits =
-        (holding.quantity ?? 1) * lotToShareFactor(holding.asset.marketSymbol);
-    final averageUnitPrice = holding.totalCost / totalUnits;
-    final unitsPerBuy = totalUnits / buyMonths;
+  await transactions.addManualPrice(
+    assetId: _emas.id,
+    price: 1380000,
+    recordedAt: monthsAgo(2),
+  );
+  await transactions.addManualPrice(
+    assetId: _emas.id,
+    price: 1420000,
+    recordedAt: DateTime(today.year, today.month, today.day),
+  );
+  await transactions.addManualPrice(
+    assetId: _rdpu.id,
+    price: 1005,
+    recordedAt: monthsAgo(3),
+  );
+  await transactions.addManualPrice(
+    assetId: _rdpu.id,
+    price: 1012,
+    recordedAt: DateTime(today.year, today.month, today.day),
+  );
 
-    var units = 0.0;
+  // Titik histori bulanan lama supaya grafik Histori ada isinya. Bulan ini
+  // ditulis aplikasi sendiri saat dibuka.
+  for (var i = 0; i < _snapshotFactors.length; i++) {
+    final at = monthsAgo(_snapshotFactors.length - i);
+    var value = 0.0;
     var cost = 0.0;
-    for (var i = 0; i < buyMonths; i++) {
-      final unitPrice = averageUnitPrice * _priceFactors[i] / meanFactor;
-      units += unitsPerBuy;
-      cost += unitsPerBuy * unitPrice;
-      final lots = units / lotToShareFactor(holding.asset.marketSymbol);
-      await portfolio.updateAssetValue(
-        assetId: holding.asset.id,
-        totalValue: (units * unitPrice).roundToDouble(),
-        recordedAt: recordedAtOf(i),
-        totalCost: cost.roundToDouble(),
-        quantity: holding.quantity == null ? null : lots,
-        avgBuyPrice: holding.quantity == null ? null : cost / units / fxRate,
-        priceCurrency: holding.priceCurrency,
-        fxCurrency: isUsd ? 'USD' : null,
-        fxRate: isUsd ? _usdRate : null,
+    for (final asset in _demoAssets) {
+      final upToThen = seeded
+          .where((t) => t.assetId == asset.id && !t.occurredAt.isAfter(at))
+          .toList();
+      if (upToThen.isEmpty) {
+        continue;
+      }
+      final position = replay(
+        upToThen,
+        lotFactor: lotToShareFactor(asset.marketSymbol),
+        isCash: asset.category == AssetCategory.cash,
       );
+      if (asset.category == AssetCategory.cash) {
+        value += position.quantity;
+        cost += position.quantity;
+      } else {
+        value += position.costBasisIdr * _snapshotFactors[i];
+        cost += position.costBasisIdr;
+      }
     }
+    await portfolio.recordMonthlySnapshot(
+      totalValue: value,
+      totalCost: cost,
+      now: at,
+    );
   }
 
   for (final MapEntry(key: category, value: percentage)

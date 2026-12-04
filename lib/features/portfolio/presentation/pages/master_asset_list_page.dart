@@ -98,12 +98,10 @@ class MasterAssetListPage extends ConsumerWidget {
   }
 }
 
-/// Buat aset baru, lalu tawarkan langsung mencatat nilainya: aset tanpa
-/// nilai belum muncul di Portofolio, jadi tanpa tawaran ini pengguna harus
-/// mencari sendiri jalan ke form catat nilai.
+/// Buat aset baru, lalu kabari bahwa asetnya sudah tersimpan. Aset baru
+/// muncul di Portofolio setelah punya transaksi.
 Future<void> _createAsset(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
-  final router = GoRouter.of(context);
   final l10n = context.l10n;
   final createdId = await context.push<String>(RouteNames.masterAssetCreate);
   if (createdId == null) {
@@ -114,14 +112,7 @@ Future<void> _createAsset(BuildContext context, WidgetRef ref) async {
       assets.where((asset) => asset.id == createdId).firstOrNull?.name ??
       l10n.commonAsset;
   messenger.showSnackBar(
-    SnackBar(
-      content: Text(l10n.assetCreatedMessage(name)),
-      action: SnackBarAction(
-        label: l10n.updateValueButton,
-        onPressed: () =>
-            unawaited(router.push('${RouteNames.portfolio}/$createdId/update')),
-      ),
-    ),
+    SnackBar(content: Text(l10n.assetCreatedMessage(name))),
   );
 }
 

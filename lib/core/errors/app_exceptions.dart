@@ -1,26 +1,6 @@
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
     show TxIssue;
 
-class InvalidCurrentValueException implements Exception {
-  const InvalidCurrentValueException();
-}
-
-class InvalidTotalCostException implements Exception {
-  const InvalidTotalCostException();
-}
-
-/// Pembelian tidak bisa dirata-rata: input tidak positif, atau posisi lama
-/// belum punya jumlah unit + harga beli/modal.
-class InvalidPurchaseException implements Exception {
-  const InvalidPurchaseException();
-}
-
-/// Penjualan tidak bisa dicatat: jumlah unit kosong atau yang dijual
-/// melebihi yang dimiliki.
-class InvalidSaleException implements Exception {
-  const InvalidSaleException();
-}
-
 class InvalidTargetPercentageException implements Exception {
   const InvalidTargetPercentageException();
 }
@@ -88,9 +68,8 @@ class MarketDataUnavailableException implements Exception {
   const MarketDataUnavailableException();
 }
 
-/// Dilempar saat menghapus master aset yang masih punya holding portofolio
-/// dan/atau histori snapshot (`asset_snapshots`). Aset harus dikeluarkan
-/// dari portofolio dulu sebelum bisa dihapus (RESTRICT).
+/// Dilempar saat menghapus master aset yang masih punya transaksi. Hapus
+/// transaksinya dulu sebelum asetnya bisa dihapus.
 class AssetHasHoldingException implements Exception {
   const AssetHasHoldingException();
 }

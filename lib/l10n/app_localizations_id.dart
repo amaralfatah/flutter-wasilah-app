@@ -57,9 +57,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dialogCancel => 'Batal';
 
   @override
-  String get commonSave => 'Simpan';
-
-  @override
   String get commonSaveChanges => 'Simpan perubahan';
 
   @override
@@ -73,12 +70,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonCategoryLabel => 'Kategori';
-
-  @override
-  String get commonRecordedAtLabel => 'Tanggal pencatatan';
-
-  @override
-  String get commonSelectDatePlaceholder => 'Pilih tanggal';
 
   @override
   String get commonCurrentValueLabel => 'Nilai saat ini';
@@ -105,66 +96,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonEmptyTargetsTitle => 'Belum ada target alokasi';
 
   @override
-  String get commonDeleteHistoryTitle => 'Hapus histori?';
-
-  @override
-  String get commonDeleteHistoryMessage =>
-      'Catatan bulan ini akan dihapus dari histori.';
-
-  @override
-  String get commonHistoryDeletedMessage => 'Histori dihapus.';
-
-  @override
-  String get commonDeleteHistoryFailedMessage =>
-      'Histori belum berhasil dihapus. Coba lagi.';
-
-  @override
   String get commonEmptyHistoryTitle => 'Belum ada histori';
-
-  @override
-  String get updateAssetValueTitle => 'Catat nilai aset';
-
-  @override
-  String get assetDropdownLabel => 'Aset';
-
-  @override
-  String get updateTypeOverride => 'Ubah';
-
-  @override
-  String get updateTypeIncrement => 'Tambah';
-
-  @override
-  String get totalValueFieldLabel => 'Total nilai aset';
-
-  @override
-  String get incrementValueFieldLabel => 'Penambahan nilai';
-
-  @override
-  String get noteFieldLabel => 'Catatan';
-
-  @override
-  String get previewLabel => 'Pratinjau';
-
-  @override
-  String get addedValueLabel => 'Tambahan nilai';
-
-  @override
-  String get latestValueLabel => 'Nilai terbaru';
-
-  @override
-  String get currentCostLabel => 'Modal saat ini';
-
-  @override
-  String get latestCostLabel => 'Modal terbaru';
-
-  @override
-  String assetValueUpdatedMessage(String assetName) {
-    return 'Nilai $assetName berhasil diperbarui.';
-  }
-
-  @override
-  String get updateAssetValueFailedMessage =>
-      'Pembaruan nilai aset belum berhasil. Coba lagi.';
 
   @override
   String get historyTitle => 'Histori';
@@ -198,39 +130,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get allocationLabel => 'Alokasi portofolio';
 
   @override
-  String get recordMarketValuesTooltip => 'Catat nilai pasar';
-
-  @override
-  String get recordMarketValuesTitle => 'Catat nilai pasar?';
-
-  @override
-  String recordMarketValuesMessage(int count, String month) {
-    return 'Aplikasi akan mencatat harga pasar terkini $count aset ke histori $month. Nilai aset itu di bulan tersebut diganti; modal, jumlah unit, dan catatan tidak berubah.';
-  }
-
-  @override
-  String recordMarketValuesStaleExcluded(int count) {
-    return '$count aset belum punya harga terkini (offline atau gagal dimuat), jadi tidak dicatat.';
-  }
-
-  @override
-  String get recordMarketValuesButton => 'Catat';
-
-  @override
-  String recordMarketValuesSuccess(int count) {
-    return 'Nilai pasar $count aset dicatat';
-  }
-
-  @override
   String marketValueAsOf(String time) {
     return 'Harga pasar $time';
   }
 
   @override
   String get lastUpdatedLabel => 'Terakhir diperbarui';
-
-  @override
-  String get updateValueButton => 'Catat nilai';
 
   @override
   String get historySectionTitle => 'Histori nilai';
@@ -511,7 +416,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get emptyAssetsDashboardMessage =>
-      'Catat nilai aset pertama Anda untuk melihat ringkasan.';
+      'Tambahkan aset Anda, lalu catat pembelian pertamanya untuk melihat ringkasan.';
 
   @override
   String get noTargetsCardMessage =>
@@ -522,14 +427,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewAllLabel => 'Lihat semua';
-
-  @override
-  String get invalidCurrentValueMessage =>
-      'Nilai aset tidak boleh kurang dari nol.';
-
-  @override
-  String get invalidTotalCostMessage =>
-      'Total modal tidak boleh kurang dari nol.';
 
   @override
   String get dashboardPortfolioValueLabel => 'Total Ekuitas';
@@ -870,25 +767,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get quantityLabel => 'Jumlah unit';
 
   @override
-  String foreignValueHelper(String idrValue, String currency, String rate) {
-    return '≈ $idrValue (1 $currency = $rate)';
-  }
-
-  @override
   String get fxRateLoadingMessage => 'Mengambil kurs…';
-
-  @override
-  String get fxRateUnavailableMessage =>
-      'Kurs tidak tersedia. Isi kurs manual atau pilih IDR.';
-
-  @override
-  String fxRateFieldLabel(String currency) {
-    return 'Kurs 1 $currency (Rp)';
-  }
-
-  @override
-  String get fxRateManualHint =>
-      'Kurs pasar tidak tersedia. Isi kurs secara manual.';
 
   @override
   String fxRateHistoryLabel(String currency, String rate) {
@@ -897,18 +776,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get assetHasHoldingMessage =>
-      'Aset masih ada di portofolio. Keluarkan dari portofolio dulu sebelum menghapus.';
-
-  @override
-  String get removeFromPortfolioButton => 'Keluarkan dari portofolio';
-
-  @override
-  String get removeFromPortfolioTitle => 'Keluarkan dari portofolio?';
-
-  @override
-  String removeFromPortfolioMessage(String assetName) {
-    return 'Nilai dan histori $assetName akan dihapus dari portofolio. Asetnya tetap ada di daftar aset.';
-  }
+      'Aset ini sudah punya transaksi. Hapus semua transaksinya dulu, lalu hapus asetnya.';
 
   @override
   String get portfolioTitle => 'Portofolio';
@@ -925,57 +793,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get emptyMasterAssetsMessage =>
-      'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Nilainya dicatat di Portofolio.';
+      'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Pembelian dan penjualannya dicatat sebagai transaksi.';
 
   @override
   String get emptyPortfolioTitle => 'Portofolio masih kosong';
 
   @override
   String get emptyPortfolioMessage =>
-      'Pilih aset atau tambahkan aset baru, lalu catat nilainya.';
+      'Tambahkan aset di daftar aset, lalu catat pembelian pertama Anda.';
 
   @override
-  String get addToPortfolioLabel => 'Catat nilai aset';
-
-  @override
-  String get totalValueOptionalFieldLabel => 'Total nilai aset (opsional)';
-
-  @override
-  String autoMarketValueHelper(String value) {
-    return 'Kosongkan untuk pakai harga pasar: $value';
-  }
-
-  @override
-  String get manualValueRequiredHelper =>
-      'Harga pasar hanya berlaku untuk bulan ini. Isi nilai untuk bulan yang Anda pilih.';
-
-  @override
-  String get manualValueRequiredMessage =>
-      'Isi total nilai untuk bulan yang dipilih.';
-
-  @override
-  String get recordedValueLabel => 'Nilai tercatat';
-
-  @override
-  String autoValueHelper(String value) {
-    return 'Otomatis: $value';
-  }
-
-  @override
-  String autofillButton(String value) {
-    return 'Isi otomatis: $value';
-  }
-
-  @override
-  String get atLeastOneValueMessage =>
-      'Isi minimal salah satu: jumlah unit, harga beli, modal, atau nilai.';
-
-  @override
-  String get invalidNumberMessage => 'Isi angka saja, tanpa huruf.';
-
-  @override
-  String get valueUnresolvedMessage =>
-      'Nilai aset belum bisa dihitung. Isi nilai total atau jumlah unit.';
+  String get openAssetListLabel => 'Buka daftar aset';
 
   @override
   String get categoryCrypto => 'Kripto';
@@ -1027,102 +855,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Backup atau pemulihan sedang berjalan. Tunggu sampai selesai.';
 
   @override
-  String get recordPurchaseButton => 'Beli';
-
-  @override
-  String get recordPurchaseTitle => 'Catat pembelian';
-
-  @override
-  String get purchasePaidLabel => 'Total dibayar';
-
-  @override
-  String get purchasePaidHelper => 'Termasuk fee, salin dari riwayat transaksi';
-
-  @override
-  String get purchaseQuantityLabel => 'Jumlah didapat';
-
-  @override
-  String get lotUnit => 'lot';
-
-  @override
-  String get purchaseIncompleteMessage =>
-      'Isi jumlah unit dan harga rata-rata beli dulu lewat Edit portofolio di menu ⋮.';
-
-  @override
-  String purchaseRecordedMessage(String assetName) {
-    return 'Pembelian $assetName dicatat.';
-  }
-
-  @override
-  String get purchaseFailedMessage => 'Pembelian belum tercatat. Coba lagi.';
-
-  @override
-  String get newAssetButton => 'Aset baru';
-
-  @override
-  String get noAssetsYetHelper => 'Belum ada aset. Tambahkan aset baru dulu.';
-
-  @override
   String assetCreatedMessage(String assetName) {
     return '$assetName ditambahkan';
   }
-
-  @override
-  String get moreActionsTooltip => 'Aksi lain';
-
-  @override
-  String marketValuesPendingMessage(int count) {
-    return '$count aset belum dicatat bulan ini';
-  }
-
-  @override
-  String get updateValueIntro =>
-      'Isi kondisi aset pada tanggal pencatatan. Untuk pembelian baru, tekan Beli di detail aset.';
-
-  @override
-  String get addNoteButton => 'Tambah catatan';
-
-  @override
-  String get sellButton => 'Jual';
-
-  @override
-  String get recordSaleTitle => 'Catat penjualan';
-
-  @override
-  String get saleReceivedLabel => 'Total diterima';
-
-  @override
-  String get saleReceivedHelper =>
-      'Setelah dipotong fee, salin dari riwayat transaksi';
-
-  @override
-  String get saleQuantityLabel => 'Jumlah dijual';
-
-  @override
-  String get sellAllButton => 'Jual semua';
-
-  @override
-  String saleExceedsMessage(String quantity) {
-    return 'Melebihi jumlah yang dimiliki ($quantity)';
-  }
-
-  @override
-  String get saleIncompleteMessage =>
-      'Isi jumlah unit dulu lewat Edit portofolio di menu ⋮.';
-
-  @override
-  String get realizedProfitLabel => 'Untung/rugi terealisasi';
-
-  @override
-  String saleRecordedMessage(String assetName) {
-    return 'Penjualan $assetName dicatat.';
-  }
-
-  @override
-  String get saleFailedMessage => 'Penjualan belum tercatat. Coba lagi.';
-
-  @override
-  String get editPortfolioMenu => 'Edit portofolio';
 
   @override
   String get displayCurrencyLabel => 'Tampilkan dalam';
@@ -1130,18 +865,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String convertedAtTodayRateNote(String currency, String rate) {
     return 'Dihitung dengan kurs hari ini, 1 $currency = $rate';
-  }
-
-  @override
-  String get autoRecordMarketValuesLabel => 'Catat nilai pasar otomatis';
-
-  @override
-  String get autoRecordMarketValuesSubtitle =>
-      'Saham, kripto, dan ETF dicatat bulanan saat aplikasi dibuka.';
-
-  @override
-  String autoRecordMarketValuesSuccess(int count) {
-    return 'Nilai pasar $count aset untuk bulan ini sudah dicatat otomatis';
   }
 
   @override

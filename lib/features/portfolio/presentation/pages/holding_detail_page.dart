@@ -13,18 +13,13 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_ca
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/holding_metrics_list.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/record_purchase_sheet.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/record_sale_sheet.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/update_value_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/update_asset_value_controller.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
-import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Detail satu holding portofolio: nilai, modal, PnL, dan histori. Identitas
@@ -60,34 +55,14 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
         }
 
         final asset = position.asset;
-        final isCash = asset.category == AssetCategory.cash;
 
         return Scaffold(
-          // Bar bawah untuk aksi harian beli/jual; Edit portofolio (koreksi
-          // posisi) dan Keluarkan (hapus nilai & histori) di menu ⋮.
           appBar: _HoldingDetailAppBar(
             onShare: position.isHeld && position.currentValue > 0
                 ? () => unawaited(
                     showHoldingShareSheet(context, position: position),
                   )
                 : null,
-            onUpdateValue: isCash
-                ? null
-                : () => unawaited(
-                    context.push('${RouteNames.portfolio}/${asset.id}/update'),
-                  ),
-            onRemoveFromPortfolio: () => unawaited(_removeFromPortfolio(asset)),
-          ),
-          bottomNavigationBar: UpdateValueBar(
-            assetId: asset.id,
-            // Kas tak punya harga beli/jual; nilainya diubah lewat Catat
-            // nilai di bar bawah.
-            onRecordPurchase: isCash
-                ? null
-                : () => unawaited(showRecordPurchaseSheet(context, position)),
-            onRecordSale: isCash
-                ? null
-                : () => unawaited(showRecordSaleSheet(context, position)),
           ),
           body: RefreshablePageBody(
             onRefresh: () {
@@ -150,46 +125,13 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
       ),
     );
   }
-
-  Future<void> _removeFromPortfolio(Asset asset) async {
-    final l10n = context.l10n;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l10n.removeFromPortfolioTitle,
-      message: l10n.removeFromPortfolioMessage(asset.name),
-      confirmLabel: l10n.removeFromPortfolioButton,
-      isDestructive: true,
-    );
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      await ref
-          .read(updateAssetValueControllerProvider.notifier)
-          .removeFromPortfolio(asset.id);
-      if (!mounted) return;
-      context.pop();
-    } on Exception catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.updateAssetValueFailedMessage)),
-      );
-    }
-  }
 }
 
 class _HoldingDetailAppBar extends StatelessWidget
     implements PreferredSizeWidget {
-  const _HoldingDetailAppBar({
-    this.onShare,
-    this.onUpdateValue,
-    this.onRemoveFromPortfolio,
-  });
+  const _HoldingDetailAppBar({this.onShare});
 
   final VoidCallback? onShare;
-  final VoidCallback? onUpdateValue;
-  final VoidCallback? onRemoveFromPortfolio;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -198,8 +140,6 @@ class _HoldingDetailAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final onShare = this.onShare;
-    final onRemove = onRemoveFromPortfolio;
-    final onUpdateValue = this.onUpdateValue;
 
     return AppBar(
       title: Text(l10n.holdingDetailTitle),
@@ -209,26 +149,6 @@ class _HoldingDetailAppBar extends StatelessWidget
             onPressed: onShare,
             tooltip: l10n.shareActionTooltip,
             icon: Icon(Icons.adaptive.share),
-          ),
-        if (onRemove != null)
-          PopupMenuButton<VoidCallback>(
-            tooltip: l10n.moreActionsTooltip,
-            icon: const Icon(Icons.more_vert),
-            onSelected: (action) => action(),
-            itemBuilder: (context) => [
-              if (onUpdateValue != null)
-                PopupMenuItem(
-                  value: onUpdateValue,
-                  child: Text(l10n.editPortfolioMenu),
-                ),
-              PopupMenuItem(
-                value: onRemove,
-                child: Text(
-                  l10n.removeFromPortfolioButton,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            ],
           ),
       ],
     );

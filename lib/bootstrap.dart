@@ -5,6 +5,7 @@ import 'package:sararia_portfolio/app.dart';
 import 'package:sararia_portfolio/core/dev/demo_seeder.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> bootstrap() async {
@@ -20,6 +21,7 @@ Future<void> bootstrap() async {
   if (kDebugMode && seedDemoData) {
     final seeded = await seedDemoPortfolio(
       assets: container.read(assetRepositoryProvider),
+      transactions: container.read(transactionRepositoryProvider),
       portfolio: container.read(portfolioRepositoryProvider),
     );
     debugPrint(

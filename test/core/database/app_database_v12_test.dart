@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
+
+import '../../helpers/legacy_holdings.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -33,6 +36,7 @@ void main() {
     final raw = sqlite3.sqlite3.open(databaseFile.path);
     try {
       raw.execute('''
+      $legacyHoldingsTableSql
         DROP TABLE transactions;
         DROP TABLE manual_prices;
         DROP TABLE price_history;
@@ -77,7 +81,7 @@ void main() {
     return row.data;
   }
 
-  group('schema v12', () {
+  group('schema v12 and v13', () {
     test('fresh install has the new tables and empty transactions', () async {
       final database = open();
       final tables = await database
@@ -89,7 +93,6 @@ void main() {
       expect(
         names,
         containsAll([
-          'holdings',
           'transactions',
           'manual_prices',
           'price_history',
@@ -99,7 +102,8 @@ void main() {
       final version = await database
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 12);
+      expect(version.read<int>('user_version'), 13);
+      expect(names, isNot(contains('holdings')));
       final count = await database
           .customSelect('SELECT COUNT(*) AS c FROM transactions')
           .getSingle();
@@ -181,27 +185,66 @@ void main() {
       expect(byAsset['fund'], (20000.0, 'IDR', 1700000800));
       expect(byAsset['gold'], (1000000.0, 'IDR', 1700001000));
 
-      expect(await _count(database, 'holdings'), 6);
+      // v13: `holdings` sudah disalin ke transaksi lalu dihapus.
+      expect(await _tableExists(database, 'holdings'), isFalse);
       expect(await _count(database, 'asset_snapshots'), 3);
       expect(await _count(database, 'transactions'), 6);
     });
 
-    test('running the v12 step again changes nothing', () async {
+    test('running the v12 copy again changes nothing', () async {
       await buildVersionEleven();
       var database = open();
       await database.customSelect('SELECT 1').get();
       await database.close();
 
+      // Seolah-olah database v11 yang sama dibuka lagi: holdings kembali ada.
       final raw = sqlite3.sqlite3.open(databaseFile.path);
       try {
-        raw.execute('PRAGMA user_version = 11');
+        raw.execute('''
+        $legacyHoldingsTableSql
+          INSERT INTO holdings (asset_id, current_value, total_cost, quantity,
+            avg_buy_price, price_currency, last_updated_at) VALUES
+            ('bbca', 10000000, 9000000, 10, 9000, 'IDR', 1700000600);
+          PRAGMA user_version = 11;
+        ''');
       } finally {
         raw.dispose();
       }
       database = open();
       expect(await _count(database, 'transactions'), 6);
       expect(await _count(database, 'manual_prices'), 3);
+      expect(await _tableExists(database, 'holdings'), isFalse);
     });
+
+    test(
+      'upgrading v12 to v13 drops holdings and keeps transactions',
+      () async {
+        await buildVersionEleven();
+        var database = open();
+        await database.customSelect('SELECT 1').get();
+        await database.close();
+
+        final raw = sqlite3.sqlite3.open(databaseFile.path);
+        try {
+          raw.execute('''
+          $legacyHoldingsTableSql
+          INSERT INTO holdings (asset_id, current_value, last_updated_at)
+          VALUES ('cash', 1, 1);
+          PRAGMA user_version = 12;
+        ''');
+        } finally {
+          raw.dispose();
+        }
+        database = open();
+
+        expect(await _tableExists(database, 'holdings'), isFalse);
+        expect(await _count(database, 'transactions'), 6);
+        final version = await database
+            .customSelect('PRAGMA user_version')
+            .getSingle();
+        expect(version.read<int>('user_version'), 13);
+      },
+    );
 
     test('check constraints reject invalid transactions', () async {
       final database = open();
@@ -240,7 +283,7 @@ void main() {
 
       expect(await _count(database, 'transactions'), 6);
       expect(minSupportedSchemaVersion, lessThanOrEqualTo(11));
-      expect(appDatabaseSchemaVersion, 12);
+      expect(appDatabaseSchemaVersion, 13);
     });
   });
 }
@@ -250,4 +293,14 @@ Future<int> _count(AppDatabase database, String table) async {
       .customSelect('SELECT COUNT(*) AS c FROM $table')
       .getSingle();
   return row.read<int>('c');
+}
+
+Future<bool> _tableExists(AppDatabase database, String table) async {
+  final rows = await database
+      .customSelect(
+        'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',
+        variables: [Variable.withString('table'), Variable.withString(table)],
+      )
+      .get();
+  return rows.isNotEmpty;
 }

@@ -2,9 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'holding.freezed.dart';
 
-/// Data porto satu aset: nilai terkini, modal, jumlah unit, dan kapan
-/// terakhir diupdate. Terpisah dari `Asset` (master data) sejak refaktor
-/// pemisahan master aset & portofolio.
+/// Data porto satu aset, dihitung dari transaksinya: nilai terkini, modal,
+/// jumlah unit, untung terealisasi, dividen, dan kapan terakhir berubah.
+/// Terpisah dari `Asset` (master data).
 @freezed
 abstract class Holding with _$Holding {
   const factory Holding({
@@ -26,6 +26,15 @@ abstract class Holding with _$Holding {
     /// Mata uang [avgBuyPrice] (mis. `IDR`, `USD`). `null` dianggap `IDR`.
     /// Tidak ditebak dari kategori: BTC bisa dibeli dalam IDR atau USD.
     String? priceCurrency,
+
+    /// Untung yang sudah terealisasi dari penjualan, IDR.
+    @Default(0) double realizedPnl,
+
+    /// Total dividen/bunga/kupon yang diterima (bersih pajak), IDR.
+    @Default(0) double dividends,
+
+    /// Total modal semua pembelian (termasuk biaya), IDR. 0 untuk kas.
+    @Default(0) double totalBought,
   }) = _Holding;
   const Holding._();
 
@@ -38,6 +47,9 @@ abstract class Holding with _$Holding {
       quantity: (json['quantity'] as num?)?.toDouble(),
       avgBuyPrice: (json['avgBuyPrice'] as num?)?.toDouble(),
       priceCurrency: json['priceCurrency'] as String?,
+      realizedPnl: (json['realizedPnl'] as num?)?.toDouble() ?? 0,
+      dividends: (json['dividends'] as num?)?.toDouble() ?? 0,
+      totalBought: (json['totalBought'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -50,6 +62,9 @@ abstract class Holding with _$Holding {
       'quantity': quantity,
       'avgBuyPrice': avgBuyPrice,
       'priceCurrency': priceCurrency,
+      'realizedPnl': realizedPnl,
+      'dividends': dividends,
+      'totalBought': totalBought,
     };
   }
 

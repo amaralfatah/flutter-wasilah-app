@@ -209,16 +209,6 @@ class _FakePreferencesService implements PreferencesService {
     }
   }
 
-  bool _autoRecordMarketValues = true;
-
-  @override
-  bool readAutoRecordMarketValues() => _autoRecordMarketValues;
-
-  @override
-  Future<void> writeAutoRecordMarketValues({required bool enabled}) async {
-    _autoRecordMarketValues = enabled;
-  }
-
   bool _hideSmallHoldings = false;
 
   @override

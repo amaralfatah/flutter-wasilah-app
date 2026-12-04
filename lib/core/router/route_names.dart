@@ -2,9 +2,8 @@ abstract final class RouteNames {
   static const String dashboard = '/dashboard';
   static const String history = '/history';
 
-  // Portofolio (holding): nilai, modal, histori per aset.
+  // Portofolio (holding): posisi, modal, histori per aset.
   static const String portfolio = '/portfolio';
-  static const String portfolioUpdate = '/portfolio/update';
   static const String portfolioMarketSegment = 'market';
   static const String portfolioHistorySegment = 'history';
 

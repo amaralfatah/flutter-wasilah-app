@@ -194,12 +194,6 @@ abstract class AppLocalizations {
   /// **'Batal'**
   String get dialogCancel;
 
-  /// Label tombol simpan generik
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan'**
-  String get commonSave;
-
   /// Label tombol simpan perubahan generik
   ///
   /// In id, this message translates to:
@@ -229,18 +223,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori'**
   String get commonCategoryLabel;
-
-  /// Label field tanggal pencatatan
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal pencatatan'**
-  String get commonRecordedAtLabel;
-
-  /// Placeholder saat tanggal belum dipilih
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih tanggal'**
-  String get commonSelectDatePlaceholder;
 
   /// Label nilai aset saat ini
   ///
@@ -290,119 +272,11 @@ abstract class AppLocalizations {
   /// **'Belum ada target alokasi'**
   String get commonEmptyTargetsTitle;
 
-  /// Judul dialog konfirmasi hapus histori
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus histori?'**
-  String get commonDeleteHistoryTitle;
-
-  /// Pesan dialog konfirmasi hapus histori
-  ///
-  /// In id, this message translates to:
-  /// **'Catatan bulan ini akan dihapus dari histori.'**
-  String get commonDeleteHistoryMessage;
-
-  /// Snackbar sukses hapus histori
-  ///
-  /// In id, this message translates to:
-  /// **'Histori dihapus.'**
-  String get commonHistoryDeletedMessage;
-
-  /// Snackbar gagal hapus histori
-  ///
-  /// In id, this message translates to:
-  /// **'Histori belum berhasil dihapus. Coba lagi.'**
-  String get commonDeleteHistoryFailedMessage;
-
   /// Judul state kosong histori
   ///
   /// In id, this message translates to:
   /// **'Belum ada histori'**
   String get commonEmptyHistoryTitle;
-
-  /// Judul halaman update nilai aset
-  ///
-  /// In id, this message translates to:
-  /// **'Catat nilai aset'**
-  String get updateAssetValueTitle;
-
-  /// Label dropdown pemilihan aset
-  ///
-  /// In id, this message translates to:
-  /// **'Aset'**
-  String get assetDropdownLabel;
-
-  /// Opsi tipe pembaruan: menimpa nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah'**
-  String get updateTypeOverride;
-
-  /// Opsi tipe pembaruan: menambah nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Tambah'**
-  String get updateTypeIncrement;
-
-  /// Label field total nilai aset (mode ubah)
-  ///
-  /// In id, this message translates to:
-  /// **'Total nilai aset'**
-  String get totalValueFieldLabel;
-
-  /// Label field penambahan nilai (mode tambah)
-  ///
-  /// In id, this message translates to:
-  /// **'Penambahan nilai'**
-  String get incrementValueFieldLabel;
-
-  /// Label field catatan opsional
-  ///
-  /// In id, this message translates to:
-  /// **'Catatan'**
-  String get noteFieldLabel;
-
-  /// Judul kartu preview
-  ///
-  /// In id, this message translates to:
-  /// **'Pratinjau'**
-  String get previewLabel;
-
-  /// Label baris preview tambahan nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Tambahan nilai'**
-  String get addedValueLabel;
-
-  /// Label baris preview nilai terbaru
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai terbaru'**
-  String get latestValueLabel;
-
-  /// Label baris preview modal saat ini
-  ///
-  /// In id, this message translates to:
-  /// **'Modal saat ini'**
-  String get currentCostLabel;
-
-  /// Label baris preview modal terbaru
-  ///
-  /// In id, this message translates to:
-  /// **'Modal terbaru'**
-  String get latestCostLabel;
-
-  /// Snackbar sukses update nilai aset
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai {assetName} berhasil diperbarui.'**
-  String assetValueUpdatedMessage(String assetName);
-
-  /// Snackbar gagal update nilai aset
-  ///
-  /// In id, this message translates to:
-  /// **'Pembaruan nilai aset belum berhasil. Coba lagi.'**
-  String get updateAssetValueFailedMessage;
 
   /// Judul halaman histori portofolio
   ///
@@ -464,42 +338,6 @@ abstract class AppLocalizations {
   /// **'Alokasi portofolio'**
   String get allocationLabel;
 
-  /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'Catat nilai pasar'**
-  String get recordMarketValuesTooltip;
-
-  /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'Catat nilai pasar?'**
-  String get recordMarketValuesTitle;
-
-  /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'Aplikasi akan mencatat harga pasar terkini {count} aset ke histori {month}. Nilai aset itu di bulan tersebut diganti; modal, jumlah unit, dan catatan tidak berubah.'**
-  String recordMarketValuesMessage(int count, String month);
-
-  /// Catatan di dialog catat nilai pasar: jumlah holding yang dilewati karena harganya hanya dari cache
-  ///
-  /// In id, this message translates to:
-  /// **'{count} aset belum punya harga terkini (offline atau gagal dimuat), jadi tidak dicatat.'**
-  String recordMarketValuesStaleExcluded(int count);
-
-  /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'Catat'**
-  String get recordMarketValuesButton;
-
-  /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai pasar {count} aset dicatat'**
-  String recordMarketValuesSuccess(int count);
-
   /// Keterangan nilai holding yang dihitung dari harga pasar terkini
   ///
   /// In id, this message translates to:
@@ -511,12 +349,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terakhir diperbarui'**
   String get lastUpdatedLabel;
-
-  /// Tombol menuju halaman update nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Catat nilai'**
-  String get updateValueButton;
 
   /// Judul seksi histori nilai aset
   ///
@@ -1001,7 +833,7 @@ abstract class AppLocalizations {
   /// Pesan state kosong dashboard
   ///
   /// In id, this message translates to:
-  /// **'Catat nilai aset pertama Anda untuk melihat ringkasan.'**
+  /// **'Tambahkan aset Anda, lalu catat pembelian pertamanya untuk melihat ringkasan.'**
   String get emptyAssetsDashboardMessage;
 
   /// Pesan kartu belum ada target di dashboard
@@ -1021,18 +853,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat semua'**
   String get viewAllLabel;
-
-  /// Validasi nilai aset tidak boleh negatif
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai aset tidak boleh kurang dari nol.'**
-  String get invalidCurrentValueMessage;
-
-  /// Validasi total modal tidak boleh negatif
-  ///
-  /// In id, this message translates to:
-  /// **'Total modal tidak boleh kurang dari nol.'**
-  String get invalidTotalCostMessage;
 
   /// Label metrik total nilai portofolio (kas + investasi) di kartu ringkasan dashboard
   ///
@@ -1614,35 +1434,11 @@ abstract class AppLocalizations {
   /// **'Jumlah unit'**
   String get quantityLabel;
 
-  /// Helper field nilai non-IDR: hasil konversi ke Rupiah
-  ///
-  /// In id, this message translates to:
-  /// **'≈ {idrValue} (1 {currency} = {rate})'**
-  String foreignValueHelper(String idrValue, String currency, String rate);
-
   /// Helper saat kurs konversi sedang dimuat
   ///
   /// In id, this message translates to:
   /// **'Mengambil kurs…'**
   String get fxRateLoadingMessage;
-
-  /// Pesan saat kurs konversi ke IDR gagal dimuat
-  ///
-  /// In id, this message translates to:
-  /// **'Kurs tidak tersedia. Isi kurs manual atau pilih IDR.'**
-  String get fxRateUnavailableMessage;
-
-  /// Label field kurs manual pada form update nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Kurs 1 {currency} (Rp)'**
-  String fxRateFieldLabel(String currency);
-
-  /// Helper field kurs saat kurs Yahoo gagal dimuat
-  ///
-  /// In id, this message translates to:
-  /// **'Kurs pasar tidak tersedia. Isi kurs secara manual.'**
-  String get fxRateManualHint;
 
   /// Kurs yang dipakai pada satu baris histori aset
   ///
@@ -1653,26 +1449,8 @@ abstract class AppLocalizations {
   /// Pemisahan master aset & portofolio
   ///
   /// In id, this message translates to:
-  /// **'Aset masih ada di portofolio. Keluarkan dari portofolio dulu sebelum menghapus.'**
+  /// **'Aset ini sudah punya transaksi. Hapus semua transaksinya dulu, lalu hapus asetnya.'**
   String get assetHasHoldingMessage;
-
-  /// Pemisahan master aset & portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Keluarkan dari portofolio'**
-  String get removeFromPortfolioButton;
-
-  /// Pemisahan master aset & portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Keluarkan dari portofolio?'**
-  String get removeFromPortfolioTitle;
-
-  /// No description provided for @removeFromPortfolioMessage.
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai dan histori {assetName} akan dihapus dari portofolio. Asetnya tetap ada di daftar aset.'**
-  String removeFromPortfolioMessage(String assetName);
 
   /// Pemisahan halaman master aset & portofolio
   ///
@@ -1701,7 +1479,7 @@ abstract class AppLocalizations {
   /// Pemisahan halaman master aset & portofolio
   ///
   /// In id, this message translates to:
-  /// **'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Nilainya dicatat di Portofolio.'**
+  /// **'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Pembelian dan penjualannya dicatat sebagai transaksi.'**
   String get emptyMasterAssetsMessage;
 
   /// Pemisahan halaman master aset & portofolio
@@ -1713,74 +1491,14 @@ abstract class AppLocalizations {
   /// Pemisahan halaman master aset & portofolio
   ///
   /// In id, this message translates to:
-  /// **'Pilih aset atau tambahkan aset baru, lalu catat nilainya.'**
+  /// **'Tambahkan aset di daftar aset, lalu catat pembelian pertama Anda.'**
   String get emptyPortfolioMessage;
 
   /// Pemisahan halaman master aset & portofolio
   ///
   /// In id, this message translates to:
-  /// **'Catat nilai aset'**
-  String get addToPortfolioLabel;
-
-  /// Label field nilai untuk aset yang nilainya mengikuti harga pasar
-  ///
-  /// In id, this message translates to:
-  /// **'Total nilai aset (opsional)'**
-  String get totalValueOptionalFieldLabel;
-
-  /// Helper field nilai kosong pada aset pasar
-  ///
-  /// In id, this message translates to:
-  /// **'Kosongkan untuk pakai harga pasar: {value}'**
-  String autoMarketValueHelper(String value);
-
-  /// Helper field nilai aset pasar saat tanggal di luar bulan berjalan
-  ///
-  /// In id, this message translates to:
-  /// **'Harga pasar hanya berlaku untuk bulan ini. Isi nilai untuk bulan yang Anda pilih.'**
-  String get manualValueRequiredHelper;
-
-  /// Error field nilai aset pasar kosong saat tanggal di luar bulan berjalan
-  ///
-  /// In id, this message translates to:
-  /// **'Isi total nilai untuk bulan yang dipilih.'**
-  String get manualValueRequiredMessage;
-
-  /// Label pratinjau: nilai tercatat terakhir sebelum update
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai tercatat'**
-  String get recordedValueLabel;
-
-  /// Helper field nominal kosong: nilai yang dipakai otomatis
-  ///
-  /// In id, this message translates to:
-  /// **'Otomatis: {value}'**
-  String autoValueHelper(String value);
-
-  /// Tombol kecil pengisi field nominal dari hasil hitung field lain
-  ///
-  /// In id, this message translates to:
-  /// **'Isi otomatis: {value}'**
-  String autofillButton(String value);
-
-  /// Validasi minimal satu field nilai terisi
-  ///
-  /// In id, this message translates to:
-  /// **'Isi minimal salah satu: jumlah unit, harga beli, modal, atau nilai.'**
-  String get atLeastOneValueMessage;
-
-  /// Validasi angka tidak valid
-  ///
-  /// In id, this message translates to:
-  /// **'Isi angka saja, tanpa huruf.'**
-  String get invalidNumberMessage;
-
-  /// Pesan saat nilai total tidak bisa diturunkan dari field lain
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai aset belum bisa dihitung. Isi nilai total atau jumlah unit.'**
-  String get valueUnresolvedMessage;
+  /// **'Buka daftar aset'**
+  String get openAssetListLabel;
 
   /// Label kategori aset: kripto
   ///
@@ -1872,173 +1590,11 @@ abstract class AppLocalizations {
   /// **'Backup atau pemulihan sedang berjalan. Tunggu sampai selesai.'**
   String get restoreInProgressMessage;
 
-  /// Tombol singkat di bar bawah detail untuk mencatat pembelian
-  ///
-  /// In id, this message translates to:
-  /// **'Beli'**
-  String get recordPurchaseButton;
-
-  /// Judul sheet catat pembelian
-  ///
-  /// In id, this message translates to:
-  /// **'Catat pembelian'**
-  String get recordPurchaseTitle;
-
-  /// Field total uang yang dibayar untuk satu pembelian, fee termasuk
-  ///
-  /// In id, this message translates to:
-  /// **'Total dibayar'**
-  String get purchasePaidLabel;
-
-  /// Helper field total dibayar
-  ///
-  /// In id, this message translates to:
-  /// **'Termasuk fee, salin dari riwayat transaksi'**
-  String get purchasePaidHelper;
-
-  /// Field jumlah unit/lot yang didapat dari satu pembelian
-  ///
-  /// In id, this message translates to:
-  /// **'Jumlah didapat'**
-  String get purchaseQuantityLabel;
-
-  /// Satuan lot saham IDX
-  ///
-  /// In id, this message translates to:
-  /// **'lot'**
-  String get lotUnit;
-
-  /// Pesan saat posisi lama belum cukup lengkap untuk menghitung rata-rata
-  ///
-  /// In id, this message translates to:
-  /// **'Isi jumlah unit dan harga rata-rata beli dulu lewat Edit portofolio di menu ⋮.'**
-  String get purchaseIncompleteMessage;
-
-  /// Snackbar sukses catat pembelian
-  ///
-  /// In id, this message translates to:
-  /// **'Pembelian {assetName} dicatat.'**
-  String purchaseRecordedMessage(String assetName);
-
-  /// Snackbar gagal catat pembelian
-  ///
-  /// In id, this message translates to:
-  /// **'Pembelian belum tercatat. Coba lagi.'**
-  String get purchaseFailedMessage;
-
-  /// Tombol di form catat nilai untuk membuat aset baru lalu langsung memilihnya
-  ///
-  /// In id, this message translates to:
-  /// **'Aset baru'**
-  String get newAssetButton;
-
-  /// Keterangan pemilih aset di form catat nilai saat daftar aset kosong
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada aset. Tambahkan aset baru dulu.'**
-  String get noAssetsYetHelper;
-
   /// Snackbar setelah aset baru dibuat dari daftar aset
   ///
   /// In id, this message translates to:
   /// **'{assetName} ditambahkan'**
   String assetCreatedMessage(String assetName);
-
-  /// Tooltip menu titik tiga di AppBar
-  ///
-  /// In id, this message translates to:
-  /// **'Aksi lain'**
-  String get moreActionsTooltip;
-
-  /// Baris di tab Portofolio: holding bernilai pasar yang belum dicatat ke histori bulan ini
-  ///
-  /// In id, this message translates to:
-  /// **'{count} aset belum dicatat bulan ini'**
-  String marketValuesPendingMessage(int count);
-
-  /// Penjelasan singkat di atas form catat nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Isi kondisi aset pada tanggal pencatatan. Untuk pembelian baru, tekan Beli di detail aset.'**
-  String get updateValueIntro;
-
-  /// Tombol memunculkan field catatan di form catat nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Tambah catatan'**
-  String get addNoteButton;
-
-  /// Tombol singkat di bar bawah detail untuk mencatat penjualan
-  ///
-  /// In id, this message translates to:
-  /// **'Jual'**
-  String get sellButton;
-
-  /// Judul sheet catat penjualan
-  ///
-  /// In id, this message translates to:
-  /// **'Catat penjualan'**
-  String get recordSaleTitle;
-
-  /// Field total uang yang diterima dari satu penjualan, setelah fee
-  ///
-  /// In id, this message translates to:
-  /// **'Total diterima'**
-  String get saleReceivedLabel;
-
-  /// Helper field total diterima
-  ///
-  /// In id, this message translates to:
-  /// **'Setelah dipotong fee, salin dari riwayat transaksi'**
-  String get saleReceivedHelper;
-
-  /// Field jumlah unit/lot yang dijual
-  ///
-  /// In id, this message translates to:
-  /// **'Jumlah dijual'**
-  String get saleQuantityLabel;
-
-  /// Tombol mengisi jumlah dijual dengan seluruh jumlah yang dimiliki
-  ///
-  /// In id, this message translates to:
-  /// **'Jual semua'**
-  String get sellAllButton;
-
-  /// Validasi jumlah dijual lebih besar dari jumlah dimiliki
-  ///
-  /// In id, this message translates to:
-  /// **'Melebihi jumlah yang dimiliki ({quantity})'**
-  String saleExceedsMessage(String quantity);
-
-  /// Pesan saat holding belum punya jumlah unit sehingga penjualan tak bisa dihitung
-  ///
-  /// In id, this message translates to:
-  /// **'Isi jumlah unit dulu lewat Edit portofolio di menu ⋮.'**
-  String get saleIncompleteMessage;
-
-  /// Baris pratinjau untung/rugi dari penjualan
-  ///
-  /// In id, this message translates to:
-  /// **'Untung/rugi terealisasi'**
-  String get realizedProfitLabel;
-
-  /// Snackbar setelah penjualan dicatat
-  ///
-  /// In id, this message translates to:
-  /// **'Penjualan {assetName} dicatat.'**
-  String saleRecordedMessage(String assetName);
-
-  /// Snackbar gagal catat penjualan
-  ///
-  /// In id, this message translates to:
-  /// **'Penjualan belum tercatat. Coba lagi.'**
-  String get saleFailedMessage;
-
-  /// Item menu ⋮ di detail aset untuk mengoreksi jumlah unit, harga beli, modal, dan nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Edit portofolio'**
-  String get editPortfolioMenu;
 
   /// Label pilihan mata uang tampilan di kartu metrik detail aset
   ///
@@ -2051,24 +1607,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dihitung dengan kurs hari ini, 1 {currency} = {rate}'**
   String convertedAtTodayRateNote(String currency, String rate);
-
-  /// Label switch catat nilai pasar otomatis di Setelan
-  ///
-  /// In id, this message translates to:
-  /// **'Catat nilai pasar otomatis'**
-  String get autoRecordMarketValuesLabel;
-
-  /// Penjelasan switch catat nilai pasar otomatis
-  ///
-  /// In id, this message translates to:
-  /// **'Saham, kripto, dan ETF dicatat bulanan saat aplikasi dibuka.'**
-  String get autoRecordMarketValuesSubtitle;
-
-  /// Snackbar setelah nilai pasar dicatat otomatis
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai pasar {count} aset untuk bulan ini sudah dicatat otomatis'**
-  String autoRecordMarketValuesSuccess(int count);
 
   /// Tombol memilih screenshot aplikasi investasi untuk mengisi form otomatis
   ///

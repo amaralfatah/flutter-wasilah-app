@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
-import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
@@ -13,8 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/mock_portfolio_repository.dart';
 
 Future<void> _pumpPage(
-  WidgetTester tester,
-  MarketValueRecords records, {
+  WidgetTester tester, {
   bool hideSmallHoldings = false,
   double usdRate = 16000,
 }) async {
@@ -30,7 +28,6 @@ Future<void> _pumpPage(
         fxRateToIdrProvider.overrideWith((ref, currency) async => usdRate),
         portfolioRepositoryProvider.overrideWithValue(repository),
         assetRepositoryProvider.overrideWithValue(repository),
-        marketValueRecordsProvider.overrideWithValue(records),
       ],
       child: const MaterialApp(
         locale: Locale('id'),
@@ -43,35 +40,13 @@ Future<void> _pumpPage(
 }
 
 void main() {
-  testWidgets('record dialog says how many stale holdings are excluded', (
-    tester,
-  ) async {
-    await _pumpPage(tester, (
-      records: const [
-        (assetId: 'btc', totalValue: 1000, fxCurrency: null, fxRate: null),
-      ],
-      staleCount: 2,
-    ));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Catat nilai pasar'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining(
-        '2 aset belum punya harga terkini (offline atau gagal dimuat)',
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('record action is hidden when every price is stale', (
-    tester,
-  ) async {
-    await _pumpPage(tester, (records: const [], staleCount: 3));
+  testWidgets('has no record-value button or add button', (tester) async {
+    await _pumpPage(tester);
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Catat nilai pasar'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.textContaining('belum dicatat bulan ini'), findsNothing);
   });
 
   group('hide holdings under 1 USD', () {
@@ -83,15 +58,9 @@ void main() {
       of: find.byType(AssetListItem),
       matching: find.text(name),
     );
-    const noRecords = (records: <AssetValueRecord>[], staleCount: 0);
 
     testWidgets('hides small holdings when the setting is on', (tester) async {
-      await _pumpPage(
-        tester,
-        noRecords,
-        hideSmallHoldings: true,
-        usdRate: usdRate,
-      );
+      await _pumpPage(tester, hideSmallHoldings: true, usdRate: usdRate);
       await tester.pumpAndSettle();
 
       expect(holdingRow('Kas'), findsNothing);
@@ -99,7 +68,7 @@ void main() {
     });
 
     testWidgets('shows every holding when the setting is off', (tester) async {
-      await _pumpPage(tester, noRecords, usdRate: usdRate);
+      await _pumpPage(tester, usdRate: usdRate);
       await tester.pumpAndSettle();
 
       expect(holdingRow('Kas'), findsOneWidget);

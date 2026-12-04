@@ -63,10 +63,8 @@ class DashboardPage extends ConsumerWidget {
               child: AppEmptyState(
                 title: l10n.emptyPortfolioTitle,
                 message: l10n.emptyAssetsDashboardMessage,
-                actionLabel: l10n.addToPortfolioLabel,
-                // Langsung ke form: tombolnya berjanji "Catat nilai aset",
-                // bukan sekadar pindah tab.
-                onAction: () => context.push(RouteNames.portfolioUpdate),
+                actionLabel: l10n.openAssetListLabel,
+                onAction: () => context.push(RouteNames.masterAssets),
               ),
             );
           }

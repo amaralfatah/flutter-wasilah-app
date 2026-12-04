@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
-import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
@@ -13,7 +12,6 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_ca
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/update_asset_value_controller.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
@@ -21,7 +19,6 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 // Horizontal 0: daftar holding (AppListCard/_ArchivedAssetsSection) full-bleed
@@ -31,11 +28,12 @@ const _portfolioPagePadding = EdgeInsets.fromLTRB(
   0,
   AppSpacing.xl,
   0,
-  AppSpacing.xxxl + (kFloatingActionButtonMargin * 3),
+  AppSpacing.xxxl,
 );
 
-/// Daftar holding portofolio: aset yang sudah punya nilai. Master aset
-/// (identitas) dikelola terpisah di Pengaturan, lihat `MasterAssetListPage`.
+/// Daftar holding portofolio: aset yang punya transaksi dan masih
+/// dipegang. Master aset (identitas) dikelola terpisah di Pengaturan, lihat
+/// `MasterAssetListPage`.
 class PortfolioPage extends ConsumerStatefulWidget {
   const PortfolioPage({super.key});
 
@@ -51,50 +49,9 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
     return ref.refresh(positionListProvider.future);
   }
 
-  /// Catat nilai pasar semua holding yang dinilai pasar ke histori bulan
-  /// ini, setelah konfirmasi.
-  /// Holding yang harganya hanya dari cache tidak ikut dicatat supaya harga
-  /// lama (mis. setelah lama offline) tidak tercatat sebagai nilai bulan ini.
-  Future<void> _recordMarketValues(MarketValueRecords marketRecords) async {
-    final (:records, :staleCount) = marketRecords;
-    final l10n = context.l10n;
-    final message = l10n.recordMarketValuesMessage(
-      records.length,
-      formatMonthYear(DateTime.now(), Localizations.localeOf(context)),
-    );
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l10n.recordMarketValuesTitle,
-      message: staleCount == 0
-          ? message
-          : '$message\n\n${l10n.recordMarketValuesStaleExcluded(staleCount)}',
-      confirmLabel: l10n.recordMarketValuesButton,
-    );
-    if (!confirmed || !mounted) {
-      return;
-    }
-
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref
-          .read(updateAssetValueControllerProvider.notifier)
-          .recordMarketValues(records);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.recordMarketValuesSuccess(records.length))),
-      );
-    } on Exception catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.updateAssetValueFailedMessage)),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final assetsValue = ref.watch(positionListProvider);
-    final marketRecords = ref.watch(marketValueRecordsProvider);
-    final isSaving = ref.watch(updateAssetValueControllerProvider).isLoading;
-    final pendingMarketCount = ref.watch(pendingMarketRecordsProvider).length;
     // Batas 1 USD dalam IDR (nilai holding disimpan IDR). Kurs hanya diambil
     // bila setelannya aktif; tanpa kurs (offline, gagal) tidak ada yang
     // disembunyikan.
@@ -122,28 +79,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               tooltip: l10n.shareActionTooltip,
               icon: Icon(Icons.adaptive.share),
             ),
-          // Disembunyikan bila tak ada harga baru (mis. offline): harga
-          // cache tidak boleh tercatat sebagai nilai bulan ini.
-          if (marketRecords.records.isNotEmpty)
-            IconButton(
-              onPressed: isSaving
-                  ? null
-                  : () => _recordMarketValues(marketRecords),
-              tooltip: l10n.recordMarketValuesTooltip,
-              icon: const Icon(Icons.price_check),
-            ),
         ],
-      ),
-      // Berlabel: ikon saja tidak menjelaskan bahwa ini pintu masuk catat
-      // nilai (termasuk menambah aset baru ke portofolio).
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'portfolio_update_value_fab',
-        onPressed: () => context.push(RouteNames.portfolioUpdate),
-        // Tema memakai CircleBorder untuk FAB bulat; versi berlabel butuh
-        // bentuk kapsul.
-        shape: const StadiumBorder(),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addToPortfolioLabel),
       ),
       body: AsyncValueView(
         value: assetsValue,
@@ -198,15 +134,6 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (pendingMarketCount > 0) ...[
-                  _PendingMarketValuesRow(
-                    count: pendingMarketCount,
-                    onRecord: isSaving
-                        ? null
-                        : () => _recordMarketValues(marketRecords),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
                 if (categories.length > 1) ...[
                   SizedBox(
                     height: 32,
@@ -333,8 +260,7 @@ class _ArchivedAssetsSection extends StatelessWidget {
   }
 }
 
-/// Portofolio kosong: arahkan ke form catat nilai, yang juga bisa membuat
-/// aset baru bila daftar aset masih kosong.
+/// Portofolio kosong: arahkan ke daftar aset, tempat membuat aset baru.
 class _EmptyPortfolio extends StatelessWidget {
   const _EmptyPortfolio();
 
@@ -345,57 +271,8 @@ class _EmptyPortfolio extends StatelessWidget {
     return AppEmptyState(
       title: l10n.emptyPortfolioTitle,
       message: l10n.emptyPortfolioMessage,
-      actionLabel: l10n.addToPortfolioLabel,
-      onAction: () => context.push(RouteNames.portfolioUpdate),
-    );
-  }
-}
-
-/// Pengingat catat nilai pasar bulanan, gaya baris Stockbit: teks abu di
-/// kiri, aksi hijau di kanan, tanpa latar berwarna.
-class _PendingMarketValuesRow extends StatelessWidget {
-  const _PendingMarketValuesRow({required this.count, required this.onRecord});
-
-  final int count;
-  final VoidCallback? onRecord;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(
-          left: AppSpacing.xl,
-          right: AppSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.price_check,
-              size: 18,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                l10n.marketValuesPendingMessage(count),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-            TextButton(
-              onPressed: onRecord,
-              child: Text(l10n.recordMarketValuesButton),
-            ),
-          ],
-        ),
-      ),
+      actionLabel: l10n.openAssetListLabel,
+      onAction: () => context.push(RouteNames.masterAssets),
     );
   }
 }

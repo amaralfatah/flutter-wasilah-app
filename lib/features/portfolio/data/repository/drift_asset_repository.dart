@@ -81,15 +81,8 @@ class DriftAssetRepository implements AssetRepository {
     await _database.writePortfolio(() async {
       final row = await _database
           .customSelect(
-            '''
-        SELECT
-          (SELECT COUNT(*) FROM holdings WHERE asset_id = ?) +
-          (SELECT COUNT(*) FROM asset_snapshots WHERE asset_id = ?) AS usage
-        ''',
-            variables: [
-              Variable.withString(assetId),
-              Variable.withString(assetId),
-            ],
+            'SELECT COUNT(*) AS usage FROM transactions WHERE asset_id = ?',
+            variables: [Variable.withString(assetId)],
           )
           .getSingle();
       if (row.read<int>('usage') > 0) {

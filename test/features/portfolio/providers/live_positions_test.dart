@@ -82,65 +82,33 @@ void main() {
     expect(await spyValue(), 9000000);
   });
 
-  Future<MarketValueRecords> recordsAfterFetch() async {
-    final subscription = container.listen(holdingQuotesProvider, (_, _) {});
-    addTearDown(subscription.close);
-    await pumpEventQueue();
-    await container.read(storedPositionListProvider.future);
-    return container.read(marketValueRecordsProvider);
-  }
+  test(
+    'the monthly snapshot follows the market value, once per month',
+    () async {
+      market
+        ..fresh['SPY'] = _quote('SPY', 600, 'USD')
+        ..fresh['USDIDR=X'] = _quote('USDIDR=X', 16000, 'IDR');
+      final subscription = container.listen(monthlySnapshotProvider, (_, _) {});
+      addTearDown(subscription.close);
+      await pumpEventQueue();
+      await container.read(monthlySnapshotProvider.future);
+      await pumpEventQueue();
 
-  test('records market values only from freshly fetched prices', () async {
-    market
-      ..cached['SPY'] = _quote('SPY', 500, 'USD')
-      ..cached['USDIDR=X'] = _quote('USDIDR=X', 15000, 'IDR')
-      ..fresh['SPY'] = _quote('SPY', 600, 'USD')
-      ..fresh['USDIDR=X'] = _quote('USDIDR=X', 16000, 'IDR');
-
-    final (:records, :staleCount) = await recordsAfterFetch();
-
-    expect(records.single.totalValue, 600 * 16000);
-    expect(staleCount, 0);
-  });
-
-  test('cached-only prices are not recorded', () async {
-    market
-      ..cached['SPY'] = _quote('SPY', 500, 'USD')
-      ..cached['USDIDR=X'] = _quote('USDIDR=X', 15000, 'IDR');
-
-    final (:records, :staleCount) = await recordsAfterFetch();
-
-    expect(records, isEmpty);
-    expect(staleCount, 1);
-  });
-
-  test('a stale fallback quote counts as stale', () async {
-    market
-      ..cached['USDIDR=X'] = _quote('USDIDR=X', 15000, 'IDR')
-      ..fresh['SPY'] = _quote('SPY', 600, 'USD')
-      ..fresh['USDIDR=X'] = _quote('USDIDR=X', 16000, 'IDR')
-      ..staleSymbols.add('SPY');
-
-    final (:records, :staleCount) = await recordsAfterFetch();
-
-    expect(records, isEmpty);
-    expect(staleCount, 1);
-  });
-
-  test('update form keeps reading the recorded value', () async {
-    market
-      ..fresh['SPY'] = _quote('SPY', 600, 'USD')
-      ..fresh['USDIDR=X'] = _quote('USDIDR=X', 16000, 'IDR');
-    final subscription = container.listen(assetOverviewProvider, (_, _) {});
-    addTearDown(subscription.close);
-    await pumpEventQueue();
-
-    final overview = await container.read(assetOverviewProvider.future);
-    expect(
-      overview.firstWhere((position) => position.id == 'spy').currentValue,
-      9000000,
-    );
-  });
+      final history = await repository.getPortfolioHistory();
+      final thisMonth = history.where(
+        (snapshot) =>
+            snapshot.recordedAt.year == DateTime.now().year &&
+            snapshot.recordedAt.month == DateTime.now().month,
+      );
+      expect(thisMonth, hasLength(1));
+      final positions = await container.read(positionListProvider.future);
+      expect(await spyValue(), 600 * 16000);
+      expect(
+        thisMonth.single.totalValue,
+        positions.fold<double>(0, (sum, item) => sum + item.currentValue),
+      );
+    },
+  );
 }
 
 MarketQuote _quote(String symbol, double price, String currency) => MarketQuote(

@@ -11,7 +11,6 @@ import 'package:sararia_portfolio/features/portfolio/presentation/pages/holding_
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/master_asset_list_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_history_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/update_asset_value_page.dart';
 import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_detail_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_form_page.dart';
@@ -62,11 +61,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // ======================= PORTOFOLIO ========================
-      // Holding: nilai, modal, histori. Rute statis sebelum `:id`.
-      GoRoute(
-        path: RouteNames.portfolioUpdate,
-        builder: (context, state) => const UpdateAssetValuePage(),
-      ),
       GoRoute(
         path: '${RouteNames.portfolio}/:id',
         builder: (context, state) {
@@ -74,13 +68,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return HoldingDetailPage(assetId: assetId);
         },
         routes: [
-          GoRoute(
-            path: 'update',
-            builder: (context, state) {
-              final assetId = state.pathParameters['id']!;
-              return UpdateAssetValuePage(assetId: assetId);
-            },
-          ),
           GoRoute(
             path: RouteNames.portfolioHistorySegment,
             builder: (context, state) {

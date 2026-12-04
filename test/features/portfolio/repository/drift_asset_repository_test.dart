@@ -4,7 +4,8 @@ import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/drift_asset_repository.dart';
-import 'package:sararia_portfolio/features/portfolio/data/repository/drift_portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/drift_transaction_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 
 void main() {
   group('DriftAssetRepository', () {
@@ -76,13 +77,20 @@ void main() {
       },
     );
 
-    test('refuses to delete an asset that is still in the portfolio', () async {
+    test('refuses to delete an asset that has transactions', () async {
       await repository.createAsset(_gold);
-      final portfolio = DriftPortfolioRepository(database);
-      await portfolio.updateAssetValue(
-        assetId: 'gold',
-        totalValue: 12000000,
-        recordedAt: DateTime(2026, 7, 16),
+      final transactions = DriftTransactionRepository(database);
+      await transactions.addTransaction(
+        Tx(
+          id: 'b1',
+          assetId: 'gold',
+          type: TxType.buy,
+          quantity: 1,
+          pricePerUnit: 12000000,
+          amount: 12000000,
+          occurredAt: DateTime(2026, 7, 16),
+          createdAt: DateTime(2026, 7, 16),
+        ),
       );
 
       await expectLater(
@@ -91,7 +99,7 @@ void main() {
       );
       expect(await repository.getAssetById('gold'), isNotNull);
 
-      await portfolio.removeFromPortfolio('gold');
+      await transactions.deleteTransaction('b1');
       await repository.deleteAsset('gold');
       expect(await repository.getAssetById('gold'), isNull);
     });

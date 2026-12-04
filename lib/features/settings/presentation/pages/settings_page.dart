@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/backup/presentation/widgets/backup_section.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/auto_market_record_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:sararia_portfolio/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:sararia_portfolio/features/settings/providers/locale_provider.dart';
@@ -24,10 +23,6 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
-    final autoRecord = ref.watch(autoRecordMarketValuesProvider);
-    final autoRecordController = ref.read(
-      autoRecordMarketValuesProvider.notifier,
-    );
     final hideSmall = ref.watch(hideSmallHoldingsProvider);
     final hideSmallController = ref.read(hideSmallHoldingsProvider.notifier);
     final l10n = context.l10n;
@@ -58,20 +53,6 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.inventory_2_outlined,
             title: l10n.settingsAssetsLabel,
             onTap: () => unawaited(context.push(RouteNames.masterAssets)),
-          ),
-          const SettingsDivider(),
-          SettingsTile(
-            icon: Icons.event_repeat,
-            title: l10n.autoRecordMarketValuesLabel,
-            subtitle: l10n.autoRecordMarketValuesSubtitle,
-            trailing: SettingsSwitch(
-              value: autoRecord,
-              onChanged: (enabled) =>
-                  unawaited(autoRecordController.setEnabled(enabled: enabled)),
-            ),
-            onTap: () => unawaited(
-              autoRecordController.setEnabled(enabled: !autoRecord),
-            ),
           ),
           const SettingsDivider(),
           SettingsTile(

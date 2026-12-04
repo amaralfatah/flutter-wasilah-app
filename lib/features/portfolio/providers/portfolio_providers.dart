@@ -7,6 +7,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/allocation_targ
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/asset_repository.dart';
@@ -63,8 +64,8 @@ final portfolioSummaryProvider = FutureProvider<PortfolioSummary>((ref) async {
   );
 });
 
-/// Posisi persis seperti tercatat di database (nilai = snapshot terakhir).
-/// Dipakai form update nilai, yang butuh nilai tercatat, bukan nilai pasar.
+/// Posisi hasil hitung ulang transaksi (nilai = harga manual atau harga
+/// transaksi terakhir), belum memakai harga pasar.
 final storedPositionListProvider = FutureProvider<List<PortfolioPosition>>((
   ref,
 ) async {
@@ -152,17 +153,15 @@ final holdingQuotesProvider = StreamProvider<HoldingQuotes>((
 
 /// Quote per simbol dari [holdingQuotesProvider]. `freshSymbols` berisi
 /// simbol yang harganya baru di-fetch; sisanya dari cache (bisa berminggu-
-/// minggu saat offline), cukup untuk tampilan tapi tidak untuk dicatat ke
-/// histori.
+/// minggu saat offline).
 typedef HoldingQuotes = ({
   Map<String, MarketQuote> quotes,
   Set<String> freshSymbols,
 });
 
-/// Posisi portofolio; nilai holding saham, kripto, dan ETF yang punya simbol
-/// pasar serta jumlah unit mengikuti harga pasar terkini (lihat
-/// `applyMarketPrices`). Tidak menunggu harga: sebelum quote ada, nilai
-/// tercatat yang dipakai.
+/// Posisi portofolio; nilai saham, kripto, dan ETF yang punya simbol pasar
+/// mengikuti harga pasar terkini (lihat `applyMarketPrices`). Tidak menunggu
+/// harga: sebelum quote ada, nilai dari transaksi yang dipakai.
 final positionListProvider = FutureProvider<List<PortfolioPosition>>((
   ref,
 ) async {
@@ -170,62 +169,6 @@ final positionListProvider = FutureProvider<List<PortfolioPosition>>((
   final positions = await ref.watch(storedPositionListProvider.future);
   return applyMarketPrices(positions, quotes ?? const {});
 });
-
-/// Nilai pasar holding yang siap dicatat ke histori (lihat
-/// `marketValueRecordsOf`), hanya dari harga (dan kurs) yang baru di-fetch;
-/// kosong selama posisi atau harga belum dimuat. `staleCount` = holding yang
-/// hanya punya harga cache sehingga tidak ikut dicatat.
-final marketValueRecordsProvider = Provider<MarketValueRecords>((ref) {
-  final positions = ref.watch(storedPositionListProvider).valueOrNull;
-  final holdingQuotes = ref.watch(holdingQuotesProvider).valueOrNull;
-  if (positions == null || holdingQuotes == null) {
-    return (records: const [], staleCount: 0);
-  }
-  final (:quotes, :freshSymbols) = holdingQuotes;
-  final records = marketValueRecordsOf(positions, {
-    for (final entry in quotes.entries)
-      if (freshSymbols.contains(entry.key)) entry.key: entry.value,
-  });
-  final valuedCount = marketValueRecordsOf(positions, quotes).length;
-  return (records: records, staleCount: valuedCount - records.length);
-});
-
-typedef MarketValueRecords = ({
-  List<AssetValueRecord> records,
-  int staleCount,
-});
-
-/// Catatan nilai pasar untuk holding yang belum dicatat bulan ini: dasar
-/// pengingat dan pencatatan otomatis bulanan. Holding yang sudah dicatat
-/// bulan ini (mis. lewat catat beli) tidak ditimpa.
-final pendingMarketRecordsProvider = Provider<List<AssetValueRecord>>((ref) {
-  final positions = ref.watch(storedPositionListProvider).valueOrNull;
-  if (positions == null) {
-    return const [];
-  }
-  return pendingThisMonth(
-    ref.watch(marketValueRecordsProvider).records,
-    positions,
-    DateTime.now(),
-  );
-});
-
-/// [records] yang holding-nya terakhir dicatat sebelum bulan [now].
-List<AssetValueRecord> pendingThisMonth(
-  List<AssetValueRecord> records,
-  List<PortfolioPosition> positions,
-  DateTime now,
-) {
-  final monthStart = DateTime(now.year, now.month);
-  final lastRecorded = {
-    for (final position in positions) position.id: position.lastUpdatedAt,
-  };
-  return records
-      .where(
-        (record) => lastRecorded[record.assetId]?.isBefore(monthStart) ?? false,
-      )
-      .toList(growable: false);
-}
 
 final FutureProviderFamily<PortfolioPosition?, String> positionDetailProvider =
     FutureProvider.family<PortfolioPosition?, String>((
@@ -235,23 +178,6 @@ final FutureProviderFamily<PortfolioPosition?, String> positionDetailProvider =
       final positions = await ref.watch(positionListProvider.future);
       return positions.where((position) => position.id == assetId).firstOrNull;
     });
-
-/// Semua master aset beserta holding-nya; aset yang belum di porto muncul
-/// sebagai [PortfolioPosition.empty]. Urutan: yang dipegang (nilai terbesar
-/// dulu), lalu sisanya menurut nama. Nilainya nilai tercatat, bukan harga
-/// pasar: dipakai form update nilai.
-final assetOverviewProvider = FutureProvider<List<PortfolioPosition>>((
-  ref,
-) async {
-  final assets = await ref.watch(assetListProvider.future);
-  final positions = await ref.watch(storedPositionListProvider.future);
-  final heldIds = {for (final position in positions) position.id};
-  return [
-    ...positions,
-    for (final asset in assets)
-      if (!heldIds.contains(asset.id)) PortfolioPosition.empty(asset),
-  ];
-});
 
 final portfolioHistoryProvider = FutureProvider<List<PortfolioSnapshot>>((
   ref,
@@ -276,4 +202,21 @@ final allocationTargetProvider = FutureProvider<List<AllocationTarget>>((
   ref.watch(portfolioChangesProvider);
   final repository = ref.watch(portfolioRepositoryProvider);
   return repository.getAllocationTargets();
+});
+
+/// Menyimpan titik histori bulan ini dari posisi turunan (nilai pasar bila
+/// ada). Dipasang sekali di `App`; menulis ulang bulan yang sama setiap kali
+/// nilainya berubah, jadi titik terakhir selalu sama dengan Beranda.
+final monthlySnapshotProvider = FutureProvider<void>((ref) async {
+  final positions = await ref.watch(positionListProvider.future);
+  if (positions.isEmpty) {
+    return;
+  }
+  final totals = monthlySnapshotTotalsOf(positions);
+  await ref
+      .read(portfolioRepositoryProvider)
+      .recordMonthlySnapshot(
+        totalValue: totals.value,
+        totalCost: totals.cost,
+      );
 });

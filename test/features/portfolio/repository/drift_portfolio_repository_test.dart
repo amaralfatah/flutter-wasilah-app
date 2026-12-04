@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/drift_asset_repository.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/drift_portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/repository/drift_transaction_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 
 void main() {
   group('DriftPortfolioRepository', () {
@@ -26,928 +27,397 @@ void main() {
     AppDatabase openDatabase() =>
         AppDatabase.forTesting(NativeDatabase.createInBackground(databaseFile));
 
-    test('starts with an empty portfolio on first launch', () async {
+    Future<
+      ({
+        AppDatabase database,
+        DriftPortfolioRepository portfolio,
+        DriftTransactionRepository transactions,
+      })
+    >
+    open(List<Asset> assets) async {
       final database = openDatabase();
       addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
+      final assetRepository = DriftAssetRepository(database);
+      for (final asset in assets) {
+        await assetRepository.createAsset(asset);
+      }
+      return (
+        database: database,
+        portfolio: DriftPortfolioRepository(database),
+        transactions: DriftTransactionRepository(database),
+      );
+    }
 
-      final positions = await repository.getPositions();
-      final targets = await repository.getAllocationTargets();
-      final summary = await repository.getPortfolioSummary();
+    test('starts with an empty portfolio on first launch', () async {
+      final r = await open([]);
 
-      expect(positions, isEmpty);
-      expect(targets, isEmpty);
+      final summary = await r.portfolio.getPortfolioSummary();
+
+      expect(await r.portfolio.getPositions(), isEmpty);
+      expect(await r.portfolio.getAllocationTargets(), isEmpty);
       expect(summary.totalValue, 0);
       expect(summary.monthlyChangePercentage, 0);
       expect(summary.targetProgressPercentage, 0);
       expect(summary.positions, isEmpty);
     });
 
-    test('a master asset without value is not part of the portfolio', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      await DriftAssetRepository(database).createAsset(_btc);
-      final repository = DriftPortfolioRepository(database);
+    test('an asset without transactions is not in the portfolio', () async {
+      final r = await open([_btc]);
 
-      expect(await repository.getPositions(), isEmpty);
-      expect(await repository.getPositionByAssetId('btc'), isNull);
-      expect((await repository.getPortfolioSummary()).totalValue, 0);
+      expect(await r.portfolio.getPositions(), isEmpty);
+      expect(await r.portfolio.getPositionByAssetId('btc'), isNull);
+      expect((await r.portfolio.getPortfolioSummary()).totalValue, 0);
     });
 
-    test('first value update creates the holding and persists it', () async {
-      final firstDatabase = openDatabase();
-      await DriftAssetRepository(firstDatabase).createAsset(_btc);
-      await DriftPortfolioRepository(firstDatabase).updateAssetValue(
-        assetId: 'btc',
-        totalValue: 50000000,
-        recordedAt: DateTime(2026, 7, 15),
-        note: 'Update Juli',
-        quantity: 0.05,
-        avgBuyPrice: 60000,
-        priceCurrency: 'usd',
+    test('derives quantity, cost and value from transactions', () async {
+      final r = await open([_btc]);
+      await r.transactions.addTransaction(
+        _tx('b1', _btc, TxType.buy, DateTime(2026, 5), 2, 100000),
       );
-      await firstDatabase.close();
+      await r.transactions.addTransaction(
+        _tx('b2', _btc, TxType.buy, DateTime(2026, 6), 2, 200000),
+      );
+      await r.transactions.addTransaction(
+        _tx('s1', _btc, TxType.sell, DateTime(2026, 7), 1, 300000),
+      );
 
-      final reopenedDatabase = openDatabase();
-      addTearDown(reopenedDatabase.close);
-      final repository = DriftPortfolioRepository(reopenedDatabase);
+      final position = (await r.portfolio.getPositionByAssetId('btc'))!;
 
-      final position = await repository.getPositionByAssetId('btc');
-      final history = await repository.getAssetHistory('btc');
-      final summary = await repository.getPortfolioSummary();
-
-      expect(position, isNotNull);
-      expect(position!.name, 'Bitcoin');
-      expect(position.currentValue, 50000000);
-      expect(position.lastUpdatedAt, DateTime(2026, 7, 15));
+      expect(position.quantity, 3);
+      expect(position.avgBuyPrice, 150000);
+      // Modal 600.000 dikurangi porsi yang terjual (1 dari 4 unit).
+      expect(position.totalCost, 450000);
+      // Tanpa harga manual: harga transaksi terakhir (jual di 300.000).
+      expect(position.currentValue, 900000);
+      expect(position.holding.realizedPnl, 150000);
+      expect(position.holding.totalBought, 600000);
+      expect(position.lastUpdatedAt, DateTime(2026, 7));
       expect(position.allocationPercentage, 100);
-      expect(position.quantity, 0.05);
-      expect(position.avgBuyPrice, 60000);
-      expect(position.priceCurrency, 'USD');
-      expect(history, hasLength(1));
-      expect(history.first.note, 'Update Juli');
-      expect(history.first.totalValue, 50000000);
-      expect(summary.totalValue, 50000000);
+      expect(position.priceCurrency, 'IDR');
     });
 
-    test(
-      'rounds rupiah amounts to whole rupiah but keeps unit price and '
-      'quantity precise',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        await DriftAssetRepository(database).createAsset(_btc);
-        await DriftAssetRepository(database).createAsset(_cash);
-        final repository = DriftPortfolioRepository(database);
-
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 16345678.9,
-          totalCost: 15000000.4,
-          quantity: 0.0123,
-          avgBuyPrice: 60000.55,
-          priceCurrency: 'USD',
-          recordedAt: DateTime(2026, 7),
-        );
-        await repository.updateAssetValue(
-          assetId: 'cash',
-          totalValue: 0.1 + 0.2,
-          recordedAt: DateTime(2026, 7),
-        );
-
-        final position = await repository.getPositionByAssetId('btc');
-        final history = await repository.getAssetHistory('btc');
-        final portfolio = await repository.getPortfolioHistory();
-
-        expect(position!.currentValue, 16345679);
-        expect(position.totalCost, 15000000);
-        expect(position.quantity, 0.0123);
-        expect(position.avgBuyPrice, 60000.55);
-        expect(history.single.totalValue, 16345679);
-        expect(history.single.totalCost, 15000000);
-        expect(portfolio.single.totalValue, 16345679);
-      },
-    );
-
-    test('stores the exchange rate used with each asset snapshot', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      await DriftAssetRepository(database).createAsset(_btc);
-      final repository = DriftPortfolioRepository(database);
-
-      await repository.updateAssetValue(
-        assetId: 'btc',
-        totalValue: 16400000,
-        recordedAt: DateTime(2026, 6),
-        fxCurrency: 'usd',
-        fxRate: 16400,
+    test('uses the latest manual price for assets without a quote', () async {
+      final r = await open([_gold]);
+      await r.transactions.addTransaction(
+        _tx('b1', _gold, TxType.buy, DateTime(2026, 5), 10, 1000000),
       );
-      await repository.updateAssetValue(
-        assetId: 'btc',
-        totalValue: 17000000,
+      await r.transactions.addManualPrice(
+        assetId: 'gold',
+        price: 1100000,
+        recordedAt: DateTime(2026, 6),
+      );
+      await r.transactions.addManualPrice(
+        assetId: 'gold',
+        price: 1250000,
         recordedAt: DateTime(2026, 7),
       );
 
-      final history = await repository.getAssetHistory('btc');
-      final june = history.firstWhere(
-        (item) => item.recordedAt == DateTime(2026, 6),
-      );
-      final july = history.firstWhere(
-        (item) => item.recordedAt == DateTime(2026, 7),
+      final position = (await r.portfolio.getPositionByAssetId('gold'))!;
+
+      expect(position.currentValue, 12500000);
+      expect(position.totalCost, 10000000);
+      expect(position.lastUpdatedAt, DateTime(2026, 7));
+    });
+
+    test('values IDX shares in lots of 100', () async {
+      final r = await open([_bbca]);
+      await r.transactions.addTransaction(
+        _tx('b1', _bbca, TxType.buy, DateTime(2026, 5), 2, 6000),
       );
 
-      expect(june.fxCurrency, 'USD');
-      expect(june.fxRate, 16400);
-      expect(july.fxCurrency, isNull);
-      expect(july.fxRate, isNull);
+      final position = (await r.portfolio.getPositionByAssetId('bbca'))!;
+
+      expect(position.quantity, 2);
+      expect(position.totalCost, 1200000);
+      expect(position.currentValue, 1200000);
+    });
+
+    test('keeps the purchase currency and converts with the fx rate', () async {
+      final r = await open([_eth]);
+      await r.transactions.addTransaction(
+        _tx(
+          'b1',
+          _eth,
+          TxType.buy,
+          DateTime(2026, 5),
+          2,
+          1000,
+          currency: 'USD',
+          fx: 16000,
+        ),
+      );
+
+      final position = (await r.portfolio.getPositionByAssetId('eth'))!;
+
+      expect(position.priceCurrency, 'USD');
+      expect(position.avgBuyPrice, 1000);
+      expect(position.totalCost, 32000000);
+      expect(position.currentValue, 32000000);
     });
 
     test(
-      'replaces same-day asset history when updated twice on one date',
+      'cash value is its balance and cash dividends are not allowed',
       () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        await DriftAssetRepository(database).createAsset(_btc);
-        final repository = DriftPortfolioRepository(database);
-        final recordedAt = DateTime(2026, 7, 16);
-
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 20000000,
-          recordedAt: recordedAt,
-          note: 'Update pagi',
+        final r = await open([_cash]);
+        await r.transactions.addTransaction(
+          _tx('d1', _cash, TxType.buy, DateTime(2026, 5), 5000000, 1),
         );
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 21000000,
-          recordedAt: recordedAt,
-          note: 'Update sore',
+        await r.transactions.addTransaction(
+          _tx('w1', _cash, TxType.sell, DateTime(2026, 6), 1500000, 1),
         );
 
-        final position = await repository.getPositionByAssetId('btc');
-        final history = await repository.getAssetHistory('btc');
+        final position = (await r.portfolio.getPositionByAssetId('cash'))!;
 
-        expect(position!.currentValue, 21000000);
-        expect(position.lastUpdatedAt, recordedAt);
-        expect(history, hasLength(1));
-        expect(history.first.recordedAt, recordedAt);
-        expect(history.first.totalValue, 21000000);
-        expect(history.first.note, 'Update sore');
-      },
-    );
-
-    test(
-      'keeps quantity, price and cost when an update leaves them empty',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        await DriftAssetRepository(database).createAsset(_btc);
-        final repository = DriftPortfolioRepository(database);
-
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 10000000,
-          recordedAt: DateTime(2026, 6),
-          quantity: 0.1,
-          avgBuyPrice: 50000,
-          priceCurrency: 'USD',
-          totalCost: 8000000,
-        );
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 12000000,
-          recordedAt: DateTime(2026, 7),
-        );
-
-        final position = await repository.getPositionByAssetId('btc');
-        expect(position!.quantity, 0.1);
-        expect(position.avgBuyPrice, 50000);
-        expect(position.priceCurrency, 'USD');
-        expect(position.totalCost, 8000000);
-        expect(position.profitLoss, 4000000);
-        expect(position.profitLossPercentage, 50);
-      },
-    );
-
-    test(
-      'backdated updates use each asset historical value, not its current '
-      'value',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(database, _btc, 10000000, DateTime(2026, 5));
-        await _track(database, _cash, 5000000, DateTime(2026, 5));
-
-        // Bring btc up to date across two more months.
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 12000000,
-          recordedAt: DateTime(2026, 6),
-        );
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 15000000,
-          recordedAt: DateTime(2026, 7),
-        );
-
-        final history = await repository.getPortfolioHistory();
-        double totalAt(DateTime date) =>
-            history.firstWhere((item) => item.recordedAt == date).totalValue;
-
-        // Cash never changes, so each month's total should reflect btc's
-        // value at that point in time, not its final (July) value.
-        expect(totalAt(DateTime(2026, 5)), 15000000);
-        expect(totalAt(DateTime(2026, 6)), 17000000);
-        expect(totalAt(DateTime(2026, 7)), 20000000);
-      },
-    );
-
-    test(
-      'a backdated update recalculates later portfolio months that carry it '
-      'forward, keeping their notes',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(database, _btc, 10000000, DateTime(2026, 5));
-        await _track(database, _cash, 5000000, DateTime(2026, 5));
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 12000000,
-          recordedAt: DateTime(2026, 6),
-        );
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 15000000,
-          recordedAt: DateTime(2026, 7),
-        );
-        await database.customStatement(
-          "UPDATE portfolio_snapshots SET note = 'Update Juli' "
-          "WHERE id = 'portfolio-2026-07'",
-        );
-
-        // Cash for June is corrected afterwards; July has no cash snapshot
-        // of its own, so it carries June's corrected value forward.
-        await repository.updateAssetValue(
-          assetId: 'cash',
-          totalValue: 8000000,
-          recordedAt: DateTime(2026, 6),
-        );
-
-        final history = await repository.getPortfolioHistory();
-        final july = history.firstWhere(
-          (item) => item.recordedAt == DateTime(2026, 7),
-        );
-        final may = history.firstWhere(
-          (item) => item.recordedAt == DateTime(2026, 5),
-        );
-
-        expect(may.totalValue, 15000000);
-        expect(july.totalValue, 23000000);
-        expect(july.note, 'Update Juli');
-      },
-    );
-
-    test(
-      'deleting a past asset snapshot recalculates later portfolio months',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(database, _btc, 10000000, DateTime(2026, 5));
-        await _track(database, _cash, 5000000, DateTime(2026, 5));
-        await repository.updateAssetValue(
-          assetId: 'cash',
-          totalValue: 8000000,
-          recordedAt: DateTime(2026, 6),
-        );
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 15000000,
-          recordedAt: DateTime(2026, 7),
-        );
-
-        final cashJune = (await repository.getAssetHistory(
-          'cash',
-        )).firstWhere((item) => item.recordedAt == DateTime(2026, 6));
-        await repository.deleteAssetSnapshot(cashJune.id);
-
-        final history = await repository.getPortfolioHistory();
-        final july = history.firstWhere(
-          (item) => item.recordedAt == DateTime(2026, 7),
-        );
-        expect(july.totalValue, 20000000);
-      },
-    );
-
-    test(
-      'a backdated update does not overwrite the asset current value',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(database, _btc, 10000000, DateTime(2026, 7));
-
-        // The latest known value is set in July...
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 20000000,
-          recordedAt: DateTime(2026, 7, 15),
-        );
-
-        // ...then the user fills in a missed entry for an earlier month.
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 5000000,
-          recordedAt: DateTime(2026, 5),
-        );
-
-        final position = await repository.getPositionByAssetId('btc');
-        final summary = await repository.getPortfolioSummary();
-
-        // current_value must stay pinned to the latest chronological entry
-        // (July), not the value that happened to be entered last (May).
-        expect(position!.currentValue, 20000000);
-        expect(position.lastUpdatedAt, DateTime(2026, 7, 15));
-        expect(summary.totalValue, 20000000);
-      },
-    );
-
-    test(
-      'backfilling one asset for a past month excludes assets not yet '
-      'tracked back then, instead of using their current value',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        // btc is tracked from this month (July) with no prior history.
-        await _track(database, _btc, 20000000, DateTime(2026, 7));
-
-        // gold is a second asset the user just started tracking, and they
-        // backfill its value for last month (June), which btc has no
-        // record of.
-        await _track(database, _gold, 5000000, DateTime(2026, 7));
-        await repository.updateAssetValue(
-          assetId: 'gold',
-          totalValue: 3000000,
-          recordedAt: DateTime(2026, 6),
-        );
-
-        final history = await repository.getPortfolioHistory();
-        final juneEntry = history.firstWhere(
-          (item) => item.recordedAt == DateTime(2026, 6),
-        );
-
-        // June's total should be just gold's backfilled value (3M) -- btc
-        // didn't exist back then and must not be padded in at its current
-        // (July) value of 20M.
-        expect(juneEntry.totalValue, 3000000);
-      },
-    );
-
-    test(
-      'deleting last month value updates the monthly portfolio history',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(database, _btc, 10000000, DateTime(2026, 6));
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 15000000,
-          recordedAt: DateTime(2026, 7),
-        );
-
-        var history = await repository.getPortfolioHistory();
-        expect(
-          history
-              .firstWhere((item) => item.recordedAt == DateTime(2026, 7))
-              .totalValue,
-          15000000,
-        );
-
-        final assetHistory = await repository.getAssetHistory('btc');
-        final julySnapshot = assetHistory.firstWhere(
-          (item) => item.recordedAt == DateTime(2026, 7),
-        );
-        await repository.deleteAssetSnapshot(julySnapshot.id);
-
-        final position = await repository.getPositionByAssetId('btc');
-        final summary = await repository.getPortfolioSummary();
-        history = await repository.getPortfolioHistory();
-
-        // With July's value deleted, btc (and thus the portfolio) should
-        // fall back to June's value everywhere, not stay stuck at 15M. July
-        // has no asset snapshot left, so its portfolio row is dropped rather
-        // than kept as a stale or Rp0 entry.
-        expect(position!.currentValue, 10000000);
-        expect(summary.totalValue, 10000000);
-        expect(history.map((item) => item.id), ['portfolio-2026-06']);
-      },
-    );
-
-    test(
-      'deleting the only snapshot removes the holding but keeps the master',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-        await _track(database, _btc, 10000000, DateTime(2026, 7));
-
-        final snapshot = (await repository.getAssetHistory('btc')).single;
-        await repository.deleteAssetSnapshot(snapshot.id);
-
-        expect(await repository.getPositionByAssetId('btc'), isNull);
-        expect(
-          await DriftAssetRepository(database).getAssetById('btc'),
-          isNotNull,
-        );
-      },
-    );
-
-    test(
-      'removeFromPortfolio drops holding and history, then recomputes totals',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-        await _track(database, _btc, 10000000, DateTime(2026, 7));
-        await _track(database, _cash, 5000000, DateTime(2026, 7));
-
-        await repository.removeFromPortfolio('btc');
-
-        final positions = await repository.getPositions();
-        final history = await repository.getPortfolioHistory();
-        expect(positions.map((position) => position.id), ['cash']);
-        expect(positions.single.allocationPercentage, 100);
-        expect(await repository.getAssetHistory('btc'), isEmpty);
-        expect(history.single.totalValue, 5000000);
-        expect(
-          await DriftAssetRepository(database).getAssetById('btc'),
-          isNotNull,
-        );
-      },
-    );
-
-    test(
-      'records many values at once keeping cost, quantity, and notes',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final assets = DriftAssetRepository(database);
-        await assets.createAsset(_btc);
-        await assets.createAsset(
-          const Asset(
-            id: 'bmri',
-            name: 'Bank Mandiri',
-            code: 'BMRI',
-            category: AssetCategory.stock,
-            marketSymbol: 'BMRI.JK',
+        expect(position.currentValue, 3500000);
+        expect(position.totalCost, 3500000);
+        expect(position.profitLoss, 0);
+        await expectLater(
+          r.transactions.addTransaction(
+            _tx(
+              'x',
+              _cash,
+              TxType.dividend,
+              DateTime(2026, 7),
+              0,
+              0,
+              amount: 5,
+            ),
           ),
+          throwsA(isA<Exception>()),
         );
-        final repository = DriftPortfolioRepository(database);
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 50000000,
-          recordedAt: DateTime(2026, 10),
-          note: 'Beli lagi',
-          totalCost: 40000000,
-          quantity: 0.05,
-        );
-        await repository.updateAssetValue(
-          assetId: 'bmri',
-          totalValue: 10000000,
-          recordedAt: DateTime(2026, 10),
-          totalCost: 9000000,
-          quantity: 20,
-        );
-
-        await repository.recordAssetValues(
-          [
-            (
-              assetId: 'btc',
-              totalValue: 60000000,
-              fxCurrency: 'USD',
-              fxRate: 16000,
-            ),
-            (
-              assetId: 'bmri',
-              totalValue: 11000000,
-              fxCurrency: null,
-              fxRate: null,
-            ),
-          ],
-          recordedAt: DateTime(2026, 10, 2),
-        );
-
-        final btc = (await repository.getPositionByAssetId('btc'))!;
-        expect(btc.currentValue, 60000000);
-        expect(btc.totalCost, 40000000);
-        expect(btc.quantity, 0.05);
-        final btcHistory = await repository.getAssetHistory('btc');
-        expect(btcHistory, hasLength(1));
-        expect(btcHistory.single.note, 'Beli lagi');
-        expect(btcHistory.single.fxRate, 16000);
-        final portfolio = await repository.getPortfolioHistory();
-        expect(portfolio, hasLength(1));
-        expect(portfolio.single.totalValue, 71000000);
-        expect(portfolio.single.totalCost, 49000000);
       },
     );
 
-    test('throws when updating the value of an unknown asset', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
-
-      await expectLater(
-        repository.updateAssetValue(
-          assetId: 'ghost',
-          totalValue: 1,
-          recordedAt: DateTime(2026, 7),
-        ),
-        throwsStateError,
+    test('collects dividends without changing quantity', () async {
+      final r = await open([_bbca]);
+      await r.transactions.addTransaction(
+        _tx('b1', _bbca, TxType.buy, DateTime(2026, 5), 2, 6000),
       );
+      await r.transactions.addTransaction(
+        _tx(
+          'd1',
+          _bbca,
+          TxType.dividend,
+          DateTime(2026, 6),
+          0,
+          0,
+          amount: 50000,
+          fee: 5000,
+        ),
+      );
+
+      final position = (await r.portfolio.getPositionByAssetId('bbca'))!;
+
+      expect(position.quantity, 2);
+      expect(position.holding.dividends, 45000);
+    });
+
+    test(
+      'a fully sold asset leaves the lists but keeps its transactions',
+      () async {
+        final r = await open([_btc, _gold]);
+        await r.transactions.addTransaction(
+          _tx('b1', _btc, TxType.buy, DateTime(2026, 5), 1, 100000),
+        );
+        await r.transactions.addTransaction(
+          _tx('s1', _btc, TxType.sell, DateTime(2026, 6), 1, 150000),
+        );
+        await r.transactions.addTransaction(
+          _tx('b2', _gold, TxType.buy, DateTime(2026, 5), 1, 500000),
+        );
+
+        final positions = await r.portfolio.getPositions();
+
+        expect(positions.map((p) => p.id), ['gold']);
+        expect(await r.portfolio.getPositionByAssetId('btc'), isNull);
+        expect(
+          await r.transactions.listTransactions(assetId: 'btc'),
+          hasLength(2),
+        );
+        final summary = await r.portfolio.getPortfolioSummary();
+        expect(summary.totalValue, 500000);
+      },
+    );
+
+    test('orders by value and computes allocation', () async {
+      final r = await open([_btc, _gold]);
+      await r.transactions.addTransaction(
+        _tx('b1', _btc, TxType.buy, DateTime(2026, 5), 1, 300000),
+      );
+      await r.transactions.addTransaction(
+        _tx('b2', _gold, TxType.buy, DateTime(2026, 5), 1, 700000),
+      );
+
+      final positions = await r.portfolio.getPositions();
+
+      expect(positions.map((p) => p.id), ['gold', 'btc']);
+      expect(positions.first.allocationPercentage, 70);
+      expect(positions.last.allocationPercentage, 30);
     });
 
     test('announces every write on the changes stream', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
+      final r = await open([_btc]);
       var count = 0;
-      final subscription = repository.changes.listen((_) => count++);
+      final subscription = r.portfolio.changes.listen((_) => count++);
       addTearDown(subscription.cancel);
 
-      await DriftAssetRepository(database).createAsset(_btc);
-      await repository.updateAssetValue(
-        assetId: 'btc',
-        totalValue: 1000,
-        recordedAt: DateTime(2026, 7),
+      await r.transactions.addTransaction(
+        _tx('b1', _btc, TxType.buy, DateTime(2026, 5), 1, 1000),
       );
-      await repository.getPositions();
+      await r.portfolio.getPositions();
       await pumpEventQueue();
 
-      expect(count, 2);
+      expect(count, 1);
     });
 
     test('skips allocation targets with an unknown category', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
-      await database.customStatement(
+      final r = await open([]);
+      await r.database.customStatement(
         'INSERT INTO allocation_targets (id, category, target_percentage) '
         "VALUES ('t-bond', 'bond', 20), ('t-cash', 'cash', 10)",
       );
 
-      final targets = await repository.getAllocationTargets();
+      final targets = await r.portfolio.getAllocationTargets();
 
       expect(targets.map((target) => target.category), [AssetCategory.cash]);
-      final summary = await repository.getPortfolioSummary();
-      expect(summary.totalValue, 0);
     });
 
-    group('monthly portfolio snapshot', () {
-      Future<PortfolioSnapshot?> monthOf(
-        DriftPortfolioRepository repository,
-        String id,
-      ) async => (await repository.getPortfolioHistory())
-          .where((item) => item.id == id)
-          .firstOrNull;
-
+    group('monthly snapshot', () {
       test(
-        'deleting an earlier asset snapshot keeps assets recorded later in '
-        'the same month',
+        'writes one row per month and replaces it on every change',
         () async {
-          final database = openDatabase();
-          addTearDown(database.close);
-          final repository = DriftPortfolioRepository(database);
-          await _track(database, _btc, 8000000, DateTime(2026, 9));
-          await repository.updateAssetValue(
-            assetId: 'btc',
-            totalValue: 10000000,
-            recordedAt: DateTime(2026, 10, 5),
+          final r = await open([]);
+
+          await r.portfolio.recordMonthlySnapshot(
+            totalValue: 1000,
+            totalCost: 800,
+            now: DateTime(2026, 7, 3),
           );
-          await _track(database, _cash, 5000000, DateTime(2026, 10, 20));
+          await r.portfolio.recordMonthlySnapshot(
+            totalValue: 1200.4,
+            totalCost: 900,
+            now: DateTime(2026, 7, 20),
+          );
+          await r.portfolio.recordMonthlySnapshot(
+            totalValue: 500,
+            totalCost: 400,
+            now: DateTime(2026, 6, 20),
+          );
 
-          final btcOctober = (await repository.getAssetHistory(
-            'btc',
-          )).firstWhere((item) => item.recordedAt == DateTime(2026, 10, 5));
-          await repository.deleteAssetSnapshot(btcOctober.id);
+          final history = await r.portfolio.getPortfolioHistory();
 
-          final october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          // btc carries September's 8M forward; cash's Oct 20 value stays.
-          expect(october.totalValue, 13000000);
-          expect(october.recordedAt, DateTime(2026, 10, 20));
+          expect(history, hasLength(2));
+          expect(history.first.totalValue, 1200);
+          expect(history.first.totalCost, 900);
+          expect(history.first.recordedAt, DateTime(2026, 7, 20));
+          expect(history.last.totalValue, 500);
         },
       );
 
-      test(
-        'a backdated entry within the month still counts assets recorded '
-        'later that month',
-        () async {
-          final database = openDatabase();
-          addTearDown(database.close);
-          final repository = DriftPortfolioRepository(database);
-          await _track(database, _btc, 10000000, DateTime(2026, 10, 20));
-          await _track(database, _cash, 5000000, DateTime(2026, 10, 25));
-
-          await repository.updateAssetValue(
-            assetId: 'btc',
-            totalValue: 12000000,
-            recordedAt: DateTime(2026, 10, 5),
-          );
-
-          final october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          expect(october.totalValue, 17000000);
-          expect(october.recordedAt, DateTime(2026, 10, 25));
-        },
-      );
-
-      test(
-        'removeFromPortfolio recomputes the month as of its latest '
-        'remaining snapshot',
-        () async {
-          final database = openDatabase();
-          addTearDown(database.close);
-          final repository = DriftPortfolioRepository(database);
-          await _track(database, _btc, 10000000, DateTime(2026, 10, 5));
-          await _track(database, _cash, 5000000, DateTime(2026, 10, 20));
-
-          await repository.removeFromPortfolio('btc');
-
-          final october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          expect(october.totalValue, 5000000);
-          expect(october.recordedAt, DateTime(2026, 10, 20));
-        },
-      );
-
-      test(
-        'a month left without asset snapshots is deleted, not Rp0',
-        () async {
-          final database = openDatabase();
-          addTearDown(database.close);
-          final repository = DriftPortfolioRepository(database);
-          await _track(database, _btc, 8000000, DateTime(2026, 9));
-          await repository.updateAssetValue(
-            assetId: 'btc',
-            totalValue: 10000000,
-            recordedAt: DateTime(2026, 10, 5),
-          );
-          await _track(database, _cash, 5000000, DateTime(2026, 11));
-
-          final btcOctober = (await repository.getAssetHistory(
-            'btc',
-          )).firstWhere((item) => item.recordedAt == DateTime(2026, 10, 5));
-          await repository.deleteAssetSnapshot(btcOctober.id);
-
-          expect(
-            (await repository.getPortfolioHistory()).map((item) => item.id),
-            ['portfolio-2026-11', 'portfolio-2026-09'],
-          );
-
-          await repository.removeFromPortfolio('cash');
-          expect(
-            (await repository.getPortfolioHistory()).map((item) => item.id),
-            ['portfolio-2026-09'],
-          );
-        },
-      );
-
-      test(
-        'keeps the portfolio note across asset updates, deletes and removals',
-        () async {
-          final database = openDatabase();
-          addTearDown(database.close);
-          final repository = DriftPortfolioRepository(database);
-          await _track(database, _btc, 10000000, DateTime(2026, 10, 5));
-          await _track(database, _cash, 5000000, DateTime(2026, 10, 20));
-          await _track(database, _gold, 2000000, DateTime(2026, 10, 25));
-          await database.customStatement(
-            "UPDATE portfolio_snapshots SET note = 'Catatan Oktober' "
-            "WHERE id = 'portfolio-2026-10'",
-          );
-
-          await repository.updateAssetValue(
-            assetId: 'btc',
-            totalValue: 11000000,
-            recordedAt: DateTime(2026, 10, 6),
-            note: 'Catatan BTC',
-          );
-          var october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          expect(october.note, 'Catatan Oktober');
-          expect(
-            (await repository.getAssetHistory('btc')).single.note,
-            'Catatan BTC',
-          );
-
-          final goldOctober = (await repository.getAssetHistory(
-            'gold',
-          )).single;
-          await repository.deleteAssetSnapshot(goldOctober.id);
-          october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          expect(october.note, 'Catatan Oktober');
-          expect(october.totalValue, 16000000);
-
-          await repository.removeFromPortfolio('cash');
-          october = (await monthOf(repository, 'portfolio-2026-10'))!;
-          expect(october.note, 'Catatan Oktober');
-          expect(october.totalValue, 11000000);
-        },
-      );
-    });
-
-    test(
-      'a backdated update does not overwrite quantity, buy price, or '
-      'currency',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        await DriftAssetRepository(database).createAsset(_btc);
-        final repository = DriftPortfolioRepository(database);
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 50000000,
-          recordedAt: DateTime(2026, 10),
-          quantity: 50,
-          avgBuyPrice: 100,
-          priceCurrency: 'USD',
+      test('keeps old rows and the note of the month', () async {
+        final r = await open([]);
+        await r.database.customStatement(
+          'INSERT INTO portfolio_snapshots '
+          '(id, total_value, total_cost, recorded_at, note) VALUES '
+          "('portfolio-2026-07', 10, 5, ?, 'Catatan'), "
+          "('portfolio-2026-05', 7, 5, ?, NULL)",
+          [
+            DateTime(2026, 7).millisecondsSinceEpoch ~/ 1000,
+            DateTime(2026, 5).millisecondsSinceEpoch ~/ 1000,
+          ],
         );
 
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 8000000,
-          recordedAt: DateTime(2026, 1, 15),
-          quantity: 10,
-          avgBuyPrice: 80,
-          priceCurrency: 'IDR',
-          clearQuantity: true,
-          clearAvgBuyPrice: true,
+        await r.portfolio.recordMonthlySnapshot(
+          totalValue: 99,
+          totalCost: null,
+          now: DateTime(2026, 7, 9),
         );
 
-        final btc = (await repository.getPositionByAssetId('btc'))!;
-        expect(btc.quantity, 50);
-        expect(btc.avgBuyPrice, 100);
-        expect(btc.priceCurrency, 'USD');
-        expect(btc.currentValue, 50000000);
-      },
-    );
+        final history = await r.portfolio.getPortfolioHistory();
+        expect(history.map((s) => s.totalValue), [99, 7]);
+        expect(history.first.note, 'Catatan');
+        expect(history.first.totalCost, isNull);
+      });
 
-    test(
-      'clearQuantity and clearAvgBuyPrice empty the holding fields',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        await DriftAssetRepository(database).createAsset(_btc);
-        final repository = DriftPortfolioRepository(database);
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 50000000,
-          recordedAt: DateTime(2026, 9),
-          quantity: 50,
-          avgBuyPrice: 100,
+      test('does not write (or announce) when nothing changed', () async {
+        final r = await open([]);
+        await r.portfolio.recordMonthlySnapshot(
+          totalValue: 1000,
+          totalCost: 800,
+          now: DateTime(2026, 7, 3),
         );
+        var count = 0;
+        final subscription = r.portfolio.changes.listen((_) => count++);
+        addTearDown(subscription.cancel);
 
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 52000000,
-          recordedAt: DateTime(2026, 10),
-          clearQuantity: true,
+        await r.portfolio.recordMonthlySnapshot(
+          totalValue: 1000.2,
+          totalCost: 800,
+          now: DateTime(2026, 7, 25),
         );
-        var btc = (await repository.getPositionByAssetId('btc'))!;
-        expect(btc.quantity, isNull);
-        expect(btc.avgBuyPrice, 100);
+        await pumpEventQueue();
 
-        await repository.updateAssetValue(
-          assetId: 'btc',
-          totalValue: 52000000,
-          recordedAt: DateTime(2026, 10),
-          clearAvgBuyPrice: true,
-        );
-        btc = (await repository.getPositionByAssetId('btc'))!;
-        expect(btc.avgBuyPrice, isNull);
-      },
-    );
-
-    test(
-      'saving a target never deletes another category target with the '
-      'same id',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-        // Sisa bug lama: target kripto yang dulu dibuat sebagai saham.
-        await database.customStatement(
-          'INSERT INTO allocation_targets (id, category, target_percentage) '
-          "VALUES ('target-stock', 'crypto', 30)",
-        );
-
-        await repository.saveAllocationTarget(
-          AllocationTarget(
-            id: allocationTargetIdOf(AssetCategory.stock),
-            category: AssetCategory.stock,
-            targetPercentage: 40,
-          ),
-        );
-
-        final targets = await repository.getAllocationTargets();
+        expect(count, 0);
         expect(
-          {
-            for (final target in targets)
-              target.category: (target.id, target.targetPercentage),
-          },
-          {
-            AssetCategory.stock: ('target-stock', 40.0),
-            AssetCategory.crypto: ('target-crypto', 30.0),
-          },
+          (await r.portfolio.getPortfolioHistory()).single.recordedAt,
+          DateTime(2026, 7, 3),
         );
-      },
-    );
+      });
+    });
 
     test('saves and deletes allocation targets', () async {
-      final database = openDatabase();
-      addTearDown(database.close);
-      final repository = DriftPortfolioRepository(database);
+      final r = await open([]);
 
-      await repository.saveAllocationTarget(
+      await r.portfolio.saveAllocationTarget(
         const AllocationTarget(
           id: 'target-cash',
           category: AssetCategory.cash,
           targetPercentage: 40,
         ),
       );
-
-      var targets = await repository.getAllocationTargets();
-
+      var targets = await r.portfolio.getAllocationTargets();
       expect(targets, hasLength(1));
-      expect(targets.first.category, AssetCategory.cash);
       expect(targets.first.targetPercentage, 40);
 
-      await repository.saveAllocationTarget(
+      await r.portfolio.saveAllocationTarget(
         const AllocationTarget(
           id: 'target-cash-updated',
           category: AssetCategory.cash,
           targetPercentage: 55,
         ),
       );
-
-      targets = await repository.getAllocationTargets();
-
+      targets = await r.portfolio.getAllocationTargets();
       expect(targets, hasLength(1));
       expect(targets.first.id, 'target-cash-updated');
       expect(targets.first.targetPercentage, 55);
 
-      await repository.deleteAllocationTarget('target-cash-updated');
-
-      expect(await repository.getAllocationTargets(), isEmpty);
+      await r.portfolio.deleteAllocationTarget('target-cash-updated');
+      expect(await r.portfolio.getAllocationTargets(), isEmpty);
     });
 
-    test(
-      'target progress stays above zero when targets exist but allocation '
-      'is still imbalanced',
-      () async {
-        final database = openDatabase();
-        addTearDown(database.close);
-        final repository = DriftPortfolioRepository(database);
-
-        await _track(
-          database,
-          const Asset(
-            id: 'bbri',
-            name: 'Bank Rakyat Indonesia',
-            code: 'BBRI',
-            category: AssetCategory.stock,
-          ),
-          12000000,
-          DateTime(2026, 7, 16),
-        );
-
-        await repository.saveAllocationTarget(
-          const AllocationTarget(
-            id: 'target-stock',
-            category: AssetCategory.stock,
+    test('target progress is computed from derived positions', () async {
+      final r = await open([_bbca, _cash]);
+      await r.transactions.addTransaction(
+        _tx('b1', _bbca, TxType.buy, DateTime(2026, 5), 1, 1000),
+      );
+      await r.transactions.addTransaction(
+        _tx('c1', _cash, TxType.buy, DateTime(2026, 5), 100000, 1),
+      );
+      for (final category in [AssetCategory.stock, AssetCategory.cash]) {
+        await r.portfolio.saveAllocationTarget(
+          AllocationTarget(
+            id: 'target-${category.name}',
+            category: category,
             targetPercentage: 50,
           ),
         );
-        await repository.saveAllocationTarget(
-          const AllocationTarget(
-            id: 'target-cash',
-            category: AssetCategory.cash,
-            targetPercentage: 50,
-          ),
-        );
+      }
 
-        final summary = await repository.getPortfolioSummary();
+      final summary = await r.portfolio.getPortfolioSummary();
 
-        expect(summary.targetProgressPercentage, 50);
-      },
-    );
+      // Saham 100.000 dan kas 100.000: persis 50/50.
+      expect(summary.targetProgressPercentage, 100);
+    });
   });
 }
 
@@ -955,6 +425,13 @@ const _btc = Asset(
   id: 'btc',
   name: 'Bitcoin',
   code: 'BTC',
+  category: AssetCategory.crypto,
+);
+
+const _eth = Asset(
+  id: 'eth',
+  name: 'Ethereum',
+  code: 'ETH',
   category: AssetCategory.crypto,
 );
 
@@ -972,17 +449,38 @@ const _gold = Asset(
   category: AssetCategory.preciousMetal,
 );
 
-/// Buat master aset lalu isi nilai pertamanya (alur tambah aset dua langkah).
-Future<void> _track(
-  AppDatabase database,
+const _bbca = Asset(
+  id: 'bbca',
+  name: 'Bank Central Asia',
+  code: 'BBCA',
+  category: AssetCategory.stock,
+  marketSymbol: 'BBCA.JK',
+);
+
+Tx _tx(
+  String id,
   Asset asset,
-  double value,
-  DateTime recordedAt,
-) async {
-  await DriftAssetRepository(database).createAsset(asset);
-  await DriftPortfolioRepository(database).updateAssetValue(
+  TxType type,
+  DateTime at,
+  double quantity,
+  double price, {
+  double? amount,
+  double fee = 0,
+  String currency = 'IDR',
+  double fx = 1,
+}) {
+  final lot = asset.marketSymbol?.endsWith('.JK') ?? false ? 100 : 1;
+  return Tx(
+    id: id,
     assetId: asset.id,
-    totalValue: value,
-    recordedAt: recordedAt,
+    type: type,
+    quantity: quantity,
+    pricePerUnit: price,
+    priceCurrency: currency,
+    fxRateToIdr: fx,
+    fee: fee,
+    amount: amount ?? quantity * lot * price,
+    occurredAt: at,
+    createdAt: at,
   );
 }

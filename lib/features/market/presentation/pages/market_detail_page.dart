@@ -17,7 +17,6 @@ import 'package:sararia_portfolio/features/market/presentation/widgets/market_st
 import 'package:sararia_portfolio/features/market/presentation/widgets/price_line_chart.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/update_value_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
@@ -67,9 +66,6 @@ class _MarketDetailPageState extends ConsumerState<MarketDetailPage> {
           ),
         ],
       ),
-      bottomNavigationBar: assetValue.valueOrNull?.marketSymbol == null
-          ? null
-          : UpdateValueBar(assetId: widget.assetId),
       body: SafeArea(
         child: assetValue.when(
           data: (asset) {

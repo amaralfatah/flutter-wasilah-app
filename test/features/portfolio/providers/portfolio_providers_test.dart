@@ -15,10 +15,10 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    final subscription = container.listen(assetOverviewProvider, (_, _) {});
+    final subscription = container.listen(assetListProvider, (_, _) {});
     addTearDown(subscription.close);
 
-    final before = await container.read(assetOverviewProvider.future);
+    final before = await container.read(assetListProvider.future);
     await repository.createAsset(
       const Asset(
         id: 'new',
@@ -29,8 +29,8 @@ void main() {
     );
     await pumpEventQueue();
 
-    final after = await container.read(assetOverviewProvider.future);
+    final after = await container.read(assetListProvider.future);
     expect(after, hasLength(before.length + 1));
-    expect(after.map((position) => position.id), contains('new'));
+    expect(after.map((asset) => asset.id), contains('new'));
   });
 }

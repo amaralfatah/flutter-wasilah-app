@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
 /// Versi skema saat ini. Dipisah dari [AppDatabase.schemaVersion] supaya bisa
 /// dibaca (mis. untuk validasi file backup) tanpa membuka koneksi database.
-const int appDatabaseSchemaVersion = 12;
+const int appDatabaseSchemaVersion = 13;
 
 /// Versi skema tertua yang masih bisa di-upgrade (dan di-restore dari
 /// backup).
@@ -34,8 +34,7 @@ class AppDatabase extends GeneratedDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       // Master aset: identitas & atribut yang diubah lewat form edit aset.
-      // Nilai portofolio (current_value, total_cost, quantity, dst) hidup di
-      // tabel `holdings`, terpisah dari master.
+      // Posisi (jumlah, modal, nilai) dihitung dari tabel `transactions`.
       await customStatement('''
         CREATE TABLE assets (
           id TEXT PRIMARY KEY NOT NULL,
@@ -43,22 +42,6 @@ class AppDatabase extends GeneratedDatabase {
           code TEXT NOT NULL,
           category TEXT NOT NULL,
           market_symbol TEXT
-        );
-      ''');
-
-      // Holding portofolio satu aset: nilai terkini, modal, jumlah unit, dan
-      // kapan terakhir diupdate. RESTRICT: aset dengan holding tidak bisa
-      // dihapus sebelum dikeluarkan dari portofolio (lihat juga pengecekan
-      // level-aplikasi di DriftAssetRepository.deleteAsset).
-      await customStatement('''
-        CREATE TABLE holdings (
-          asset_id TEXT PRIMARY KEY NOT NULL REFERENCES assets(id) ON DELETE RESTRICT,
-          current_value REAL NOT NULL,
-          total_cost REAL,
-          quantity REAL,
-          avg_buy_price REAL,
-          price_currency TEXT,
-          last_updated_at INTEGER NOT NULL
         );
       ''');
 
@@ -156,6 +139,11 @@ class AppDatabase extends GeneratedDatabase {
         await _createTablesV12();
         await _copyHoldingsToOpeningTransactions();
       }
+      if (from < 13) {
+        // Transaksi menjadi satu-satunya sumber data; `holdings` sudah
+        // disalin ke transaksi di langkah v12.
+        await customStatement('DROP TABLE IF EXISTS holdings;');
+      }
     }),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -249,8 +237,8 @@ class AppDatabase extends GeneratedDatabase {
 
   /// Salin tiap holding menjadi satu transaksi Beli pembuka (`open_<aset>`),
   /// plus harga manual untuk aset yang nilainya tidak mengikuti pasar.
-  /// Semua waktu dalam detik unix. `holdings` tetap utuh. Aman dijalankan
-  /// ulang: `INSERT OR IGNORE` pada id yang sama.
+  /// Semua waktu dalam detik unix. `holdings` tetap utuh (di-drop di v13).
+  /// Aman dijalankan ulang: `INSERT OR IGNORE` pada id yang sama.
   Future<void> _copyHoldingsToOpeningTransactions() async {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final rows = await customSelect('''

@@ -1,12 +1,11 @@
 import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
 
 /// Kategori yang nilainya mengikuti harga pasar: jumlah unit × harga Yahoo
 /// mewakili nilai sebenarnya. Logam mulia (harga spot global ≠ harga
 /// Antam/buyback), reksa dana (NAB tidak ada di Yahoo), kas, dan lainnya
-/// tetap memakai nilai yang dicatat.
+/// tetap memakai harga manual atau harga transaksi terakhir.
 bool tracksMarketPrice(AssetCategory category) => switch (category) {
   AssetCategory.stock || AssetCategory.crypto || AssetCategory.indexEtf => true,
   AssetCategory.mutualFund ||
@@ -59,7 +58,7 @@ double marketValueIdr({
 
 /// Nilai holding yang dinilai pasar diganti hasil hitung harga di
 /// [quotes] (per simbol, termasuk kurs forex); posisi lain dan posisi yang
-/// quote/kursnya belum ada tetap memakai nilai tercatat. Alokasi dihitung
+/// quote/kursnya belum ada tetap memakai nilai dari transaksi. Alokasi dihitung
 /// ulang dan urutan mengikuti repository (nilai terbesar dulu, lalu nama).
 List<PortfolioPosition> applyMarketPrices(
   List<PortfolioPosition> positions,
@@ -113,29 +112,4 @@ PortfolioPosition? _valueAtMarket(
     ),
     marketPriceAt: quote.marketTime,
   );
-}
-
-/// Nilai pasar holding di [positions] (nilai tercatat) yang bisa dihitung
-/// dari [quotes], siap dicatat ke histori lewat
-/// `PortfolioRepository.recordAssetValues`. Kurs non-IDR ikut disimpan.
-List<AssetValueRecord> marketValueRecordsOf(
-  List<PortfolioPosition> positions,
-  Map<String, MarketQuote> quotes,
-) {
-  final records = <AssetValueRecord>[];
-  for (final position in positions) {
-    final valued = _valueAtMarket(position, quotes);
-    if (valued == null) {
-      continue;
-    }
-    final currency = quotes[valued.marketSymbol]!.currency.trim().toUpperCase();
-    final isIdr = currency.isEmpty || currency == 'IDR';
-    records.add((
-      assetId: valued.id,
-      totalValue: valued.currentValue,
-      fxCurrency: isIdr ? null : currency,
-      fxRate: isIdr ? null : rateToIdrFrom(currency, quotes),
-    ));
-  }
-  return records;
 }

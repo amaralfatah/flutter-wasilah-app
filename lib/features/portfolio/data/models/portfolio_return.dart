@@ -76,3 +76,22 @@ double? investedCapitalOf(List<PortfolioPosition> activeAssets) {
   final base = valueStart + 0.5 * flow;
   return (amount: amount, percentage: base <= 0 ? null : amount / base * 100);
 }
+
+/// Angka yang disimpan di titik histori bulanan: nilai seluruh portofolio
+/// (kas ikut) dan modalnya. Modal aset investasi sama dengan "Modal" di
+/// Beranda ([investedCapitalOf]); saldo kas ditambahkan apa adanya, karena
+/// kas selalu impas. Dengan begitu untung/rugi histori (nilai dikurangi
+/// modal) sama dengan untung/rugi di Beranda, dan setoran ke kas tidak
+/// terbaca sebagai untung.
+({double value, double cost}) monthlySnapshotTotalsOf(
+  List<PortfolioPosition> positions,
+) {
+  final active = activePositionsOf(positions);
+  final cash = active
+      .where((position) => position.category == AssetCategory.cash)
+      .fold<double>(0, (sum, position) => sum + position.currentValue);
+  return (
+    value: active.fold<double>(0, (sum, p) => sum + p.currentValue),
+    cost: (investedCapitalOf(active) ?? 0) + cash,
+  );
+}

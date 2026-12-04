@@ -1,18 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_delete.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/holding_history_section.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
-/// Histori lengkap satu holding (chart + tabel, baris bisa digeser untuk
-/// dihapus); dibuka dari "Lihat semua" di kartu histori Detail Portofolio,
-/// seperti "History › See All" di Stockbit.
+/// Histori bulanan lama satu holding (chart + tabel, hanya dibaca); dibuka
+/// dari "Lihat semua" di kartu histori Detail Portofolio, seperti
+/// "History › See All" di Stockbit.
 class HoldingHistoryPage extends ConsumerStatefulWidget {
   const HoldingHistoryPage({required this.assetId, super.key});
 
@@ -23,8 +20,6 @@ class HoldingHistoryPage extends ConsumerStatefulWidget {
 }
 
 class _HoldingHistoryPageState extends ConsumerState<HoldingHistoryPage> {
-  final Set<String> _removedIds = {};
-
   @override
   Widget build(BuildContext context) {
     final assetId = widget.assetId;
@@ -41,22 +36,10 @@ class _HoldingHistoryPageState extends ConsumerState<HoldingHistoryPage> {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: HoldingHistorySection(
           history: historyValue,
-          removedIds: _removedIds,
           showCost: !isCash,
           horizontalPadding: AppSpacing.xl,
-          onDismissed: (snapshotId) {
-            setState(() => _removedIds.add(snapshotId));
-            unawaited(_deleteSnapshot(snapshotId));
-          },
         ),
       ),
     );
   }
-
-  Future<void> _deleteSnapshot(String snapshotId) => deleteHistoryEntry(
-    context,
-    delete: () =>
-        ref.read(portfolioRepositoryProvider).deleteAssetSnapshot(snapshotId),
-    onFailed: () => setState(() => _removedIds.remove(snapshotId)),
-  );
 }

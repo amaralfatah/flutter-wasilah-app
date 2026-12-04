@@ -57,9 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialogCancel => 'Cancel';
 
   @override
-  String get commonSave => 'Save';
-
-  @override
   String get commonSaveChanges => 'Save changes';
 
   @override
@@ -73,12 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCategoryLabel => 'Category';
-
-  @override
-  String get commonRecordedAtLabel => 'Recording date';
-
-  @override
-  String get commonSelectDatePlaceholder => 'Select date';
 
   @override
   String get commonCurrentValueLabel => 'Current value';
@@ -105,65 +96,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonEmptyTargetsTitle => 'No allocation targets yet';
 
   @override
-  String get commonDeleteHistoryTitle => 'Delete history?';
-
-  @override
-  String get commonDeleteHistoryMessage =>
-      'This month\'s history entry will be deleted.';
-
-  @override
-  String get commonHistoryDeletedMessage => 'History deleted.';
-
-  @override
-  String get commonDeleteHistoryFailedMessage => 'Failed to delete history.';
-
-  @override
   String get commonEmptyHistoryTitle => 'No history yet';
-
-  @override
-  String get updateAssetValueTitle => 'Record asset value';
-
-  @override
-  String get assetDropdownLabel => 'Asset';
-
-  @override
-  String get updateTypeOverride => 'Override';
-
-  @override
-  String get updateTypeIncrement => 'Add';
-
-  @override
-  String get totalValueFieldLabel => 'Total asset value';
-
-  @override
-  String get incrementValueFieldLabel => 'Value addition';
-
-  @override
-  String get noteFieldLabel => 'Note';
-
-  @override
-  String get previewLabel => 'Preview';
-
-  @override
-  String get addedValueLabel => 'Added value';
-
-  @override
-  String get latestValueLabel => 'Latest value';
-
-  @override
-  String get currentCostLabel => 'Current cost';
-
-  @override
-  String get latestCostLabel => 'Latest cost';
-
-  @override
-  String assetValueUpdatedMessage(String assetName) {
-    return '$assetName value updated successfully.';
-  }
-
-  @override
-  String get updateAssetValueFailedMessage =>
-      'Failed to update asset value. Try again.';
 
   @override
   String get historyTitle => 'History';
@@ -197,47 +130,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allocationLabel => 'Portfolio allocation';
 
   @override
-  String get recordMarketValuesTooltip => 'Record market values';
-
-  @override
-  String get recordMarketValuesTitle => 'Record market values?';
-
-  @override
-  String recordMarketValuesMessage(int count, String month) {
-    return 'The values of $count assets at current market prices will be recorded to the $month history. That month\'s values for these assets are replaced; cost, quantity, and notes are kept.';
-  }
-
-  @override
-  String recordMarketValuesStaleExcluded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count assets have no current price (offline or fetch failed) and are not recorded.',
-      one:
-          '1 asset has no current price (offline or fetch failed) and is not recorded.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recordMarketValuesButton => 'Record';
-
-  @override
-  String recordMarketValuesSuccess(int count) {
-    return 'Recorded market values for $count assets';
-  }
-
-  @override
   String marketValueAsOf(String time) {
     return 'Market price $time';
   }
 
   @override
   String get lastUpdatedLabel => 'Last updated';
-
-  @override
-  String get updateValueButton => 'Record value';
 
   @override
   String get historySectionTitle => 'Value history';
@@ -511,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyAssetsDashboardMessage =>
-      'Record your first asset value to see a summary.';
+      'Add your assets, then record your first purchase to see a summary.';
 
   @override
   String get noTargetsCardMessage =>
@@ -522,13 +420,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAllLabel => 'View all';
-
-  @override
-  String get invalidCurrentValueMessage =>
-      'Asset value cannot be less than zero.';
-
-  @override
-  String get invalidTotalCostMessage => 'Total cost cannot be less than zero.';
 
   @override
   String get dashboardPortfolioValueLabel => 'Total Equity';
@@ -875,25 +766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantityLabel => 'Quantity';
 
   @override
-  String foreignValueHelper(String idrValue, String currency, String rate) {
-    return '≈ $idrValue (1 $currency = $rate)';
-  }
-
-  @override
   String get fxRateLoadingMessage => 'Fetching exchange rate…';
-
-  @override
-  String get fxRateUnavailableMessage =>
-      'Exchange rate unavailable. Enter the rate manually or choose IDR.';
-
-  @override
-  String fxRateFieldLabel(String currency) {
-    return '1 $currency rate (IDR)';
-  }
-
-  @override
-  String get fxRateManualHint =>
-      'Market rate unavailable. Enter the rate manually.';
 
   @override
   String fxRateHistoryLabel(String currency, String rate) {
@@ -902,18 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assetHasHoldingMessage =>
-      'This asset is still in your portfolio. Remove it from the portfolio before deleting.';
-
-  @override
-  String get removeFromPortfolioButton => 'Remove from portfolio';
-
-  @override
-  String get removeFromPortfolioTitle => 'Remove from portfolio?';
-
-  @override
-  String removeFromPortfolioMessage(String assetName) {
-    return 'The value and history of $assetName will be removed from the portfolio. The asset stays in your asset list.';
-  }
+      'This asset already has transactions. Delete all its transactions first, then delete the asset.';
 
   @override
   String get portfolioTitle => 'Portfolio';
@@ -937,50 +799,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyPortfolioMessage =>
-      'Pick an asset or add a new one, then record its value.';
+      'Add an asset in the asset list, then record your first purchase.';
 
   @override
-  String get addToPortfolioLabel => 'Record asset value';
-
-  @override
-  String get totalValueOptionalFieldLabel => 'Total asset value (optional)';
-
-  @override
-  String autoMarketValueHelper(String value) {
-    return 'Leave empty to use the market price: $value';
-  }
-
-  @override
-  String get manualValueRequiredHelper =>
-      'Market price only applies to this month; enter the value for the chosen month.';
-
-  @override
-  String get manualValueRequiredMessage =>
-      'Enter the total value for the chosen month.';
-
-  @override
-  String get recordedValueLabel => 'Recorded value';
-
-  @override
-  String autoValueHelper(String value) {
-    return 'Automatic: $value';
-  }
-
-  @override
-  String autofillButton(String value) {
-    return 'Autofill: $value';
-  }
-
-  @override
-  String get atLeastOneValueMessage =>
-      'Fill in at least one: quantity, buy price, cost, or value.';
-
-  @override
-  String get invalidNumberMessage => 'Invalid number.';
-
-  @override
-  String get valueUnresolvedMessage =>
-      'Asset value cannot be calculated yet. Enter the total value or quantity.';
+  String get openAssetListLabel => 'Open asset list';
 
   @override
   String get categoryCrypto => 'Crypto';
@@ -1031,110 +853,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'A backup or restore is in progress. Please wait until it finishes.';
 
   @override
-  String get recordPurchaseButton => 'Buy';
-
-  @override
-  String get recordPurchaseTitle => 'Log purchase';
-
-  @override
-  String get purchasePaidLabel => 'Total paid';
-
-  @override
-  String get purchasePaidHelper =>
-      'Fees included, copy it from your trade history';
-
-  @override
-  String get purchaseQuantityLabel => 'Quantity received';
-
-  @override
-  String get lotUnit => 'lot';
-
-  @override
-  String get purchaseIncompleteMessage =>
-      'Enter the quantity and average buy price first via Edit portfolio in the ⋮ menu.';
-
-  @override
-  String purchaseRecordedMessage(String assetName) {
-    return 'Purchase of $assetName logged.';
-  }
-
-  @override
-  String get purchaseFailedMessage =>
-      'Purchase not logged yet. Please try again.';
-
-  @override
-  String get newAssetButton => 'New asset';
-
-  @override
-  String get noAssetsYetHelper => 'No assets yet. Add a new asset first.';
-
-  @override
   String assetCreatedMessage(String assetName) {
     return '$assetName added';
   }
-
-  @override
-  String get moreActionsTooltip => 'More actions';
-
-  @override
-  String marketValuesPendingMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count assets not recorded this month',
-      one: '1 asset not recorded this month',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get updateValueIntro =>
-      'Enter the asset as of the record date. For a new purchase, tap Buy on the asset detail.';
-
-  @override
-  String get addNoteButton => 'Add note';
-
-  @override
-  String get sellButton => 'Sell';
-
-  @override
-  String get recordSaleTitle => 'Log sale';
-
-  @override
-  String get saleReceivedLabel => 'Total received';
-
-  @override
-  String get saleReceivedHelper =>
-      'After fees, copy from your transaction history';
-
-  @override
-  String get saleQuantityLabel => 'Quantity sold';
-
-  @override
-  String get sellAllButton => 'Sell all';
-
-  @override
-  String saleExceedsMessage(String quantity) {
-    return 'More than you hold ($quantity)';
-  }
-
-  @override
-  String get saleIncompleteMessage =>
-      'Enter the quantity first via Edit portfolio in the ⋮ menu.';
-
-  @override
-  String get realizedProfitLabel => 'Realized gain/loss';
-
-  @override
-  String saleRecordedMessage(String assetName) {
-    return 'Sale of $assetName logged.';
-  }
-
-  @override
-  String get saleFailedMessage => 'The sale was not logged. Try again.';
-
-  @override
-  String get editPortfolioMenu => 'Edit portfolio';
 
   @override
   String get displayCurrencyLabel => 'Show in';
@@ -1142,18 +863,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String convertedAtTodayRateNote(String currency, String rate) {
     return 'Converted at today\'s rate, 1 $currency = $rate';
-  }
-
-  @override
-  String get autoRecordMarketValuesLabel => 'Auto-record market values';
-
-  @override
-  String get autoRecordMarketValuesSubtitle =>
-      'Records stocks, crypto, and ETFs monthly on app launch.';
-
-  @override
-  String autoRecordMarketValuesSuccess(int count) {
-    return 'This month\'s market values for $count assets were recorded automatically';
   }
 
   @override

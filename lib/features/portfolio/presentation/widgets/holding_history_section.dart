@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/utils/history_delete.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_line_chart.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/history_row.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
@@ -11,16 +10,12 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
-import 'package:sararia_portfolio/shared/widgets/delete_swipe_background.dart';
 
-/// Grafik dan daftar histori snapshot satu holding; baris bisa digeser
-/// untuk dihapus.
+/// Grafik dan daftar histori bulanan lama satu holding (hanya dibaca).
 class HoldingHistorySection extends StatelessWidget {
   const HoldingHistorySection({
     required this.history,
-    required this.removedIds,
     required this.showCost,
-    required this.onDismissed,
     super.key,
     this.horizontalPadding = AppSpacing.lg,
   });
@@ -30,26 +25,15 @@ class HoldingHistorySection extends StatelessWidget {
 
   final AsyncValue<List<AssetSnapshot>> history;
 
-  /// Snapshot yang sudah digeser hapus tapi mungkin belum terhapus di
-  /// database; disembunyikan supaya Dismissible tidak muncul lagi.
-  final Set<String> removedIds;
-
   /// Tampilkan garis modal di grafik (bukan kas).
   final bool showCost;
-
-  /// Dipanggil dengan id snapshot setelah baris digeser dan dikonfirmasi.
-  final ValueChanged<String> onDismissed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
     return history.when(
-      data: (fullHistory) {
-        final history = fullHistory
-            .where((item) => !removedIds.contains(item.id))
-            .toList();
-
+      data: (history) {
         if (history.isEmpty) {
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -74,20 +58,13 @@ class HoldingHistorySection extends StatelessWidget {
               children: [
                 HistoryTableHeader(horizontalPadding: horizontalPadding),
                 for (var index = 0; index < history.length; index++)
-                  Dismissible(
-                    key: ValueKey(history[index].id),
-                    direction: DismissDirection.endToStart,
-                    background: const DeleteSwipeBackground(),
-                    confirmDismiss: (_) => confirmDeleteHistory(context),
-                    onDismissed: (_) => onDismissed(history[index].id),
-                    child: HistoryRow(
-                      snapshot: history[index],
-                      previous: index + 1 < history.length
-                          ? history[index + 1]
-                          : null,
-                      detail: _fxDetail(context, history[index]),
-                      horizontalPadding: horizontalPadding,
-                    ),
+                  HistoryRow(
+                    snapshot: history[index],
+                    previous: index + 1 < history.length
+                        ? history[index + 1]
+                        : null,
+                    detail: _fxDetail(context, history[index]),
+                    horizontalPadding: horizontalPadding,
                   ),
               ],
             ),

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
+import '../../helpers/legacy_holdings.dart';
+
 void main() {
   group('AppDatabase', () {
     late Directory tempDirectory;
@@ -57,13 +59,17 @@ void main() {
       );
       addTearDown(database.close);
 
-      final holding = await database
-          .customSelect("SELECT * FROM holdings WHERE asset_id = 'btc'")
+      // `holdings` sudah dihapus di v13; nilainya yang sudah dibulatkan
+      // terbawa ke transaksi pembuka (modal = 15.000.000 setelah dibulatkan).
+      final opening = await database
+          .customSelect("SELECT * FROM transactions WHERE asset_id = 'btc'")
           .getSingle();
-      expect(holding.read<double>('current_value'), 18200001);
-      expect(holding.read<double>('total_cost'), 15000000);
-      expect(holding.read<double>('quantity'), 0.0234);
-      expect(holding.read<double>('avg_buy_price'), 60000.55);
+      expect(opening.read<double>('quantity'), 0.0234);
+      expect(opening.read<double>('price_per_unit'), 60000.55);
+      expect(
+        opening.read<double>('amount') * opening.read<double>('fx_rate_to_idr'),
+        closeTo(15000000, 1e-3),
+      );
 
       final snapshot = await database
           .customSelect('SELECT * FROM asset_snapshots')
@@ -115,6 +121,7 @@ void main() {
         final raw = sqlite3.sqlite3.open(databaseFile.path);
         try {
           raw.execute('''
+          $legacyHoldingsTableSql
             DROP INDEX allocation_targets_category_idx;
             DROP INDEX portfolio_snapshots_recorded_idx;
             INSERT INTO allocation_targets (id, category, target_percentage)
@@ -154,7 +161,7 @@ void main() {
       },
     );
 
-    test('enforces foreign keys between holdings and assets', () async {
+    test('enforces foreign keys between transactions and assets', () async {
       final database = AppDatabase.forTesting(
         NativeDatabase.createInBackground(databaseFile),
       );
@@ -162,11 +169,26 @@ void main() {
 
       await expectLater(
         database.customStatement(
-          'INSERT INTO holdings (asset_id, current_value, last_updated_at) '
-          "VALUES ('ghost', 1, 0)",
+          'INSERT INTO transactions (id, asset_id, type, quantity, '
+          'price_per_unit, amount, occurred_at, created_at) '
+          "VALUES ('t', 'ghost', 'buy', 1, 1, 1, 0, 0)",
         ),
         throwsA(anything),
       );
+    });
+
+    test('a brand-new database has no holdings table', () async {
+      final database = AppDatabase.forTesting(
+        NativeDatabase.createInBackground(databaseFile),
+      );
+      addTearDown(database.close);
+
+      final tables = await database
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE name = 'holdings'",
+          )
+          .get();
+      expect(tables, isEmpty);
     });
 
     test('creates market_quotes on a brand-new database', () async {
@@ -186,6 +208,7 @@ void _seedFractionalVersionEight(File file) {
   final database = sqlite3.sqlite3.open(file.path);
   try {
     database.execute('''
+    $legacyHoldingsTableSql
       INSERT INTO assets (id, name, code, category)
       VALUES ('btc', 'Bitcoin', 'BTC', 'crypto');
 
@@ -217,6 +240,7 @@ void _downgradeToVersionNine(File file) {
   final database = sqlite3.sqlite3.open(file.path);
   try {
     database.execute('''
+    $legacyHoldingsTableSql
       DROP TABLE asset_snapshots;
       CREATE TABLE asset_snapshots (
         id TEXT PRIMARY KEY NOT NULL,

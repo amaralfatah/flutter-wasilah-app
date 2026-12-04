@@ -233,42 +233,15 @@ class _DashboardNoTargetRepository implements PortfolioRepository {
   }
 
   @override
-  Future<void> deleteAssetSnapshot(String snapshotId) {
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> recordAssetValues(
-    List<AssetValueRecord> records, {
-    required DateTime recordedAt,
-  }) {
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> removeFromPortfolio(String assetId) {
-    throw UnimplementedError();
-  }
-
-  @override
   Future<void> saveAllocationTarget(AllocationTarget target) {
     throw UnimplementedError();
   }
 
   @override
-  Future<void> updateAssetValue({
-    required String assetId,
+  Future<void> recordMonthlySnapshot({
     required double totalValue,
-    required DateTime recordedAt,
-    String? note,
-    double? totalCost,
-    double? quantity,
-    double? avgBuyPrice,
-    String? priceCurrency,
-    String? fxCurrency,
-    double? fxRate,
-    bool clearQuantity = false,
-    bool clearAvgBuyPrice = false,
+    required double? totalCost,
+    DateTime? now,
   }) {
     throw UnimplementedError();
   }

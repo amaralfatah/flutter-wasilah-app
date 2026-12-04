@@ -279,21 +279,6 @@ class MockPortfolioRepository implements AssetRepository, PortfolioRepository {
   }
 
   @override
-  Future<void> deleteAssetSnapshot(String snapshotId) async {
-    await _beginWrite();
-    for (final history in _assetHistories.values) {
-      history.removeWhere((snapshot) => snapshot.id == snapshotId);
-    }
-  }
-
-  @override
-  Future<void> removeFromPortfolio(String assetId) async {
-    await _beginWrite();
-    _holdings.remove(assetId);
-    _assetHistories.remove(assetId);
-  }
-
-  @override
   Future<PortfolioSummary> getPortfolioSummary() async {
     await _wait();
     final positions = _positions();
@@ -311,22 +296,31 @@ class MockPortfolioRepository implements AssetRepository, PortfolioRepository {
   }
 
   @override
-  Future<void> recordAssetValues(
-    List<AssetValueRecord> records, {
-    required DateTime recordedAt,
+  Future<void> recordMonthlySnapshot({
+    required double totalValue,
+    required double? totalCost,
+    DateTime? now,
   }) async {
-    for (final record in records) {
-      await updateAssetValue(
-        assetId: record.assetId,
-        totalValue: record.totalValue,
-        recordedAt: recordedAt,
-        fxCurrency: record.fxCurrency,
-        fxRate: record.fxRate,
-      );
-    }
+    final at = now ?? DateTime.now();
+    final note = _portfolioHistory
+        .where((item) => _sameMonth(item.recordedAt, at))
+        .firstOrNull
+        ?.note;
+    _portfolioHistory
+      ..removeWhere((item) => _sameMonth(item.recordedAt, at))
+      ..add(
+        PortfolioSnapshot(
+          id: 'portfolio-${_monthKey(at)}',
+          totalValue: totalValue,
+          recordedAt: at,
+          note: note,
+          totalCost: totalCost,
+        ),
+      )
+      ..sort((left, right) => right.recordedAt.compareTo(left.recordedAt));
   }
 
-  @override
+  /// Pembantu tes: menulis holding dan histori langsung (tanpa transaksi).
   Future<void> updateAssetValue({
     required String assetId,
     required double totalValue,
