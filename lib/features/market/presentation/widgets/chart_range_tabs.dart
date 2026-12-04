@@ -3,8 +3,8 @@ import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 
-/// Tab teks rata seperti Stockbit (1D 1W 1M 3M YTD 1Y 3Y 5Y), bukan
-/// `SegmentedButton` -- delapan opsi terlalu banyak untuk gaya chip.
+/// Tab teks rata seperti Stockbit (1D 1W 1M 3M YTD 1Y All), bukan
+/// `SegmentedButton`.
 class ChartRangeTabs extends StatelessWidget {
   const ChartRangeTabs({
     required this.selected,
@@ -26,8 +26,7 @@ class ChartRangeTabs extends StatelessWidget {
       ChartRange.threeMonths => l10n.chartRange3M,
       ChartRange.yearToDate => l10n.chartRangeYTD,
       ChartRange.oneYear => l10n.chartRange1Y,
-      ChartRange.threeYears => l10n.chartRange3Y,
-      ChartRange.fiveYears => l10n.chartRange5Y,
+      ChartRange.all => l10n.chartRangeAll,
     };
 
     return PeriodTabs<ChartRange>(

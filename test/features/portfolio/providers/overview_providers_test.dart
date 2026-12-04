@@ -70,6 +70,7 @@ ProviderContainer _container({
   Map<String, List<DayPrice>> closes = const {},
   List<PortfolioSnapshot> snapshots = const [],
   Map<String, MarketQuote> quotes = const {},
+  Map<String, MarketQuote> cachedQuotes = const {},
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -79,7 +80,9 @@ ProviderContainer _container({
       transactionRepositoryProvider.overrideWithValue(
         FakeTransactionRepository(transactions: txs, manualPrices: manual),
       ),
-      marketRepositoryProvider.overrideWithValue(_FakeMarket(closes)),
+      marketRepositoryProvider.overrideWithValue(
+        _FakeMarket(closes, cachedQuotes),
+      ),
       positionListProvider.overrideWith((ref) async => positions),
       portfolioHistoryProvider.overrideWith((ref) async => snapshots),
       holdingQuotesProvider.overrideWith(
@@ -97,6 +100,56 @@ ProviderContainer _container({
 
 void main() {
   group('portfolioChartProvider', () {
+    test(
+      'USD-quoted asset bought in IDR: history matches live value '
+      '(no jump on the last point)',
+      () async {
+        const btc = Asset(
+          id: 'btc',
+          name: 'Bitcoin',
+          code: 'BTC',
+          category: AssetCategory.crypto,
+          marketSymbol: 'BTC-USD',
+        );
+        // Dibeli dalam IDR, tapi pasar BTC-USD berkuotasi USD.
+        final buy = _buy('t1', 'btc', DateTime(2026, 11), 0.015, 900000000);
+        final quote = MarketQuote(
+          symbol: 'BTC-USD',
+          currency: 'USD',
+          price: 50000,
+          marketTime: _now,
+          fetchedAt: _now,
+        );
+        const live = 0.015 * 50000 * 16000; // harga & kurs datar
+        final container = _container(
+          assets: [btc],
+          txs: [buy],
+          positions: [_position(btc, live, quantity: 0.015)],
+          closes: {
+            'BTC-USD': [
+              const DayPrice(20261101, 50000),
+              const DayPrice(20261102, 50000),
+              const DayPrice(20261103, 50000),
+              const DayPrice(20261104, 50000),
+            ],
+            'USDIDR=X': [
+              const DayPrice(20261101, 16000),
+              const DayPrice(20261102, 16000),
+              const DayPrice(20261103, 16000),
+              const DayPrice(20261104, 16000),
+            ],
+          },
+          cachedQuotes: {'BTC-USD': quote},
+        );
+
+        final data = await container.read(
+          portfolioChartProvider(PortfolioChartRange.all).future,
+        );
+
+        expect(data.points.map((p) => p.close), everyElement(live));
+      },
+    );
+
     test(
       'values days with market closes and is complete when none is missing',
       () async {
@@ -304,9 +357,10 @@ void main() {
 }
 
 class _FakeMarket implements MarketRepository {
-  _FakeMarket(this.closes);
+  _FakeMarket(this.closes, [this.cachedQuotes = const {}]);
 
   final Map<String, List<DayPrice>> closes;
+  final Map<String, MarketQuote> cachedQuotes;
 
   @override
   Future<List<DayPrice>> getDailyCloses(
@@ -315,7 +369,8 @@ class _FakeMarket implements MarketRepository {
   }) async => closes[symbol] ?? const [];
 
   @override
-  Future<MarketQuote?> getCachedQuote(String symbol) async => null;
+  Future<MarketQuote?> getCachedQuote(String symbol) async =>
+      cachedQuotes[symbol];
 
   @override
   Future<QuoteResult> getQuote(String symbol) => throw UnimplementedError();

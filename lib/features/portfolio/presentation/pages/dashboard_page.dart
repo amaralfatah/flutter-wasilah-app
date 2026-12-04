@@ -22,6 +22,7 @@ import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/see_all_link.dart';
 
 /// Jumlah aset yang tampil di Beranda; sisanya ada di tab Portofolio.
 const _dashboardAssetLimit = 5;
@@ -163,11 +164,8 @@ class _AssetsTitleRow extends StatelessWidget {
     final l10n = context.l10n;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.md,
-        AppSpacing.xl,
-        AppSpacing.sm,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
       ),
       child: Row(
         children: [
@@ -179,26 +177,7 @@ class _AssetsTitleRow extends StatelessWidget {
               ),
             ),
           ),
-          InkWell(
-            onTap: onViewAll,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.viewAllShortLabel,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
-              ],
-            ),
-          ),
+          SeeAllLink(label: l10n.viewAllShortLabel, onTap: onViewAll),
         ],
       ),
     );

@@ -477,7 +477,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             _buildTypeTabs(context, asset),
             const SizedBox(height: AppSpacing.xl),

@@ -33,12 +33,12 @@ class ComparisonLegendBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = percent;
-    final radius = BorderRadius.circular(4);
+    final radius = BorderRadius.circular(8);
 
     Widget box = Opacity(
       opacity: visible ? 1 : 0.4,
       child: Container(
-        height: 40,
+        height: kMinInteractiveDimension,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -46,14 +46,22 @@ class ComparisonLegendBox extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(width: 3, color: color),
-            const SizedBox(width: AppSpacing.md),
+            Container(
+              width: 3,
+              margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -91,7 +99,7 @@ class ComparisonLegendGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i += 2) ...[

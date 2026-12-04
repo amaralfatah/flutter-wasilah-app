@@ -53,6 +53,12 @@ String formatDayMonth(DateTime date, Locale locale) {
   return '${date.day} ${monthNames[date.month - 1].substring(0, 3)}';
 }
 
+/// Tanggal ringkas dengan tahun dua digit, misalnya `19 Agu 26`.
+String formatDayMonthShortYear(DateTime date, Locale locale) {
+  final year = (date.year % 100).toString().padLeft(2, '0');
+  return '${formatDayMonth(date, locale)} $year';
+}
+
 /// Nama bulan saja, misalnya `September`, untuk baris histori yang tahunnya
 /// ditampilkan terpisah di bawahnya.
 String formatMonthName(DateTime date, Locale locale) =>

@@ -108,7 +108,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               onRefresh: _refresh,
               padding: _portfolioPagePadding,
               child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: _EmptyPortfolio(),
               ),
             );
@@ -148,14 +148,15 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               children: [
                 if (categories.length > 1) ...[
                   SizedBox(
-                    height: 32,
+                    height: kMinInteractiveDimension,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
+                        horizontal: AppSpacing.lg,
                       ),
                       children: [
                         ChoiceChip(
+                          visualDensity: VisualDensity.standard,
                           label: Text(l10n.allFilterLabel),
                           selected: _selectedCategory == null,
                           onSelected: (_) =>
@@ -164,6 +165,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                         for (final category in categories) ...[
                           const SizedBox(width: AppSpacing.sm),
                           ChoiceChip(
+                            visualDensity: VisualDensity.standard,
                             label: Text(category.localizedLabel(l10n)),
                             selected: _selectedCategory == category,
                             onSelected: (_) =>
@@ -200,7 +202,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                 if (activeAssets.isEmpty && soldAssets.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
+                      horizontal: AppSpacing.lg,
                     ),
                     child: AppEmptyState(
                       title: l10n.commonEmptyAssetsTitle,
@@ -248,7 +250,7 @@ class _SoldAssetsSection extends StatelessWidget {
               context,
             ).textTheme.bodyMedium?.copyWith(color: mutedColor),
           ),
-          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           childrenPadding: EdgeInsets.zero,
           children: [
             AppListCard(
@@ -282,7 +284,7 @@ class _SoldAssetTile extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         child: Row(

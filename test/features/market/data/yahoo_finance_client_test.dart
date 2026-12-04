@@ -89,31 +89,24 @@ void main() {
       expect(userAgent, isNotNull);
     });
 
-    test('three-year range uses period1/period2 instead of range', () async {
-      late Uri capturedUri;
-      final now = DateTime(2026, 9, 24);
-      final client = YahooFinanceClient(
-        MockClient((request) async {
-          capturedUri = request.url;
-          return http.Response(_bmriChartJson, 200);
-        }),
-        clock: () => now,
-      );
+    test(
+      'all range asks Yahoo for max history with monthly interval',
+      () async {
+        late Uri capturedUri;
+        final client = YahooFinanceClient(
+          MockClient((request) async {
+            capturedUri = request.url;
+            return http.Response(_bmriChartJson, 200);
+          }),
+        );
 
-      await client.fetch('SPY', ChartRange.threeYears);
+        await client.fetch('SPY', ChartRange.all);
 
-      expect(capturedUri.queryParameters.containsKey('range'), isFalse);
-      final period1 = int.parse(capturedUri.queryParameters['period1']!);
-      final period2 = int.parse(capturedUri.queryParameters['period2']!);
-      expect(
-        DateTime.fromMillisecondsSinceEpoch(period2 * 1000),
-        now,
-      );
-      expect(
-        DateTime.fromMillisecondsSinceEpoch(period1 * 1000),
-        DateTime(2023, 9, 24),
-      );
-    });
+        expect(capturedUri.queryParameters['range'], 'max');
+        expect(capturedUri.queryParameters['interval'], '1mo');
+        expect(capturedUri.queryParameters.containsKey('period1'), isFalse);
+      },
+    );
 
     test('throws MarketSymbolNotFoundException on HTTP 404', () async {
       final client = YahooFinanceClient(

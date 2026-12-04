@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:intl/intl.dart';
 
 String formatCurrency(double value) {
@@ -32,46 +34,53 @@ String formatSignedCurrency(double value) {
   return value > 0 ? '+${formatCurrency(value)}' : formatCurrency(value);
 }
 
-String formatCompactCurrency(double value) {
-  if (value.abs() >= 1000000000) {
-    return 'Rp${_formatCompact(value / 1000000000)} miliar';
-  }
+const _compactUnits = [(1e12, 'T'), (1e9, 'M'), (1e6, 'jt'), (1e3, 'rb')];
 
-  if (value.abs() >= 1000000) {
-    return 'Rp${_formatCompact(value / 1000000)} juta';
-  }
-
-  return formatCurrency(value);
-}
-
-String _formatCompact(double value) {
-  final hasDecimal = value.truncateToDouble() != value;
-  final text = hasDecimal ? value.toStringAsFixed(1) : value.toStringAsFixed(0);
-  return text.replaceAll('.', ',');
-}
-
-/// Nominal ringkas untuk tabel: `45,2 jt`, `1,3 M`, `820 rb`. Satuannya rb
-/// (ribu), jt (juta), M (miliar), T (triliun); di bawah seribu tampil penuh.
-String formatCompactNumber(double value) {
-  const units = [(1e12, 'T'), (1e9, 'M'), (1e6, 'jt'), (1e3, 'rb')];
+/// Inti semua nominal ringkas: satu gaya satuan Indonesia (`rb` ribu, `jt`
+/// juta, `M` miliar, `T` triliun). [decimals] menentukan jumlah desimal dari
+/// nilai yang sudah diskalakan; [fixed] menampilkan desimal nol juga. Di bawah
+/// seribu tampil penuh.
+String _formatCompact(
+  double value,
+  int Function(double scaled) decimals, {
+  bool fixed = false,
+}) {
   final abs = value.abs();
-  for (var i = 0; i < units.length; i++) {
-    final (divisor, suffix) = units[i];
+  for (var i = 0; i < _compactUnits.length; i++) {
+    final divisor = _compactUnits[i].$1;
     if (abs < divisor) {
       continue;
     }
-    var scaled = (abs / divisor * 10).round() / 10;
-    var unit = suffix;
-    if (scaled >= 1000 && i > 0) {
-      // 999,96 jt dibulatkan menjadi 1.000,0 jt; naikkan ke satuan berikutnya.
-      scaled = (abs / units[i - 1].$1 * 10).round() / 10;
-      unit = units[i - 1].$2;
+    var unitIndex = i;
+    var scaled = abs / divisor;
+    var digits = decimals(scaled);
+    var rounded = _roundTo(scaled, digits);
+    if (rounded >= 1000 && i > 0) {
+      // 999,96 jt dibulatkan menjadi 1.000 jt; naikkan ke satuan berikutnya.
+      unitIndex = i - 1;
+      scaled = abs / _compactUnits[unitIndex].$1;
+      digits = decimals(scaled);
+      rounded = _roundTo(scaled, digits);
     }
-    final text = NumberFormat('#,##0.0', 'id_ID').format(scaled);
+    final pattern =
+        '#,##0${digits > 0 ? '.${(fixed ? '0' : '#') * digits}' : ''}';
+    final text = NumberFormat(pattern, 'id_ID').format(rounded);
+    final unit = _compactUnits[unitIndex].$2;
     return '${value < 0 ? '-' : ''}$text $unit';
   }
   return formatNumber(value);
 }
+
+double _roundTo(double value, int digits) {
+  final factor = math.pow(10, digits).toDouble();
+  return (value * factor).round() / factor;
+}
+
+/// Nominal ringkas untuk tabel: `45,2 jt`, `1,3 M`, `820,0 rb`. Satuannya rb
+/// (ribu), jt (juta), M (miliar), T (triliun); di bawah seribu tampil penuh.
+/// Selalu satu desimal.
+String formatCompactNumber(double value) =>
+    _formatCompact(value, (_) => 1, fixed: true);
 
 /// Seperti [formatCompactNumber], dengan tanda `+` untuk nilai positif.
 String formatSignedCompactNumber(double value) {
@@ -80,27 +89,19 @@ String formatSignedCompactNumber(double value) {
       : formatCompactNumber(value);
 }
 
-/// Label sumbu chart nominal ringkas ala Stockbit (`125 M`, `9,98 M`,
-/// `1,2 B`): angka penuh terlalu lebar untuk kolom sumbu Y.
+/// Label sumbu chart nominal ringkas, satuan sama dengan
+/// [formatCompactNumber] (`120 jt`, `97,5 jt`, `1,2 M`), tanpa nol desimal
+/// berlebih: tiga digit atau lebih tanpa desimal, dua digit satu desimal,
+/// satu digit dua desimal.
 String formatAxisCompact(double value) {
-  final abs = value.abs();
-  final (divisor, suffix) = abs >= 1e12
-      ? (1e12, ' T')
-      : abs >= 1e9
-      ? (1e9, ' B')
-      : abs >= 1e6
-      ? (1e6, ' M')
-      : abs >= 1e3
-      ? (1e3, ' K')
-      : (1.0, '');
-  final scaled = value / divisor;
-  final pattern = scaled.abs() >= 100
-      ? '#,##0'
-      : scaled.abs() >= 10
-      ? '#,##0.#'
-      : '#,##0.##';
-  final text = NumberFormat(pattern, 'id_ID').format(scaled);
-  return '$text$suffix';
+  return _formatCompact(
+    value,
+    (scaled) => scaled >= 100
+        ? 0
+        : scaled >= 10
+        ? 1
+        : 2,
+  );
 }
 
 /// Jumlah unit (lot, lembar, koin, gram). Bilangan bulat tampil dengan
@@ -142,12 +143,11 @@ String formatAxisPrice(double value, String currency) {
   ).format(value);
 }
 
-/// Harga avg beli per unit, IDR selalu dua desimal (mis. `Rp4.070,50`)
-/// karena avg beli sering pecahan, beda dengan [formatPrice] yang
-/// membulatkan IDR ke bilangan bulat.
+/// Harga avg beli per unit. IDR tanpa simbol seperti [formatPrice], tapi
+/// pecahannya dipertahankan (`4.070,5`) karena rata-rata sering tak bulat.
 String formatAvgPrice(double value, String currency) {
   if (currency == 'IDR') {
-    return 'Rp${NumberFormat('#,##0.00', 'id_ID').format(value)}';
+    return NumberFormat('#,##0.##', 'id_ID').format(value);
   }
 
   return NumberFormat.simpleCurrency(

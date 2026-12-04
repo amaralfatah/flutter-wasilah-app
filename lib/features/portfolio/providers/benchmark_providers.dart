@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
@@ -25,17 +26,28 @@ enum Benchmark {
   String? get fxSymbol => usd ? fxSymbolOf('USD') : null;
 }
 
-/// Rentang grafik Perbandingan. Tanpa 24H dan 7D.
+/// Rentang grafik Perbandingan: 1D 1W 1M 3M YTD 1Y All.
 enum CompareRange {
-  month(30),
-  quarter(90),
-  year(365),
-  all(null);
+  day,
+  week,
+  month,
+  quarter,
+  ytd,
+  year,
+  all;
 
-  const CompareRange(this.days);
-
-  /// Panjang rentang dalam hari; `null` untuk ALL (sejak awal).
-  final int? days;
+  /// Hari awal rentang (tanggal saja); `null` untuk All (sejak awal).
+  /// YTD mulai dari 31 Desember tahun lalu.
+  /// 1D membandingkan dengan penutupan hari sebelumnya.
+  DateTime? startOf(DateTime now) => switch (this) {
+    day => DateTime(now.year, now.month, now.day - 1),
+    week => DateTime(now.year, now.month, now.day - 7),
+    month => DateTime(now.year, now.month, now.day - 30),
+    quarter => DateTime(now.year, now.month, now.day - 90),
+    ytd => ytdStart(now),
+    year => DateTime(now.year, now.month, now.day - 365),
+    all => null,
+  };
 }
 
 /// Satu baris perbandingan. [benchmark] `null` berarti portofolio sendiri;
@@ -129,6 +141,109 @@ final benchmarkComparisonProvider = FutureProvider<List<ComparisonRow>?>((
   ];
 });
 
+/// Titik harian portofolio (nilai, modal bersih, modal beli) dari hari
+/// transaksi pertama; `null` bila belum ada transaksi. Dipakai Perbandingan
+/// dan Beranda supaya return per rentang sama.
+final portfolioBenchPointsProvider = FutureProvider<List<BenchPoint>?>((
+  ref,
+) async {
+  final history = await ref.watch(portfolioValueHistoryProvider.future);
+  final series = await ref.watch(dailySeriesProvider.future);
+  final txs = await ref.watch(allTransactionsProvider.future);
+  final assets = await ref.watch(assetListProvider.future);
+  final firstDay = series.firstDay;
+  if (firstDay == null) {
+    return null;
+  }
+  final txByAsset = <String, List<Tx>>{};
+  for (final tx in txs) {
+    (txByAsset[tx.assetId] ??= []).add(tx);
+  }
+  return portfolioBenchPoints(
+    daily: history.points
+        .where((p) => dayKeyOf(p.day) >= dayKeyOf(firstDay))
+        .toList(),
+    txByAsset: txByAsset,
+    lotFactors: {
+      for (final asset in assets)
+        asset.id: lotToShareFactor(asset.marketSymbol),
+    },
+    cashAssetIds: {
+      for (final asset in assets)
+        if (asset.category == AssetCategory.cash) asset.id,
+    },
+  );
+});
+
+/// Return portofolio Beranda untuk satu rentang.
+class RangeReturn {
+  const RangeReturn({
+    required this.amount,
+    required this.percent,
+    required this.series,
+  });
+
+  /// Untung/rugi IDR rentang itu; `null` bila belum bisa dihitung.
+  final double? amount;
+  final double? percent;
+
+  /// Return per hari dari awal rentang (untuk geser grafik).
+  final List<ReturnPoint> series;
+
+  /// Titik pada [day]; `null` bila hari itu di luar seri.
+  ReturnPoint? at(DateTime day) {
+    final key = dayKeyOf(day);
+    for (final point in series) {
+      if (dayKeyOf(point.day) == key) {
+        return point;
+      }
+    }
+    return null;
+  }
+}
+
+/// Pasangan rentang Beranda di halaman Perbandingan (aturan tanggal awal
+/// yang sama).
+extension PortfolioChartRangeCompare on PortfolioChartRange {
+  CompareRange get compareRange => CompareRange.values.byName(name);
+}
+
+/// Return portofolio untuk satu rentang Beranda, dengan seri yang sama dengan
+/// "Portofolio saya" di Perbandingan, jadi persennya identik. Untung/rugi
+/// disesuaikan arus modal (beli, jual, setoran kas tidak dianggap untung).
+/// All memakai [totalPnlProvider] seperti tabel Perbandingan. `null` bila
+/// belum ada transaksi.
+final FutureProviderFamily<RangeReturn?, PortfolioChartRange>
+portfolioRangeReturnProvider =
+    FutureProvider.family<RangeReturn?, PortfolioChartRange>((
+      ref,
+      range,
+    ) async {
+      final bench = await ref.watch(portfolioBenchPointsProvider.future);
+      if (bench == null) {
+        return null;
+      }
+      final now = ref.watch(nowProvider);
+      final series = returnSeries(
+        bench,
+        startDay: range.compareRange.startOf(now),
+      );
+      if (range == PortfolioChartRange.all) {
+        final pnl = await ref.watch(totalPnlProvider.future);
+        return RangeReturn(
+          amount: pnl?.total,
+          percent: pnl?.percent,
+          series: series,
+        );
+      }
+      final last = series.isEmpty ? null : series.last;
+      return RangeReturn(
+        amount: last?.amount,
+        percent: last?.percent,
+        series: series,
+      );
+    });
+
 /// Data grafik Perbandingan untuk satu rentang. Semua garis searah [days];
 /// nilai `null` = tak ada data pada hari itu.
 class BenchmarkChartData {
@@ -161,42 +276,15 @@ benchmarkChartProvider =
         return null;
       }
       final comparison = await ref.watch(benchmarkComparisonProvider.future);
-      final history = await ref.watch(portfolioValueHistoryProvider.future);
-      final series = await ref.watch(dailySeriesProvider.future);
-      final txs = await ref.watch(allTransactionsProvider.future);
-      final assets = await ref.watch(assetListProvider.future);
       final now = ref.watch(nowProvider);
-      final firstDay = series.firstDay;
-      if (firstDay == null) {
+      if (await ref.watch(portfolioBenchPointsProvider.future) == null) {
         return null;
       }
 
-      final days = range.days;
-      final startDay = days == null
-          ? null
-          : DateTime(now.year, now.month, now.day - days);
+      final startDay = range.startOf(now);
 
-      final txByAsset = <String, List<Tx>>{};
-      for (final tx in txs) {
-        (txByAsset[tx.assetId] ??= []).add(tx);
-      }
-      final portfolio = returnSeries(
-        portfolioBenchPoints(
-          daily: history.points
-              .where((p) => dayKeyOf(p.day) >= dayKeyOf(firstDay))
-              .toList(),
-          txByAsset: txByAsset,
-          lotFactors: {
-            for (final asset in assets)
-              asset.id: lotToShareFactor(asset.marketSymbol),
-          },
-          cashAssetIds: {
-            for (final asset in assets)
-              if (asset.category == AssetCategory.cash) asset.id,
-          },
-        ),
-        startDay: startDay,
-      );
+      final bench = await ref.watch(portfolioBenchPointsProvider.future);
+      final portfolio = returnSeries(bench ?? const [], startDay: startDay);
 
       final lines = <Benchmark, List<double?>>{};
       for (final benchmark in Benchmark.values) {

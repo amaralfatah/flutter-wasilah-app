@@ -53,7 +53,7 @@ class MasterAssetListPage extends ConsumerWidget {
               padding: _listPadding,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
+                  horizontal: AppSpacing.lg,
                 ),
                 child: AppEmptyState(
                   title: l10n.commonEmptyAssetsTitle,
@@ -145,7 +145,7 @@ class _MasterAssetTile extends ConsumerWidget {
       onTap: () => context.push('${RouteNames.masterAssets}/${asset.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         child: Row(

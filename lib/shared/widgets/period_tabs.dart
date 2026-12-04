@@ -32,7 +32,7 @@ class PeriodTabs<T> extends StatelessWidget {
                 onTap: () => onSelected(option),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 11),
                   child: Column(
                     children: [
                       FittedBox(

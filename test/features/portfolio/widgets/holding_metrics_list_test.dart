@@ -82,7 +82,7 @@ void main() {
     await _pump(tester, await _btcBoughtInIdr(tester));
 
     expect(find.text('Tampilkan dalam'), findsOneWidget);
-    expect(find.text('Rp1.600.000.000,00'), findsOneWidget);
+    expect(find.text('1.600.000.000'), findsOneWidget);
     expect(find.text('1.760.000.000'), findsOneWidget);
     expect(find.text('16.000.000'), findsOneWidget);
     expect(find.text('+1.600.000'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
       expect(find.text(maskedBalance), findsNWidgets(4));
 
       // Harga rata-rata, harga pasar per unit, dan persen return tetap tampil.
-      expect(find.text('Rp1.600.000.000,00'), findsOneWidget);
+      expect(find.text('1.600.000.000'), findsOneWidget);
       expect(find.text('1.760.000.000'), findsOneWidget);
       expect(find.text('+10,00%'), findsOneWidget);
     },

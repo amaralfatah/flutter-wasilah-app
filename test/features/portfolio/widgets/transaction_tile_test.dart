@@ -83,8 +83,48 @@ Future<MemoryTransactionRepository> _pump(
   return repository;
 }
 
+const _cash = Asset(
+  id: 'kas',
+  name: 'Kas',
+  code: 'IDR',
+  category: AssetCategory.cash,
+);
+
 void main() {
-  testWidgets('shows type, date, quantity x price, total and note', (
+  testWidgets('shows headers and labels cash buy as SETOR', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+        child: MaterialApp(
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: TransactionHistory(
+                asset: _cash,
+                onTapTransaction: (_) {},
+                transactions: [
+                  _tx('a', TxType.buy, DateTime(2026, 10, 5)),
+                  _tx('b', TxType.buy, DateTime(2026, 11, 27)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('AKSI'), findsOneWidget);
+    expect(find.text('TANGGAL'), findsOneWidget);
+    expect(find.text('SETOR IDR'), findsNWidgets(2));
+    expect(find.text('27 Nov 2026'), findsOneWidget);
+  });
+
+  testWidgets('shows type, total, price, date and note', (
     tester,
   ) async {
     await _pump(tester, [
@@ -98,10 +138,10 @@ void main() {
       ),
     ]);
 
-    expect(find.text('Beli'), findsOneWidget);
-    expect(find.text('3 Mei 2026, 09.30'), findsOneWidget);
-    expect(find.text('2 × 150.000'), findsOneWidget);
-    expect(find.text('Rp300.000'), findsOneWidget);
+    expect(find.text('BELI BTC'), findsOneWidget);
+    expect(find.text('3 Mei 2026'), findsOneWidget);
+    expect(find.text('150.000'), findsOneWidget);
+    expect(find.text('300.000'), findsOneWidget);
     expect(find.text('DCA Mei'), findsOneWidget);
   });
 
@@ -111,7 +151,7 @@ void main() {
       _tx('a', TxType.buy, DateTime(2026, 5)),
     ], onTap: (tx) => tapped = tx);
 
-    await tester.tap(find.text('Beli'));
+    await tester.tap(find.text('BELI BTC'));
 
     expect(tapped?.id, 'a');
   });
@@ -123,18 +163,18 @@ void main() {
       _tx('a', TxType.buy, DateTime(2026, 5)),
     ]);
 
-    await tester.drag(find.text('Beli'), const Offset(-600, 0));
+    await tester.drag(find.text('BELI BTC'), const Offset(-600, 0));
     await tester.pumpAndSettle();
 
     expect(repository.txs, isEmpty);
-    expect(find.text('Beli'), findsNothing);
+    expect(find.text('BELI BTC'), findsNothing);
     expect(find.text('Transaksi dihapus'), findsOneWidget);
 
     await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
 
     expect(repository.txs.map((t) => t.id), ['a']);
-    expect(find.text('Beli'), findsOneWidget);
+    expect(find.text('BELI BTC'), findsOneWidget);
   });
 
   testWidgets('a delete that would oversell is refused with a message', (
@@ -146,11 +186,11 @@ void main() {
     ]);
 
     // Daftar terbaru dulu: baris kedua adalah pembelian.
-    await tester.drag(find.text('Beli'), const Offset(-600, 0));
+    await tester.drag(find.text('BELI BTC'), const Offset(-600, 0));
     await tester.pumpAndSettle();
 
     expect(repository.txs, hasLength(2));
     expect(find.textContaining('belum bisa dihapus'), findsOneWidget);
-    expect(find.text('Beli'), findsOneWidget);
+    expect(find.text('BELI BTC'), findsOneWidget);
   });
 }

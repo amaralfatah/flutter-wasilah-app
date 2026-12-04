@@ -167,6 +167,10 @@ void main() {
         ); // A: 6.000 - 4.000, B: 15.000 - 10.000
         expect(pnl.dividends, 500);
         expect(pnl.totalBought, 20000); // kas tidak dihitung
+        expect(pnl.cash, 9000000);
+        expect(pnl.costHeld, 6000); // hanya sisa 6 unit A; B sudah habis
+        // Kas + modal dipegang + belum terealisasi = nilai portofolio.
+        expect(pnl.cash + pnl.costHeld + pnl.unrealized, 7200 + 9000000);
         expect(pnl.total, 8700);
         expect(pnl.percent, closeTo(43.5, 1e-9));
         expect(pnl.parts.map((p) => p.part), [
@@ -385,6 +389,23 @@ void main() {
         pointsInRange(points, PortfolioChartRange.all, now),
         hasLength(30),
       );
+    });
+  });
+
+  group('pointsInRange ytd', () {
+    test('starts from Dec 31 of the previous year', () {
+      final points = [
+        DailyPoint(DateTime(2025, 12, 30), 1, false),
+        DailyPoint(DateTime(2025, 12, 31), 2, false),
+        DailyPoint(DateTime(2026), 3, false),
+        DailyPoint(DateTime(2026, 5, 20), 4, false),
+      ];
+      final result = pointsInRange(
+        points,
+        PortfolioChartRange.ytd,
+        DateTime(2026, 5, 20),
+      );
+      expect(result.map((p) => p.valueIdr), [2, 3, 4]);
     });
   });
 

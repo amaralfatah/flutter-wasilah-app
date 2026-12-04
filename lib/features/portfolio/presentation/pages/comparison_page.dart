@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
@@ -24,13 +26,49 @@ class ComparisonPage extends ConsumerStatefulWidget {
 class _ComparisonPageState extends ConsumerState<ComparisonPage> {
   CompareRange _range = CompareRange.all;
   final Set<Benchmark> _visible = {...Benchmark.values};
+  int? _scrubIndex;
 
   String _rangeLabel(AppLocalizations l10n, CompareRange r) => switch (r) {
-    CompareRange.month => l10n.portfolioRange30D,
-    CompareRange.quarter => l10n.portfolioRange90D,
-    CompareRange.year => l10n.portfolioRange1Y,
-    CompareRange.all => l10n.portfolioRangeAll,
+    CompareRange.day => l10n.chartRange1D,
+    CompareRange.week => l10n.chartRange1W,
+    CompareRange.month => l10n.chartRange1M,
+    CompareRange.quarter => l10n.chartRange3M,
+    CompareRange.ytd => l10n.chartRangeYTD,
+    CompareRange.year => l10n.chartRange1Y,
+    CompareRange.all => l10n.chartRangeAll,
   };
+
+  void _showInfo(BuildContext context, {required bool incomplete}) {
+    final l10n = context.l10n;
+    final style = Theme.of(context).textTheme.bodyMedium;
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.comparisonDividendNote, style: style),
+                if (incomplete) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(l10n.comparisonIncompleteNote, style: style),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +95,6 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
               key: 'portfolio',
               color: theme.colorScheme.primary,
               values: chart.portfolio,
-              width: 2,
             ),
             for (final b in Benchmark.values)
               if (_visible.contains(b))
@@ -78,6 +115,21 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
               .join(', ');
           final rangeText = _rangeLabel(l10n, _range);
           final rowOf = {for (final r in chart.rows) r.benchmark: r};
+          final scrub = _scrubIndex;
+          var portfolioPercent = rowOf[null]?.percent;
+          double? benchmarkPercent(Benchmark b) {
+            if (scrub == null) {
+              return rowOf[b]?.percent;
+            }
+            final values = chart.benchmarks[b]!;
+            return scrub < values.length ? values[scrub] : null;
+          }
+
+          if (scrub != null) {
+            portfolioPercent = scrub < chart.portfolio.length
+                ? chart.portfolio[scrub]
+                : null;
+          }
           return ListView(
             padding: const EdgeInsets.only(
               top: AppSpacing.lg,
@@ -85,12 +137,28 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
             ),
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Text(
-                  l10n.comparisonSectionTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.comparisonSectionTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.comparisonInfoTooltip,
+                      icon: Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () => _showInfo(
+                        context,
+                        incomplete: chart.rows.any((r) => r.incomplete),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -99,13 +167,13 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
                   ComparisonLegendBox(
                     color: theme.colorScheme.primary,
                     label: comparisonLabelOf(l10n, null),
-                    percent: rowOf[null]?.percent,
+                    percent: portfolioPercent,
                   ),
                   for (final b in Benchmark.values)
                     ComparisonLegendBox(
                       color: AppColors.benchmarkColorOf(context, b.index),
                       label: comparisonLabelOf(l10n, b),
-                      percent: rowOf[b]?.percent,
+                      percent: benchmarkPercent(b),
                       visible: _visible.contains(b),
                       toggleable: true,
                       onTap: () => setState(() {
@@ -124,13 +192,14 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
                 child: ExcludeSemantics(
                   child: Padding(
                     padding: const EdgeInsets.only(
-                      left: AppSpacing.xl,
+                      left: AppSpacing.lg,
                       right: AppSpacing.sm,
                     ),
                     child: ComparisonChart(
                       lines: lines,
                       days: chart.days,
                       emptyLabel: l10n.comparisonChartEmpty,
+                      onScrub: (i) => setState(() => _scrubIndex = i),
                     ),
                   ),
                 ),
@@ -141,38 +210,12 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
                   options: CompareRange.values,
                   selected: _range,
                   labelOf: (r) => _rangeLabel(l10n, r),
-                  onSelected: (r) => setState(() => _range = r),
+                  onSelected: (r) => setState(() {
+                    _range = r;
+                    _scrubIndex = null;
+                  }),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.lg,
-                  AppSpacing.xl,
-                  0,
-                ),
-                child: Text(
-                  l10n.comparisonDividendNote,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              if (chart.rows.any((r) => r.incomplete))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.xs,
-                    AppSpacing.xl,
-                    0,
-                  ),
-                  child: Text(
-                    l10n.comparisonIncompleteNote,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
             ],
           );
         },

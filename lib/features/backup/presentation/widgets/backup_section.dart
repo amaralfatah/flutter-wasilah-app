@@ -153,9 +153,9 @@ class _ErrorLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
+        AppSpacing.lg,
         AppSpacing.sm,
-        AppSpacing.xl,
+        AppSpacing.lg,
         0,
       ),
       child: Text(

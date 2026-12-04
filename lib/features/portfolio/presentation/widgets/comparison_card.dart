@@ -5,6 +5,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/comparis
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_legend_box.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/see_all_link.dart';
 
 /// Bagian "Dibanding pasar · sejak awal" di Beranda: judul, tautan
 /// "Lihat semua", dan kotak legenda 2x2 berisi persen saja (selalu sejak
@@ -27,11 +28,8 @@ class ComparisonSummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.xl,
-            AppSpacing.sm,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
           ),
           child: Row(
             children: [
@@ -43,26 +41,7 @@ class ComparisonSummary extends StatelessWidget {
                   ),
                 ),
               ),
-              InkWell(
-                onTap: onOpen,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.viewAllShortLabel,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ],
-                ),
-              ),
+              SeeAllLink(label: l10n.viewAllShortLabel, onTap: onOpen),
             ],
           ),
         ),

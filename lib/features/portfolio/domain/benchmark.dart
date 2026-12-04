@@ -43,10 +43,14 @@ class BenchmarkSim {
 }
 
 /// Satu titik return (persen) pada satu hari.
+///
+/// [amount] adalah untung/rugi IDR pada periode yang sama dengan [percent]:
+/// perubahan (nilai - modal bersih) dari awal rentang sampai hari itu.
 class ReturnPoint {
-  const ReturnPoint(this.day, this.percent);
+  const ReturnPoint(this.day, this.percent, {this.amount});
   final DateTime day;
   final double? percent;
+  final double? amount;
 }
 
 bool _isTrade(Tx tx) => tx.type != TxType.dividend;
@@ -246,7 +250,10 @@ List<ReturnPoint> returnSeries(List<BenchPoint> points, {DateTime? startDay}) {
   }
   final startKey = startDay == null ? null : dayKeyOf(startDay);
   if (startKey == null || startKey <= dayKeyOf(points.first.day)) {
-    return [for (final p in points) ReturnPoint(p.day, p.sinceStartPercent)];
+    return [
+      for (final p in points)
+        ReturnPoint(p.day, p.sinceStartPercent, amount: p.value - p.cost),
+    ];
   }
   final from = points.indexWhere((p) => dayKeyOf(p.day) >= startKey);
   if (from < 0) {
@@ -255,7 +262,11 @@ List<ReturnPoint> returnSeries(List<BenchPoint> points, {DateTime? startDay}) {
   final base = points[from];
   return [
     for (final p in points.skip(from))
-      ReturnPoint(p.day, _windowPercent(base, p)),
+      ReturnPoint(
+        p.day,
+        _windowPercent(base, p),
+        amount: _windowAmount(base, p),
+      ),
   ];
 }
 
@@ -263,10 +274,14 @@ List<ReturnPoint> returnSeries(List<BenchPoint> points, {DateTime? startDay}) {
 /// tidak mengimpor lapisan data, jadi rumusnya diulang di sini.
 double? _windowPercent(BenchPoint start, BenchPoint end) {
   final flow = end.cost - start.cost;
-  final amount = end.value - start.value - flow;
+  final amount = _windowAmount(start, end);
   final base = start.value + 0.5 * flow;
   return base <= 0 ? null : amount / base * 100;
 }
+
+/// Untung/rugi IDR dalam jendela: perubahan nilai dikurangi arus modal.
+double _windowAmount(BenchPoint start, BenchPoint end) =>
+    end.value - start.value - (end.cost - start.cost);
 
 List<DayPrice> _sorted(List<DayPrice>? list) {
   if (list == null || list.isEmpty) {

@@ -758,10 +758,10 @@ abstract class AppLocalizations {
   /// **'Investasi'**
   String get dashboardCapitalLabel;
 
-  /// Label metrik untung/rugi di kartu ringkasan dashboard, meniru istilah aplikasi sekuritas
+  /// Judul kotak rincian di Beranda: kas, modal, dan untung/rugi yang menjumlah ke nilai portofolio
   ///
   /// In id, this message translates to:
-  /// **'Untung/rugi'**
+  /// **'Rincian'**
   String get dashboardProfitLossLabel;
 
   /// Header kolom kode aset pada tabel daftar aset
@@ -1108,17 +1108,11 @@ abstract class AppLocalizations {
   /// **'1Y'**
   String get chartRange1Y;
 
-  /// Label tab rentang chart 3 tahun
+  /// Label tab rentang chart semua waktu
   ///
   /// In id, this message translates to:
-  /// **'3Y'**
-  String get chartRange3Y;
-
-  /// Label tab rentang chart 5 tahun
-  ///
-  /// In id, this message translates to:
-  /// **'5Y'**
-  String get chartRange5Y;
+  /// **'All'**
+  String get chartRangeAll;
 
   /// Label periode perubahan harga rentang 1 hari
   ///
@@ -1150,23 +1144,17 @@ abstract class AppLocalizations {
   /// **'Sejak awal tahun'**
   String get chartPeriodYearToDate;
 
+  /// Label periode perubahan harga sejak data paling awal
+  ///
+  /// In id, this message translates to:
+  /// **'Sepanjang waktu'**
+  String get chartPeriodAll;
+
   /// Label periode perubahan harga rentang 1 tahun
   ///
   /// In id, this message translates to:
   /// **'1 tahun terakhir'**
   String get chartPeriodPastYear;
-
-  /// Label periode perubahan harga rentang 3 tahun
-  ///
-  /// In id, this message translates to:
-  /// **'3 tahun terakhir'**
-  String get chartPeriodPastThreeYears;
-
-  /// Label periode perubahan harga rentang 5 tahun
-  ///
-  /// In id, this message translates to:
-  /// **'5 tahun terakhir'**
-  String get chartPeriodPastFiveYears;
 
   /// Label metrik/field harga rata-rata beli per unit
   ///
@@ -1582,11 +1570,41 @@ abstract class AppLocalizations {
   /// **'Tanggal dan jam tidak boleh di masa depan.'**
   String get txDateFuture;
 
+  /// Kata harga untuk pembaca layar di baris transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'harga'**
+  String get txSemanticsPrice;
+
   /// Judul bagian daftar transaksi di detail aset
   ///
   /// In id, this message translates to:
   /// **'Transaksi'**
   String get txSectionTitle;
+
+  /// Judul kolom aksi di riwayat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get txTableActionHeader;
+
+  /// Judul kolom nominal di riwayat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal'**
+  String get txTableAmountHeader;
+
+  /// Judul kolom harga di riwayat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Harga'**
+  String get txTablePriceHeader;
+
+  /// Judul kolom tanggal di riwayat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get txTableDateHeader;
 
   /// Daftar transaksi kosong
   ///
@@ -2056,48 +2074,6 @@ abstract class AppLocalizations {
   /// **'Tampilkan saldo'**
   String get showBalanceTooltip;
 
-  /// Keterangan perubahan nilai dalam 24 jam di bawah nilai total
-  ///
-  /// In id, this message translates to:
-  /// **'24 jam'**
-  String get dayChangeLabel;
-
-  /// Rentang grafik nilai portofolio: 24 jam
-  ///
-  /// In id, this message translates to:
-  /// **'24H'**
-  String get portfolioRange24H;
-
-  /// Rentang grafik nilai portofolio: 7 hari
-  ///
-  /// In id, this message translates to:
-  /// **'7D'**
-  String get portfolioRange7D;
-
-  /// Rentang grafik nilai portofolio: 30 hari
-  ///
-  /// In id, this message translates to:
-  /// **'30D'**
-  String get portfolioRange30D;
-
-  /// Rentang grafik nilai portofolio: 90 hari
-  ///
-  /// In id, this message translates to:
-  /// **'90D'**
-  String get portfolioRange90D;
-
-  /// Rentang grafik nilai portofolio: 1 tahun
-  ///
-  /// In id, this message translates to:
-  /// **'1Y'**
-  String get portfolioRange1Y;
-
-  /// Rentang grafik nilai portofolio: semua
-  ///
-  /// In id, this message translates to:
-  /// **'ALL'**
-  String get portfolioRangeAll;
-
   /// Keterangan kecil di bawah grafik bila sebagian harga memakai perkiraan
   ///
   /// In id, this message translates to:
@@ -2140,7 +2116,13 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get pnlTotalLabel;
 
-  /// Label kolom modal beli di baris metrik Beranda
+  /// Baris nilai kas di bagian Untung/rugi Beranda; kas tidak ikut untung/rugi
+  ///
+  /// In id, this message translates to:
+  /// **'Kas'**
+  String get pnlCashLabel;
+
+  /// modal aset yang masih dipegang
   ///
   /// In id, this message translates to:
   /// **'Modal'**
@@ -2265,6 +2247,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.'**
   String get comparisonDividendNote;
+
+  /// Tooltip ikon info di judul bagian Perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang angka ini'**
+  String get comparisonInfoTooltip;
 
   /// Catatan bila data pembanding mulai setelah pembelian pertama
   ///

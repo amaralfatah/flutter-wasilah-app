@@ -14,21 +14,33 @@ import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 // ======================= TOTAL UNTUNG/RUGI =========================
 
 /// Rincian total untung/rugi (IDR) seluruh aset non-kas, termasuk aset yang
-/// sudah terjual habis.
+/// sudah terjual habis, plus [cash] dan [costHeld] supaya kotak Beranda
+/// menjumlah ke nilai portofolio: kas + modal aset yang dipegang + untung/rugi
+/// belum terealisasi = total nilai di header.
 class TotalPnl {
   const TotalPnl({
     required this.unrealized,
     required this.realized,
     required this.dividends,
     required this.totalBought,
+    this.cash = 0,
+    this.costHeld = 0,
   });
 
   final double unrealized;
   final double realized;
   final double dividends;
 
-  /// Total modal semua pembelian non-kas; penyebut persen.
+  /// Total modal semua pembelian non-kas, termasuk aset yang sudah terjual;
+  /// penyebut persen.
   final double totalBought;
+
+  /// Nilai saat ini seluruh aset kas; tidak ikut untung/rugi.
+  final double cash;
+
+  /// Modal aset non-kas yang masih dipegang (modal tersisa, bukan semua
+  /// pembelian).
+  final double costHeld;
 
   double get total => unrealized + realized + dividends;
 
@@ -64,7 +76,11 @@ TotalPnl? totalPnlOf({
   var realized = 0.0;
   var dividends = 0.0;
   var bought = 0.0;
+  var costHeld = 0.0;
   var any = false;
+  final cash = positions
+      .where((p) => p.category == AssetCategory.cash)
+      .fold<double>(0, (sum, p) => sum + p.currentValue);
   for (final asset in assets) {
     if (asset.category == AssetCategory.cash) {
       continue;
@@ -80,6 +96,7 @@ TotalPnl? totalPnlOf({
     );
     if (position.quantity > 0) {
       unrealized += unrealizedIdr(position, valueById[asset.id] ?? 0);
+      costHeld += position.costBasisIdr;
     }
     realized += position.realizedIdr;
     dividends += position.dividendsIdr;
@@ -93,6 +110,8 @@ TotalPnl? totalPnlOf({
     realized: realized,
     dividends: dividends,
     totalBought: bought,
+    cash: cash,
+    costHeld: costHeld,
   );
 }
 
@@ -200,18 +219,22 @@ List<PricePoint> intradayPortfolioSeries({
 
 // ======================= RIWAYAT NILAI HARIAN ======================
 
-/// Rentang grafik Beranda.
+/// Awal rentang YTD: 31 Desember tahun lalu (penutupan akhir tahun).
+DateTime ytdStart(DateTime now) => DateTime(now.year - 1, 12, 31);
+
+/// Rentang grafik Beranda: 1D 1W 1M 3M YTD 1Y All.
 enum PortfolioChartRange {
   day(null),
   week(7),
   month(30),
   quarter(90),
+  ytd(null),
   year(365),
   all(null);
 
   const PortfolioChartRange(this.days);
 
-  /// Panjang rentang dalam hari; `null` untuk 24H dan ALL.
+  /// Panjang rentang dalam hari; `null` untuk 1D, YTD, dan All.
   final int? days;
 }
 
@@ -261,17 +284,22 @@ List<DailyPoint> composeValueHistory({
   return [...result, ...points];
 }
 
-/// Titik yang masuk [range] dihitung dari [now]. ALL memuat semuanya.
+/// Titik yang masuk [range] dihitung dari [now]. All memuat semuanya.
 List<DailyPoint> pointsInRange(
   List<DailyPoint> points,
   PortfolioChartRange range,
   DateTime now,
 ) {
   final days = range.days;
-  if (days == null) {
+  final DateTime start;
+  if (range == PortfolioChartRange.ytd) {
+    start = ytdStart(now);
+  } else if (days == null) {
     return points;
+  } else {
+    start = DateTime(now.year, now.month, now.day - days);
   }
-  final boundary = dayKeyOf(DateTime(now.year, now.month, now.day - days));
+  final boundary = dayKeyOf(start);
   return points.where((p) => dayKeyOf(p.day) >= boundary).toList();
 }
 

@@ -201,9 +201,9 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
+          AppSpacing.lg,
           0,
-          AppSpacing.xl,
+          AppSpacing.lg,
           AppSpacing.xl,
         ),
         child: Column(

@@ -91,9 +91,9 @@ class _ManualPriceSheetState extends ConsumerState<ManualPriceSheet> {
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
+        AppSpacing.lg,
         0,
-        AppSpacing.xl,
+        AppSpacing.lg,
         MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
       ),
       child: Form(

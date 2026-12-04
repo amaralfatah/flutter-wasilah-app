@@ -25,9 +25,9 @@ class AppSectionBand extends StatelessWidget {
       child: label == null
           ? const SizedBox(width: double.infinity, height: AppSpacing.sm)
           : Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.sm,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: actionLabel == null ? AppSpacing.sm : 0,
               ),
               child: Row(
                 children: [
@@ -42,11 +42,7 @@ class AppSectionBand extends StatelessWidget {
                   if (actionLabel != null && onAction != null)
                     TextButton(
                       onPressed: onAction,
-                      style: TextButton.styleFrom(
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: EdgeInsets.zero,
-                      ),
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
                       child: Text(actionLabel!),
                     ),
                 ],

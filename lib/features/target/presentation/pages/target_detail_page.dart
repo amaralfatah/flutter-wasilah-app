@@ -85,14 +85,14 @@ class TargetDetailPage extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
+                      horizontal: AppSpacing.lg,
                     ),
                     child: _TargetHero(item: item),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
+                      horizontal: AppSpacing.lg,
                     ),
                     child: _TargetSummaryCard(item: item),
                   ),
@@ -118,9 +118,9 @@ class TargetDetailPage extends ConsumerWidget {
                         label: l10n.reasonableRangeTitle,
                         value: hide
                             ? maskedBalance
-                            : '${formatCompactCurrency(item.lowerBoundValue)}'
+                            : 'Rp${formatCompactNumber(item.lowerBoundValue)}'
                                   ' – '
-                                  '${formatCompactCurrency(
+                                  'Rp${formatCompactNumber(
                                     item.upperBoundValue,
                                   )}',
                         subtitle:
@@ -141,7 +141,7 @@ class TargetDetailPage extends ConsumerWidget {
                   if (categoryAssets.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
+                        horizontal: AppSpacing.lg,
                       ),
                       child: AppEmptyState(
                         title: l10n.commonEmptyAssetsTitle,
@@ -362,7 +362,7 @@ class _TargetValueTile extends StatelessWidget {
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
+        horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
       title: onInfoTap == null
@@ -374,7 +374,6 @@ class _TargetValueTile extends StatelessWidget {
                   onPressed: onInfoTap,
                   tooltip: context.l10n.sectionHeaderInfoTooltip,
                   icon: const Icon(Icons.info_outline, size: 18),
-                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ),

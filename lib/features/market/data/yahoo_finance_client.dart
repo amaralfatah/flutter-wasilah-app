@@ -394,18 +394,7 @@ class YahooFinanceClient {
     final encodedSymbol = Uri.encodeComponent(symbol);
     final queryParameters = <String, String>{'interval': range.interval};
 
-    final rangeParam = range.range;
-    if (rangeParam != null) {
-      queryParameters['range'] = rangeParam;
-    } else {
-      // ChartRange.threeYears: '3y' bukan validRange Yahoo.
-      final now = _clock();
-      final threeYearsAgo = DateTime(now.year - 3, now.month, now.day);
-      queryParameters['period1'] =
-          (threeYearsAgo.millisecondsSinceEpoch ~/ 1000).toString();
-      queryParameters['period2'] = (now.millisecondsSinceEpoch ~/ 1000)
-          .toString();
-    }
+    queryParameters['range'] = range.range;
 
     return Uri.parse(
       '$_baseUrl/$encodedSymbol',

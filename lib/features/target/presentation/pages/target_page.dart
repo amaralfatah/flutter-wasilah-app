@@ -78,7 +78,7 @@ class TargetPage extends ConsumerWidget {
                   ref.refresh(targetAllocationItemsProvider.future),
               padding: _targetPagePadding,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: AppEmptyState(
                   title: l10n.commonEmptyTargetsTitle,
                   message: l10n.emptyTargetsMessage,
@@ -97,7 +97,7 @@ class TargetPage extends ConsumerWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
+                    horizontal: AppSpacing.lg,
                   ),
                   child: Column(
                     children: [

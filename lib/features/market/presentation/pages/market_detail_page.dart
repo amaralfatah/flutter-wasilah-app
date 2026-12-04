@@ -22,6 +22,7 @@ import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Halaman Detail Pasar ala Stockbit: harga, perubahan, dan chart Yahoo
@@ -263,7 +264,7 @@ class _MarketDetailContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (isChartLoading)
-          const SizedBox(height: 200, child: AppLoading())
+          const SizedBox(height: lineChartHeight, child: AppLoading())
         else
           PriceLineChart(
             points: points,

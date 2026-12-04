@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
@@ -26,8 +27,8 @@ import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
-import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
 /// Detail satu aset: nilai, modal, untung/rugi, dan daftar transaksinya.
@@ -87,9 +88,6 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
               }
               return ref.refresh(holdingDetailProvider(assetId).future);
             },
-            // Horizontal 0: AppListCard (daftar transaksi) full-bleed sampai
-            // tepi layar. Konten lain mengatur padding horizontalnya sendiri.
-            padding: const EdgeInsets.all(AppSpacing.lg),
             // Susunan "Portfolio Detail" Stockbit: kartu identitas, kartu
             // metrik, kartu alokasi, lalu kartu transaksi.
             child: Column(
@@ -246,7 +244,7 @@ class _CategoryBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         category.localizedLabel(context.l10n),
@@ -430,51 +428,59 @@ class _TransactionsCard extends StatelessWidget {
     final theme = Theme.of(context);
     final items = transactions.valueOrNull ?? const <Tx>[];
 
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Text(
-              l10n.txSectionTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const Divider(),
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                l10n.txEmptyMessage,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            )
-          else
-            AppListCard(
-              children: [
-                for (final tx in items)
-                  TransactionTile(
-                    tx: tx,
-                    asset: asset,
-                    onTap: () => unawaited(
-                      context.push(RouteNames.transactionEditPath(tx.id)),
+    // Pita judul selebar layar, keluar dari padding halaman (full-bleed).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth + AppSpacing.lg * 2;
+        return OverflowBox(
+          minWidth: width,
+          maxWidth: width,
+          fit: OverflowBoxFit.deferToChild,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Pola judul bagian Beranda: pita pemisah polos, lalu judul
+              // tebal di latar halaman.
+              const AppSectionBand(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: kMinInteractiveDimension,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      l10n.txSectionTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-              ],
-            ),
-        ],
-      ),
+                ),
+              ),
+              if (items.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(
+                    l10n.txEmptyMessage,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else
+                TransactionHistory(
+                  transactions: items,
+                  asset: asset,
+                  onTapTransaction: (tx) => unawaited(
+                    context.push(RouteNames.transactionEditPath(tx.id)),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

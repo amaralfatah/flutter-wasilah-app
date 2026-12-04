@@ -86,8 +86,44 @@ Future<bool> deleteTransactionWithUndo(
   }
 }
 
-/// Satu baris transaksi di detail aset: jenis dan tanggal di kiri, total
-/// rupiah dan "jumlah × harga" di kanan. Ketuk untuk mengubah, geser ke kiri
+/// Kolom tabel riwayat transaksi, dipakai judul dan baris supaya sejajar.
+class _TxColumns extends StatelessWidget {
+  const _TxColumns({required this.cells});
+
+  /// Aksi, nominal, harga, tanggal.
+  final List<Widget> cells;
+
+  static const _flex = [30, 26, 27, 27];
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          for (final (index, cell) in cells.indexed) ...[
+            if (index > 0) const SizedBox(width: AppSpacing.sm),
+            Expanded(flex: _flex[index], child: cell),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Teks satu sel: mengecil hanya bila tak muat di kolomnya.
+Widget _cellText(String text, TextStyle? style) => Align(
+  alignment: Alignment.centerLeft,
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text(text, maxLines: 1, style: style),
+  ),
+);
+
+/// Satu baris transaksi di detail aset, ala riwayat Stockbit: empat kolom
+/// tetap (aksi + kode, nominal, harga, tanggal) supaya rata antarbaris.
+/// Catatan tampil kecil di bawah aksi. Ketuk untuk mengubah, geser ke kiri
 /// untuk menghapus.
 class TransactionTile extends ConsumerWidget {
   const TransactionTile({
@@ -110,11 +146,9 @@ class TransactionTile extends ConsumerWidget {
     final isCash = asset.category == AssetCategory.cash;
     final locale = Localizations.localeOf(context);
 
-    final typeColor = switch (tx.type) {
-      TxType.buy => AppColors.positiveOf(context),
-      TxType.sell => AppColors.negativeOf(context),
-      TxType.dividend => theme.colorScheme.primary,
-    };
+    final typeColor = tx.type == TxType.sell
+        ? AppColors.negativeOf(context)
+        : AppColors.positiveOf(context);
 
     final totalIdr = switch (tx.type) {
       TxType.buy when isCash => tx.quantity,
@@ -123,18 +157,20 @@ class TransactionTile extends ConsumerWidget {
       TxType.sell || TxType.dividend => (tx.amount - tx.fee) * tx.fxRateToIdr,
     };
 
-    final detail = switch (tx.type) {
-      _ when isCash => null,
-      TxType.dividend =>
-        tx.fee > 0
-            ? l10n.txTaxInline(formatPrice(tx.fee, tx.priceCurrency))
-            : null,
-      _ =>
-        '${formatAssetQuantity(l10n, asset, tx.quantity)} × '
-            '${formatPrice(tx.pricePerUnit, tx.priceCurrency)}',
-    };
-
+    final hasPrice = !isCash && tx.type != TxType.dividend;
+    final typeName = transactionTypeLabel(l10n, tx.type, isCash: isCash);
+    final amountText = hide ? maskedBalance : formatNumber(totalIdr);
+    final priceText = !hasPrice
+        ? '-'
+        : hide
+        ? maskedBalance
+        : formatPrice(tx.pricePerUnit, tx.priceCurrency);
+    final dateText = formatShortDate(tx.occurredAt, locale);
     final note = tx.note?.trim();
+
+    final bodyStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+    );
 
     return Dismissible(
       key: ValueKey('tx-${tx.id}'),
@@ -148,71 +184,112 @@ class TransactionTile extends ConsumerWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      transactionTypeLabel(l10n, tx.type, isCash: isCash),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: typeColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      formatFullDateTime(tx.occurredAt, locale),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: muted,
-                      ),
-                    ),
-                    if (note != null && note.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        note,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
+        child: Semantics(
+          container: true,
+          excludeSemantics: true,
+          label: [
+            typeName,
+            amountText,
+            if (hasPrice) '${l10n.txSemanticsPrice} $priceText',
+            dateText,
+          ].join(', '),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: _TxColumns(
+                  cells: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _cellText(
+                          '${typeName.toUpperCase()} ${asset.code}',
+                          bodyStyle?.copyWith(color: typeColor),
                         ),
-                      ),
-                    ],
+                        if (note != null && note.isNotEmpty)
+                          Text(
+                            note,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: muted,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                      ],
+                    ),
+                    _cellText(amountText, bodyStyle),
+                    _cellText(priceText, bodyStyle),
+                    _cellText(dateText, bodyStyle),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    hide ? maskedBalance : formatCurrency(totalIdr),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (detail != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      hide ? maskedBalance : detail,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: muted,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Riwayat transaksi aset ala "History" Stockbit: satu tabel datar dengan
+/// judul kolom, terbaru dulu.
+class TransactionHistory extends StatelessWidget {
+  const TransactionHistory({
+    required this.transactions,
+    required this.asset,
+    required this.onTapTransaction,
+    super.key,
+  });
+
+  final List<Tx> transactions;
+  final Asset asset;
+  final void Function(Tx tx) onTapTransaction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final headerStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+    );
+    final sorted = [...transactions]
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Tiap baris sudah membacakan isinya sendiri ke pembaca layar.
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: _TxColumns(
+              cells: [
+                for (final title in [
+                  l10n.txTableActionHeader,
+                  l10n.txTableAmountHeader,
+                  l10n.txTablePriceHeader,
+                  l10n.txTableDateHeader,
+                ])
+                  _cellText(title.toUpperCase(), headerStyle),
+              ],
+            ),
+          ),
+        ),
+        const Divider(),
+        for (final tx in sorted)
+          TransactionTile(
+            tx: tx,
+            asset: asset,
+            onTap: () => onTapTransaction(tx),
+          ),
+      ],
     );
   }
 }

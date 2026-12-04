@@ -251,8 +251,8 @@ abstract final class AppTheme {
           vertical: 14,
         ),
         suffixIconConstraints: const BoxConstraints(
-          minWidth: 44,
-          minHeight: 44,
+          minWidth: kMinInteractiveDimension,
+          minHeight: kMinInteractiveDimension,
         ),
         suffixIconColor: colorScheme.onSurfaceVariant,
         hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
@@ -289,14 +289,20 @@ abstract final class AppTheme {
       ),
       listTileTheme: const ListTileThemeData(
         dense: true,
+        minTileHeight: kMinInteractiveDimension,
         minVerticalPadding: 8,
       ),
+      // Tombol memakai density standar supaya area sentuhnya tetap 48 dp
+      // (density compact memotongnya jadi 40); tampilan tetap rapat lewat
+      // minimumSize dan padding.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          visualDensity: VisualDensity.standard,
           shape: _compactShape,
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
-          minimumSize: const Size(0, 44),
+          minimumSize: const Size(48, 36),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           textStyle: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 14,
@@ -306,17 +312,30 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          visualDensity: VisualDensity.standard,
           shape: _compactShape,
           side: BorderSide(color: colorScheme.outline),
           foregroundColor: colorScheme.onSurface,
-          minimumSize: const Size(0, 44),
+          minimumSize: const Size(48, 36),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
-      textButtonTheme: const TextButtonThemeData(
-        style: ButtonStyle(shape: WidgetStatePropertyAll(_compactShape)),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.standard,
+          shape: _compactShape,
+          minimumSize: const Size(48, 32),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(visualDensity: VisualDensity.standard),
       ),
       segmentedButtonTheme: const SegmentedButtonThemeData(
-        style: ButtonStyle(shape: WidgetStatePropertyAll(_compactShape)),
+        style: ButtonStyle(
+          visualDensity: VisualDensity.standard,
+          shape: WidgetStatePropertyAll(_compactShape),
+        ),
       ),
     );
 

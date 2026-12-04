@@ -374,7 +374,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashboardCapitalLabel => 'Investasi';
 
   @override
-  String get dashboardProfitLossLabel => 'Untung/rugi';
+  String get dashboardProfitLossLabel => 'Rincian';
 
   @override
   String get assetTableCodeHeader => 'Kode';
@@ -573,10 +573,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get chartRange1Y => '1Y';
 
   @override
-  String get chartRange3Y => '3Y';
-
-  @override
-  String get chartRange5Y => '5Y';
+  String get chartRangeAll => 'All';
 
   @override
   String get chartPeriodToday => 'Hari ini';
@@ -594,13 +591,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get chartPeriodYearToDate => 'Sejak awal tahun';
 
   @override
+  String get chartPeriodAll => 'Sepanjang waktu';
+
+  @override
   String get chartPeriodPastYear => '1 tahun terakhir';
-
-  @override
-  String get chartPeriodPastThreeYears => '3 tahun terakhir';
-
-  @override
-  String get chartPeriodPastFiveYears => '5 tahun terakhir';
 
   @override
   String get avgBuyPriceLabel => 'Harga rata-rata beli';
@@ -830,7 +824,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get txDateFuture => 'Tanggal dan jam tidak boleh di masa depan.';
 
   @override
+  String get txSemanticsPrice => 'harga';
+
+  @override
   String get txSectionTitle => 'Transaksi';
+
+  @override
+  String get txTableActionHeader => 'Aksi';
+
+  @override
+  String get txTableAmountHeader => 'Nominal';
+
+  @override
+  String get txTablePriceHeader => 'Harga';
+
+  @override
+  String get txTableDateHeader => 'Tanggal';
 
   @override
   String get txEmptyMessage => 'Belum ada transaksi untuk aset ini.';
@@ -1109,27 +1118,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get showBalanceTooltip => 'Tampilkan saldo';
 
   @override
-  String get dayChangeLabel => '24 jam';
-
-  @override
-  String get portfolioRange24H => '24H';
-
-  @override
-  String get portfolioRange7D => '7D';
-
-  @override
-  String get portfolioRange30D => '30D';
-
-  @override
-  String get portfolioRange90D => '90D';
-
-  @override
-  String get portfolioRange1Y => '1Y';
-
-  @override
-  String get portfolioRangeAll => 'ALL';
-
-  @override
   String get chartIncompleteCaption => 'Data belum lengkap';
 
   @override
@@ -1150,6 +1138,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pnlTotalLabel => 'Total';
+
+  @override
+  String get pnlCashLabel => 'Kas';
 
   @override
   String get pnlCapitalLabel => 'Modal';
@@ -1219,6 +1210,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get comparisonDividendNote =>
       'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.';
+
+  @override
+  String get comparisonInfoTooltip => 'Tentang angka ini';
 
   @override
   String get comparisonIncompleteNote =>

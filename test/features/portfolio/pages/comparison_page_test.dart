@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,17 +57,15 @@ List<ChartLine> _lines(WidgetTester tester) =>
     tester.widget<ComparisonChart>(find.byType(ComparisonChart)).lines;
 
 void main() {
-  testWidgets('shows ranges without 24H/7D, legend, chart and the note', (
+  testWidgets('shows the shared ranges, legend, chart and the note', (
     tester,
   ) async {
     await _pump(tester);
 
     expect(find.text('Perbandingan'), findsOneWidget);
-    for (final label in ['30D', '90D', '1Y', 'ALL']) {
+    for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('24H'), findsNothing);
-    expect(find.text('7D'), findsNothing);
     expect(find.byType(FilterChip), findsNothing);
     expect(find.text('Return kumulatif'), findsOneWidget);
     expect(find.text('Portofolio saya'), findsOneWidget);
@@ -78,8 +77,15 @@ void main() {
     expect(find.text('1 Nov'), findsOneWidget);
     expect(find.text('5 Nov'), findsOneWidget);
 
+    expect(find.textContaining('Dividen tidak ikut'), findsNothing);
+    await tester.tap(find.byTooltip('Tentang angka ini'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Dividen tidak ikut'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
     expect(
-      find.bySemanticsLabel(RegExp('Return ALL: Portofolio saya')),
+      find.bySemanticsLabel(RegExp('Return All: Portofolio saya')),
       findsOneWidget,
     );
   });
@@ -112,13 +118,13 @@ void main() {
     await _pump(tester);
     expect(find.text('+8,00%'), findsOneWidget);
 
-    await tester.tap(find.text('30D'));
+    await tester.tap(find.text('1M'));
     await tester.pumpAndSettle();
     expect(find.text('+16,00%'), findsOneWidget);
     expect(find.text('+24,00%'), findsOneWidget);
     expect(find.text('+4,00%'), findsNothing);
 
-    await tester.tap(find.text('ALL'));
+    await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     expect(find.text('+8,00%'), findsOneWidget);
   });
@@ -130,4 +136,70 @@ void main() {
     expect(find.textContaining('pembelian pertama'), findsOneWidget);
     expect(find.byType(ComparisonChart), findsNothing);
   });
+
+  testWidgets('long press scrubs the chart and updates the legend', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final rect = tester.getRect(find.byType(CustomPaint).last);
+    final gesture = await tester.startGesture(
+      rect.center - const Offset(26, 0),
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    await tester.pump();
+
+    expect(find.text('3 Nov 26'), findsOneWidget);
+    // Portofolio di hari ke-3: 2 * 2 = 4%.
+    expect(find.text('+4,00%'), findsWidgets);
+    expect(find.text('+8,00%'), findsNothing);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('+8,00%'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ComparisonChart reports the scrubbed index and null on release',
+    (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ComparisonChart(
+              lines: const [
+                ChartLine(
+                  key: 'a',
+                  color: Colors.blue,
+                  values: [0, 1, 2, 3, 4],
+                ),
+              ],
+              days: [for (var i = 0; i < 5; i++) DateTime(2026, 8, 17 + i)],
+              emptyLabel: 'kosong',
+              onScrub: reported.add,
+            ),
+          ),
+        ),
+      );
+
+      final rect = tester.getRect(find.byType(CustomPaint).last);
+      final gesture = await tester.startGesture(
+        rect.topLeft + const Offset(1, 100),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      expect(reported, [0]);
+      expect(find.text('17 Agu 26'), findsOneWidget);
+      await gesture.moveTo(rect.center);
+      await tester.pump();
+      expect(reported.last, 2);
+      expect(find.text('19 Agu 26'), findsOneWidget);
+      await gesture.up();
+      await tester.pump();
+      expect(reported.last, isNull);
+      expect(find.text('19 Agu 26'), findsNothing);
+    },
+  );
 }

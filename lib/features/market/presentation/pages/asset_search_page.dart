@@ -134,7 +134,7 @@ class _SearchBox extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     const noBorder = OutlineInputBorder(
       borderSide: BorderSide.none,
-      borderRadius: BorderRadius.all(Radius.circular(10)),
+      borderRadius: BorderRadius.all(Radius.circular(8)),
     );
 
     return TextField(
@@ -234,9 +234,9 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
         AppSpacing.xl,
-        AppSpacing.xl,
-        AppSpacing.xl,
+        AppSpacing.lg,
         AppSpacing.sm,
       ),
       child: Text(
@@ -278,7 +278,7 @@ class _ResultRow extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
+            horizontal: AppSpacing.lg,
             vertical: 14,
           ),
           child: Row(
@@ -324,7 +324,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         children: [
           Text(

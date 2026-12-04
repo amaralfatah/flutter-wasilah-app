@@ -89,7 +89,7 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           if (!_isEditing) ...[
             OutlinedButton.icon(

@@ -66,7 +66,7 @@ class TargetAllocationItem extends ConsumerWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
+            horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
           child: Row(

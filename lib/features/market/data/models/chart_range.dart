@@ -1,8 +1,8 @@
-/// Rentang chart harga, meniru tab Stockbit (1D 1W 1M 3M YTD 1Y 3Y 5Y).
+/// Rentang chart harga, sama dengan chart lain di app (1D 1W 1M 3M YTD 1Y All).
 ///
-/// `range` adalah parameter `range` Yahoo Finance; `null` untuk [threeYears]
-/// karena `3y` bukan salah satu `validRanges` Yahoo -- range itu memakai
-/// `period1`/`period2` (epoch detik) sebagai gantinya.
+/// `range` dan `interval` adalah parameter Yahoo Finance. [all] memakai
+/// `max` dengan interval bulanan supaya muatan tetap kecil untuk aset
+/// yang sudah puluhan tahun diperdagangkan.
 enum ChartRange {
   oneDay('1d', '1m'),
   oneWeek('5d', '15m'),
@@ -10,11 +10,10 @@ enum ChartRange {
   threeMonths('3mo', '1d'),
   yearToDate('ytd', '1d'),
   oneYear('1y', '1d'),
-  threeYears(null, '1wk'),
-  fiveYears('5y', '1wk');
+  all('max', '1mo');
 
   const ChartRange(this.range, this.interval);
 
-  final String? range;
+  final String range;
   final String interval;
 }

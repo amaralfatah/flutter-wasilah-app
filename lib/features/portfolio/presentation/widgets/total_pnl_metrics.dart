@@ -8,11 +8,14 @@ import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dar
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/see_all_link.dart';
 
-/// Bagian "Untung/rugi" di tengah Beranda, ala blok "Foreign Flow" di aplikasi
-/// saham: judul dengan tautan ke halaman return, lalu kotak berbingkai tipis
-/// berisi baris Modal, Belum terealisasi, Terealisasi, Dividen, lalu total
-/// Untung/rugi. Kotak hanya tampil bila [pnl] ada dan sudah ada pembelian.
+/// Bagian "Rincian" di tengah Beranda: judul dengan tautan ke halaman
+/// return, lalu kotak berbingkai tipis berisi Kas (bila ada), Modal (aset
+/// yang masih dipegang), Belum terealisasi (dengan persen terhadap Modal),
+/// dan Total = nilai portofolio di header. Terealisasi dan Dividen, bila ada,
+/// tampil di bawah Total karena tidak ikut dijumlah. Kotak hanya tampil bila
+/// [pnl] ada dan sudah ada pembelian.
 class TotalPnlMetrics extends ConsumerWidget {
   const TotalPnlMetrics({required this.pnl, this.onOpenReturns, super.key});
 
@@ -31,44 +34,30 @@ class TotalPnlMetrics extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.md,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.dashboardProfitLossLabel,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.dashboardProfitLossLabel,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              if (onOpenReturns != null)
-                InkWell(
-                  onTap: onOpenReturns,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.returnsLinkLabel,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ],
+                if (onOpenReturns != null)
+                  SeeAllLink(
+                    label: l10n.returnsLinkLabel,
+                    onTap: onOpenReturns,
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         if (showBox) _box(context, data, hide),
@@ -80,20 +69,19 @@ class TotalPnlMetrics extends ConsumerWidget {
   Widget _box(BuildContext context, TotalPnl p, bool hide) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final percent = p.percent;
-
     String signed(double v) => hide ? maskedBalance : formatSignedCurrency(v);
 
     // Nol tetap netral; hijau/merah hanya untuk untung atau rugi.
     Color? colorOf(double v) => v == 0 ? null : profitLossColorOf(context, v);
-    final totalText = percent == null
-        ? signed(p.total)
-        : '${signed(p.total)} (${formatSignedPercentage(percent)})';
+    final unrealizedText = p.costHeld > 0
+        ? '${signed(p.unrealized)} '
+              '(${formatSignedPercentage(p.unrealized / p.costHeld * 100)})'
+        : signed(p.unrealized);
+    final total = p.cash + p.costHeld + p.unrealized;
 
-    // Satu angka per baris, label netral, ukuran seragam; total di baris
-    // terakhir sebagai hasil penjumlahan rincian di atasnya.
+    // Satu angka per baris, label netral, ukuran seragam.
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
@@ -102,34 +90,47 @@ class TotalPnlMetrics extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (p.cash != 0) ...[
+            _PnlRow(
+              label: l10n.pnlCashLabel,
+              value: hide ? maskedBalance : formatCurrency(p.cash),
+            ),
+            const Divider(height: 1),
+          ],
           _PnlRow(
             label: l10n.pnlCapitalLabel,
-            value: hide ? maskedBalance : formatCurrency(p.totalBought),
+            value: hide ? maskedBalance : formatCurrency(p.costHeld),
           ),
           const Divider(height: 1),
-          // Rincian bernilai 0 disembunyikan. Bila hanya ada untung/rugi
-          // belum terealisasi, angkanya sama dengan total, jadi cukup total.
+          // Belum terealisasi selalu tampil agar Kas + Modal + baris ini
+          // sama dengan nilai portofolio; Terealisasi dan Dividen hanya
+          // bila bukan nol.
+          _PnlRow(
+            label: l10n.pnlUnrealizedLabel,
+            value: unrealizedText,
+            valueColor: colorOf(p.unrealized),
+          ),
+          const Divider(height: 1),
+          // Total = Kas + Modal + Belum terealisasi = nilai portofolio.
+          _PnlRow(
+            label: l10n.pnlTotalLabel,
+            value: hide ? maskedBalance : formatCurrency(total),
+            emphasized: true,
+          ),
+          // Untung yang sudah dicairkan dan dividen sudah masuk ke kas atau
+          // keluar dari portofolio, jadi tidak ikut dijumlah ke Total.
           for (final (label, amount) in [
-            if (p.unrealized != p.total)
-              (l10n.pnlUnrealizedLabel, p.unrealized),
             (l10n.pnlRealizedLabel, p.realized),
             (l10n.pnlDividendsLabel, p.dividends),
           ])
             if (amount != 0) ...[
+              const Divider(height: 1),
               _PnlRow(
                 label: label,
                 value: signed(amount),
                 valueColor: colorOf(amount),
               ),
-              const Divider(height: 1),
             ],
-          // "Total", bukan "Untung/rugi": judul bagian sudah menyebutnya.
-          _PnlRow(
-            label: l10n.pnlTotalLabel,
-            value: totalText,
-            valueColor: colorOf(p.total),
-            emphasized: true,
-          ),
         ],
       ),
     );

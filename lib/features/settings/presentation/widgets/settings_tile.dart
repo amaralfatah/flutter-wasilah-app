@@ -17,7 +17,7 @@ const double _iconSize = 22;
 
 /// Jarak kiri teks judul: padding baris + ikon + jarak ikon-teks. Dipakai
 /// juga sebagai indent [SettingsDivider] supaya garisnya sejajar teks.
-const double _textInset = AppSpacing.xl + _iconSize + AppSpacing.lg;
+const double _textInset = AppSpacing.lg + _iconSize + AppSpacing.lg;
 
 /// Lebar switch ringkas di area kanan baris.
 const double _switchWidth = 40;
@@ -62,7 +62,7 @@ class SettingsTile extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
+              AppSpacing.lg,
               AppSpacing.md,
               AppSpacing.lg,
               AppSpacing.md,

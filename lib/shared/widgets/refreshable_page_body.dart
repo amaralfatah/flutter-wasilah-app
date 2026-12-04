@@ -10,7 +10,7 @@ class RefreshablePageBody extends StatelessWidget {
     required this.onRefresh,
     required this.child,
     super.key,
-    this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
   });
 
   final RefreshCallback onRefresh;

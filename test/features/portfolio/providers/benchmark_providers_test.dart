@@ -9,6 +9,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
@@ -181,6 +182,79 @@ void main() {
       expect(chart.rows.length, 4);
     },
   );
+
+  group('portfolioRangeReturnProvider', () {
+    test('percent equals the comparison page for the same range', () async {
+      final container = build();
+      for (final range in PortfolioChartRange.values) {
+        final chart = (await container.read(
+          benchmarkChartProvider(range.compareRange).future,
+        ))!;
+        final result = (await container.read(
+          portfolioRangeReturnProvider(range).future,
+        ))!;
+        expect(result.percent, chart.rows.first.percent, reason: '$range');
+      }
+    });
+
+    test('a short window is flow-adjusted and matches percent', () async {
+      final container = build();
+      final result = (await container.read(
+        portfolioRangeReturnProvider(PortfolioChartRange.day).future,
+      ))!;
+      // 11/04 -> 11/05: tanpa transaksi baru, untung = selisih nilai.
+      expect(result.series.first.percent, 0);
+      expect(result.series.first.amount, closeTo(0, 1e-6));
+      expect(result.amount, isNotNull);
+      expect(result.at(DateTime(2026, 11, 4))!.amount, closeTo(0, 1e-6));
+      expect(result.at(DateTime(2026, 10, 2)), isNull);
+    });
+
+    test(
+      'month (older than first buy) amount is value minus net cost',
+      () async {
+        final container = build();
+        final result = (await container.read(
+          portfolioRangeReturnProvider(PortfolioChartRange.month).future,
+        ))!;
+        final pnl = (await container.read(totalPnlProvider.future))!;
+        expect(result.amount, closeTo(pnl.total, 1e-6));
+      },
+    );
+
+    test('all uses total P/L', () async {
+      final container = build();
+      final result = (await container.read(
+        portfolioRangeReturnProvider(PortfolioChartRange.all).future,
+      ))!;
+      final pnl = (await container.read(totalPnlProvider.future))!;
+      expect(result.amount, pnl.total);
+      expect(result.percent, pnl.percent);
+    });
+
+    test('is null before any transaction', () async {
+      final container = _container(
+        assets: [_bbca],
+        txs: const [],
+        positions: const [],
+        closes: closes,
+      );
+      expect(
+        await container.read(
+          portfolioRangeReturnProvider(PortfolioChartRange.month).future,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  test('startOf: ytd begins on Dec 31 of previous year, all is null', () {
+    final now = DateTime(2026, 5, 20);
+    expect(CompareRange.ytd.startOf(now), DateTime(2025, 12, 31));
+    expect(CompareRange.day.startOf(now), DateTime(2026, 5, 19));
+    expect(CompareRange.week.startOf(now), DateTime(2026, 5, 13));
+    expect(CompareRange.all.startOf(now), isNull);
+  });
 
   test(
     'offline without data for any benchmark gives nulls, not errors',

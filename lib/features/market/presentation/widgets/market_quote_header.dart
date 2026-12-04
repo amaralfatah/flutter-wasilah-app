@@ -21,8 +21,7 @@ String periodLabelFor(BuildContext context, ChartRange range) {
     ChartRange.threeMonths => l10n.chartPeriodPastThreeMonths,
     ChartRange.yearToDate => l10n.chartPeriodYearToDate,
     ChartRange.oneYear => l10n.chartPeriodPastYear,
-    ChartRange.threeYears => l10n.chartPeriodPastThreeYears,
-    ChartRange.fiveYears => l10n.chartPeriodPastFiveYears,
+    ChartRange.all => l10n.chartPeriodAll,
   };
 }
 
@@ -209,7 +208,7 @@ class _Tag extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,

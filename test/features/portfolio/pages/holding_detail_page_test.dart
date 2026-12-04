@@ -87,7 +87,7 @@ void main() {
     expect(find.text('+5.000'), findsOneWidget);
     // Tiga transaksi di daftar; Jual mati karena tidak ada yang bisa dijual.
     expect(find.text('Transaksi'), findsOneWidget);
-    expect(find.text('Dividen'), findsOneWidget);
+    expect(find.text('DIVIDEN BTC'), findsOneWidget);
     expect(find.text('Jual'), findsWidgets);
     expect(
       tester

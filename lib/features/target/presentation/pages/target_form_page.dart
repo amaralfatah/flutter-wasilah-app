@@ -102,7 +102,7 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           AppSelectField<AssetCategory>(
             label: l10n.commonCategoryLabel,

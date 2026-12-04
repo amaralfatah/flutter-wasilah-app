@@ -101,7 +101,15 @@ final dailySeriesProvider = FutureProvider<DailySeries>((ref) async {
     }
     final trades = assetTxs.where((tx) => tx.type != TxType.dividend).toList()
       ..sort(compareTx);
-    final currency = trades.lastOrNull?.priceCurrency.trim().toUpperCase();
+    // Close pasar berada dalam mata uang quote (BTC-USD = USD), sama dengan
+    // yang dipakai nilai langsung; mata uang transaksi hanya cadangan dan
+    // untuk harga dari transaksi/manual.
+    final quoteCurrency = symbol == null
+        ? null
+        : (await market.getCachedQuote(symbol))?.currency.trim().toUpperCase();
+    final currency = (quoteCurrency?.isNotEmpty ?? false)
+        ? quoteCurrency
+        : trades.lastOrNull?.priceCurrency.trim().toUpperCase();
     final fxSymbol = currency == null || currency.isEmpty || currency == 'IDR'
         ? null
         : fxSymbolOf(currency);

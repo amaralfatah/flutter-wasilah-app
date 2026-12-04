@@ -367,7 +367,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardCapitalLabel => 'Invested';
 
   @override
-  String get dashboardProfitLossLabel => 'P&L';
+  String get dashboardProfitLossLabel => 'Breakdown';
 
   @override
   String get assetTableCodeHeader => 'Code';
@@ -572,10 +572,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartRange1Y => '1Y';
 
   @override
-  String get chartRange3Y => '3Y';
-
-  @override
-  String get chartRange5Y => '5Y';
+  String get chartRangeAll => 'All';
 
   @override
   String get chartPeriodToday => 'Today';
@@ -593,13 +590,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartPeriodYearToDate => 'Year to Date';
 
   @override
+  String get chartPeriodAll => 'All time';
+
+  @override
   String get chartPeriodPastYear => 'Past Year';
-
-  @override
-  String get chartPeriodPastThreeYears => 'Past 3 Years';
-
-  @override
-  String get chartPeriodPastFiveYears => 'Past 5 Years';
 
   @override
   String get avgBuyPriceLabel => 'Average buy price';
@@ -828,7 +822,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txDateFuture => 'The date and time cannot be in the future.';
 
   @override
+  String get txSemanticsPrice => 'price';
+
+  @override
   String get txSectionTitle => 'Transactions';
+
+  @override
+  String get txTableActionHeader => 'Action';
+
+  @override
+  String get txTableAmountHeader => 'Amount';
+
+  @override
+  String get txTablePriceHeader => 'Price';
+
+  @override
+  String get txTableDateHeader => 'Date';
 
   @override
   String get txEmptyMessage => 'No transactions for this asset yet.';
@@ -1107,27 +1116,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showBalanceTooltip => 'Show balance';
 
   @override
-  String get dayChangeLabel => '24h';
-
-  @override
-  String get portfolioRange24H => '24H';
-
-  @override
-  String get portfolioRange7D => '7D';
-
-  @override
-  String get portfolioRange30D => '30D';
-
-  @override
-  String get portfolioRange90D => '90D';
-
-  @override
-  String get portfolioRange1Y => '1Y';
-
-  @override
-  String get portfolioRangeAll => 'ALL';
-
-  @override
   String get chartIncompleteCaption => 'Data incomplete';
 
   @override
@@ -1148,6 +1136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pnlTotalLabel => 'Total';
+
+  @override
+  String get pnlCashLabel => 'Cash';
 
   @override
   String get pnlCapitalLabel => 'Cost';
@@ -1217,6 +1208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comparisonDividendNote =>
       'Dividends are not counted for the benchmarks, because IHSG and S&P 500 only track prices.';
+
+  @override
+  String get comparisonInfoTooltip => 'About these figures';
 
   @override
   String get comparisonIncompleteNote =>

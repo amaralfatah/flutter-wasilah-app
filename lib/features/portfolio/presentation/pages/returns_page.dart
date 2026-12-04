@@ -48,16 +48,18 @@ class _ReturnsPageState extends ConsumerState<ReturnsPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: Row(
                   children: [
                     ChoiceChip(
+                      visualDensity: VisualDensity.standard,
                       label: Text(l10n.historyMonthlyLabel),
                       selected: !_yearly,
                       onSelected: (_) => setState(() => _yearly = false),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     ChoiceChip(
+                      visualDensity: VisualDensity.standard,
                       label: Text(l10n.historyYearlyLabel),
                       selected: _yearly,
                       onSelected: (_) => setState(() => _yearly = true),
@@ -103,7 +105,7 @@ class _ReturnsLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
+        horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
       child: Row(

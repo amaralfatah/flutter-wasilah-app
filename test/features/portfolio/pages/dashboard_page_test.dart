@@ -47,6 +47,8 @@ const _pnl = TotalPnl(
   realized: 2750000,
   dividends: 1500000,
   totalBought: 110000000,
+  cash: 20000000,
+  costHeld: 90000000,
 );
 
 final _chart = PortfolioChartData(
@@ -65,6 +67,11 @@ Future<SharedPreferences> _pump(
   DayChange? dayChange = (amount: 1230000, percent: 0.99),
   PortfolioChartData? chart,
   List<ComparisonRow>? comparison,
+  RangeReturn? rangeReturn = const RangeReturn(
+    amount: -500000,
+    percent: -0.9,
+    series: [],
+  ),
 }) async {
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
@@ -102,6 +109,9 @@ Future<SharedPreferences> _pump(
         totalPnlProvider.overrideWith((ref) async => pnl),
         benchmarkComparisonProvider.overrideWith((ref) async => comparison),
         dayChangeProvider.overrideWithValue(dayChange),
+        portfolioRangeReturnProvider.overrideWith(
+          (ref, range) async => rangeReturn,
+        ),
         portfolioChartProvider.overrideWith(
           (ref, range) async => chart ?? _chart,
         ),
@@ -137,16 +147,18 @@ void main() {
     _position('b', 'BBRI', 9800000, cost: 10000000),
   ]);
 
-  testWidgets('shows value, 24h change, ranges and the returns link', (
+  testWidgets('shows value, range change, ranges and the returns link', (
     tester,
   ) async {
     await _pump(tester, summary: summary);
 
     expect(find.text('Nilai portofolio'), findsOneWidget);
     expect(find.text('Rp55.000.000'), findsOneWidget);
-    expect(find.text('+Rp1.230.000 (+0,99%)'), findsOneWidget);
-    expect(find.text('24 jam'), findsOneWidget);
-    for (final label in ['24H', '7D', '30D', '90D', '1Y', 'ALL']) {
+    // Rentang awal 1M: untung/rugi disesuaikan arus modal, bukan 24 jam.
+    expect(find.text('-Rp500.000 (-0,90%)'), findsOneWidget);
+    expect(find.text('1 bulan terakhir'), findsOneWidget);
+    expect(find.text('24 jam'), findsNothing);
+    for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('Lihat return'), findsOneWidget);
@@ -154,6 +166,32 @@ void main() {
     expect(find.text('Target alokasi'), findsNothing);
     expect(find.text('Belum ada target alokasi'), findsNothing);
     expect(find.textContaining('Terbaik'), findsNothing);
+  });
+
+  testWidgets('change line follows the selected range', (tester) async {
+    await _pump(tester, summary: summary);
+
+    final labels = {
+      '1D': 'Hari ini',
+      '1W': '1 minggu terakhir',
+      '1M': '1 bulan terakhir',
+      '3M': '3 bulan terakhir',
+      'YTD': 'Sejak awal tahun',
+      '1Y': '1 tahun terakhir',
+      'All': 'Sepanjang waktu',
+    };
+    for (final entry in labels.entries) {
+      await tester.tap(find.text(entry.key));
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget, reason: entry.key);
+      expect(
+        find.text(
+          entry.key == '1D' ? '+Rp1.230.000 (+0,99%)' : '-Rp500.000 (-0,90%)',
+        ),
+        findsOneWidget,
+        reason: entry.key,
+      );
+    }
   });
 
   testWidgets('hides the market comparison card without a purchase', (
@@ -227,7 +265,7 @@ void main() {
 
     expect(find.text('Rp55.000.000'), findsNothing);
     expect(find.text(maskedBalance), findsWidgets);
-    expect(find.textContaining('+0,99%'), findsOneWidget);
+    expect(find.textContaining('-0,90%'), findsOneWidget);
     expect(preferences.getBool('hide_balance'), isTrue);
 
     await tester.tap(find.byTooltip('Tampilkan saldo'));
@@ -255,25 +293,28 @@ void main() {
     expect(find.text('Data belum lengkap'), findsOneWidget);
   });
 
-  group('total profit/loss card', () {
-    testWidgets('shows all rows of the profit/loss section', (
+  group('breakdown card', () {
+    testWidgets('shows all rows of the breakdown section', (
       tester,
     ) async {
       await _pump(tester, summary: summary);
 
+      expect(find.text('Kas'), findsOneWidget);
+      expect(find.text('Rp20.000.000'), findsOneWidget);
       expect(find.text('Modal'), findsOneWidget);
-      expect(find.text('Rp110.000.000'), findsOneWidget);
+      expect(find.text('Rp90.000.000'), findsOneWidget);
       expect(find.text('Belum terealisasi'), findsOneWidget);
-      expect(find.text('+Rp11.200.000'), findsOneWidget);
+      expect(find.text('+Rp11.200.000 (+12,44%)'), findsOneWidget);
       expect(find.text('Terealisasi'), findsOneWidget);
       expect(find.text('+Rp2.750.000'), findsOneWidget);
-      expect(find.text('Untung/rugi'), findsWidgets);
-      expect(find.text('+Rp15.450.000 (+14,05%)'), findsOneWidget);
+      expect(find.text('Rincian'), findsWidgets);
+      // Total = Kas + Modal + Belum terealisasi = nilai portofolio.
+      expect(find.text('Rp121.200.000'), findsOneWidget);
       expect(find.text('Dividen'), findsOneWidget);
       expect(find.text('+Rp1.500.000'), findsOneWidget);
     });
 
-    testWidgets('hides zero rows and an unrealized row equal to the total', (
+    testWidgets('hides zero rows but always keeps the unrealized row', (
       tester,
     ) async {
       await _pump(
@@ -284,15 +325,19 @@ void main() {
           realized: 0,
           dividends: 0,
           totalBought: 50000000,
+          costHeld: 50000000,
         ),
       );
 
+      expect(find.text('Kas'), findsNothing);
       expect(find.text('Modal'), findsOneWidget);
-      expect(find.text('Belum terealisasi'), findsNothing);
+      expect(find.text('Belum terealisasi'), findsOneWidget);
       expect(find.text('Terealisasi'), findsNothing);
       expect(find.text('Dividen'), findsNothing);
       expect(find.text('Rp0'), findsNothing);
-      expect(find.textContaining('+Rp5.000.000'), findsOneWidget);
+      expect(find.text('+Rp5.000.000 (+10,00%)'), findsOneWidget);
+      // Header dan baris Total sama: keduanya nilai portofolio.
+      expect(find.text('Rp55.000.000'), findsNWidgets(2));
     });
 
     testWidgets('shows the unrealized row when it differs from the total', (
@@ -321,9 +366,10 @@ void main() {
       await tester.tap(find.byTooltip('Sembunyikan saldo'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Rp110.000.000'), findsNothing);
-      expect(find.text('+Rp11.200.000'), findsNothing);
-      expect(find.text('$maskedBalance (+14,05%)'), findsOneWidget);
+      expect(find.text('Rp90.000.000'), findsNothing);
+      expect(find.text('Rp20.000.000'), findsNothing);
+      expect(find.text('Rp121.200.000'), findsNothing);
+      expect(find.text('$maskedBalance (+12,44%)'), findsOneWidget);
     });
 
     testWidgets('shows only the title and link without purchases', (
@@ -398,6 +444,6 @@ void main() {
     );
 
     expect(find.text('Nilai portofolio'), findsOneWidget);
-    expect(find.text('Untung/rugi'), findsWidgets);
+    expect(find.text('Rincian'), findsWidgets);
   });
 }
