@@ -50,7 +50,7 @@ class BackupSection extends ConsumerWidget {
           SettingsTile(
             icon: Icons.sync,
             title: l10n.autoBackupLabel,
-            trailing: Switch(
+            trailing: SettingsSwitch(
               value: state.autoBackupEnabled,
               onChanged: controller.setAutoBackupEnabled,
             ),

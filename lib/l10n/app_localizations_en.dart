@@ -39,7 +39,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get settingsDarkMode => 'Dark Mode';
+  String get settingsDarkMode => 'Theme';
 
   @override
   String get settingsLanguageLabel => 'Language';

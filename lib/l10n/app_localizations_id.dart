@@ -39,7 +39,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get themeDark => 'Gelap';
 
   @override
-  String get settingsDarkMode => 'Mode Gelap';
+  String get settingsDarkMode => 'Tema';
 
   @override
   String get settingsLanguageLabel => 'Bahasa';

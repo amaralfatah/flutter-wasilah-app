@@ -61,10 +61,10 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.price_check,
+            icon: Icons.event_repeat,
             title: l10n.autoRecordMarketValuesLabel,
             subtitle: l10n.autoRecordMarketValuesSubtitle,
-            trailing: Switch(
+            trailing: SettingsSwitch(
               value: autoRecord,
               onChanged: (enabled) =>
                   unawaited(autoRecordController.setEnabled(enabled: enabled)),
@@ -78,7 +78,7 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.visibility_off_outlined,
             title: l10n.hideSmallHoldingsLabel,
             subtitle: l10n.hideSmallHoldingsSubtitle,
-            trailing: Switch(
+            trailing: SettingsSwitch(
               value: hideSmall,
               onChanged: (enabled) =>
                   unawaited(hideSmallController.setEnabled(enabled: enabled)),

@@ -158,10 +158,10 @@ abstract class AppLocalizations {
   /// **'Gelap'**
   String get themeDark;
 
-  /// Label toggle mode gelap
+  /// Label baris pilihan tema (sistem/terang/gelap)
   ///
   /// In id, this message translates to:
-  /// **'Mode Gelap'**
+  /// **'Tema'**
   String get settingsDarkMode;
 
   /// Label baris pemilih bahasa
