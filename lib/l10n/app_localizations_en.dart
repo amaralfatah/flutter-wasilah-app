@@ -831,13 +831,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txTableActionHeader => 'Action';
 
   @override
-  String get txTableAmountHeader => 'Amount';
+  String get txTableQuantityHeader => 'Qty';
 
   @override
   String get txTablePriceHeader => 'Price';
 
   @override
   String get txTableDateHeader => 'Date';
+
+  @override
+  String get txTableTotalHeader => 'Total';
+
+  @override
+  String get txSemanticsQuantity => 'quantity';
+
+  @override
+  String get txSemanticsTotal => 'total';
 
   @override
   String get txEmptyMessage => 'No transactions for this asset yet.';

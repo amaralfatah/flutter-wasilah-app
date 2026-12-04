@@ -1588,11 +1588,11 @@ abstract class AppLocalizations {
   /// **'Aksi'**
   String get txTableActionHeader;
 
-  /// Judul kolom nominal di riwayat transaksi
+  /// Judul kolom jumlah unit di riwayat transaksi
   ///
   /// In id, this message translates to:
-  /// **'Nominal'**
-  String get txTableAmountHeader;
+  /// **'Jumlah'**
+  String get txTableQuantityHeader;
 
   /// Judul kolom harga di riwayat transaksi
   ///
@@ -1605,6 +1605,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tanggal'**
   String get txTableDateHeader;
+
+  /// Judul kolom total uang di riwayat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get txTableTotalHeader;
+
+  /// Kata jumlah untuk pembaca layar di baris transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'jumlah'**
+  String get txSemanticsQuantity;
+
+  /// Kata total untuk pembaca layar di baris transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'total'**
+  String get txSemanticsTotal;
 
   /// Daftar transaksi kosong
   ///

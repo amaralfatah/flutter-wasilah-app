@@ -833,13 +833,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get txTableActionHeader => 'Aksi';
 
   @override
-  String get txTableAmountHeader => 'Nominal';
+  String get txTableQuantityHeader => 'Jumlah';
 
   @override
   String get txTablePriceHeader => 'Harga';
 
   @override
   String get txTableDateHeader => 'Tanggal';
+
+  @override
+  String get txTableTotalHeader => 'Total';
+
+  @override
+  String get txSemanticsQuantity => 'jumlah';
+
+  @override
+  String get txSemanticsTotal => 'total';
 
   @override
   String get txEmptyMessage => 'Belum ada transaksi untuk aset ini.';

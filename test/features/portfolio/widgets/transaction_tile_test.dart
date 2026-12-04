@@ -120,11 +120,13 @@ void main() {
 
     expect(find.text('AKSI'), findsOneWidget);
     expect(find.text('TANGGAL'), findsOneWidget);
+    expect(find.text('JUMLAH'), findsOneWidget);
+    expect(find.text('TOTAL'), findsOneWidget);
     expect(find.text('SETOR IDR'), findsNWidgets(2));
     expect(find.text('27 Nov 2026'), findsOneWidget);
   });
 
-  testWidgets('shows type, total, price, date and note', (
+  testWidgets('shows type, date, quantity, price and total', (
     tester,
   ) async {
     await _pump(tester, [
@@ -142,7 +144,9 @@ void main() {
     expect(find.text('3 Mei 2026'), findsOneWidget);
     expect(find.text('150.000'), findsOneWidget);
     expect(find.text('300.000'), findsOneWidget);
-    expect(find.text('DCA Mei'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    // Catatan tidak tampil di tabel; dibaca di form ubah.
+    expect(find.text('DCA Mei'), findsNothing);
   });
 
   testWidgets('tapping a tile reports the transaction', (tester) async {
