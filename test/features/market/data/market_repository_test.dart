@@ -12,6 +12,8 @@ import 'package:sararia_portfolio/features/market/data/models/market_quote.dart'
 import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/market/data/yahoo_finance_client.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show DayPrice;
 
 YahooFinanceClient _clientReturning(
   Future<({MarketQuote quote, PriceSeries series})> Function(
@@ -253,6 +255,13 @@ class _FakeYahooFinanceClient implements YahooFinanceClient {
   ) {
     return _handler(symbol, range);
   }
+
+  @override
+  Future<({String currency, List<DayPrice> prices})> fetchDaily(
+    String symbol, {
+    required DateTime from,
+    required DateTime to,
+  }) => throw UnimplementedError();
 
   @override
   Future<List<MarketSearchResult>> search(String query) async => const [];

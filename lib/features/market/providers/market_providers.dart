@@ -11,6 +11,8 @@ import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/market/data/yahoo_finance_client.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show DayPrice;
 
 final httpClientProvider = Provider<http.Client>((ref) {
   final client = http.Client();
@@ -104,3 +106,16 @@ priceChartProvider = FutureProvider.autoDispose.family<PriceSeries, ChartArgs>((
   final repository = ref.watch(marketRepositoryProvider);
   return repository.getChart(args.symbol, args.range);
 });
+
+typedef DailyClosesArgs = ({String symbol, DateTime from});
+
+/// Harga penutupan harian dari `from` sampai kemarin (cache + celah dari
+/// Yahoo). Titik hari ini tidak termasuk; pakai [marketQuoteProvider].
+/// Tahan offline: gagal fetch mengembalikan isi cache.
+final AutoDisposeFutureProviderFamily<List<DayPrice>, DailyClosesArgs>
+dailyClosesProvider = FutureProvider.autoDispose
+    .family<List<DayPrice>, DailyClosesArgs>((ref, args) {
+      return ref
+          .watch(marketRepositoryProvider)
+          .getDailyCloses(args.symbol, from: args.from);
+    });

@@ -8,6 +8,8 @@ import 'package:sararia_portfolio/features/market/data/models/market_quote.dart'
 import 'package:sararia_portfolio/features/market/data/models/market_search_result.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show DayPrice;
 
 /// Klien untuk endpoint chart Yahoo Finance yang tidak resmi. Seluruh
 /// akses ke Yahoo terkurung di sini supaya gampang diganti bila endpoint
@@ -119,6 +121,94 @@ class YahooFinanceClient {
     );
 
     return (quote: quote, series: series);
+  }
+
+  /// Harga penutupan harian [symbol] dari [from] sampai [to] (interval 1d).
+  /// Tiap titik diberi tanggal lokal bursa (yyyymmdd) dari `meta.gmtoffset`,
+  /// bukan tanggal UTC. Titik tanpa close dibuang; harga dalam satuan
+  /// mayor. Bentuk response yang tak terduga menjadi
+  /// [MarketDataUnavailableException].
+  Future<({String currency, List<DayPrice> prices})> fetchDaily(
+    String symbol, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    // Penyangga sehari di kedua sisi: tanggal lokal bursa bisa selisih
+    // sehari dari UTC.
+    final start = DateTime.utc(from.year, from.month, from.day - 1);
+    final end = DateTime.utc(to.year, to.month, to.day + 2);
+    final uri = Uri.parse('$_baseUrl/${Uri.encodeComponent(symbol)}').replace(
+      queryParameters: {
+        'interval': '1d',
+        'period1': (start.millisecondsSinceEpoch ~/ 1000).toString(),
+        'period2': (end.millisecondsSinceEpoch ~/ 1000).toString(),
+      },
+    );
+
+    final http.Response response;
+    try {
+      response = await _httpClient
+          .get(uri, headers: {'User-Agent': _userAgent})
+          .timeout(_timeout);
+    } on Exception catch (_) {
+      throw const MarketDataUnavailableException();
+    }
+    if (response.statusCode == HttpStatus.notFound) {
+      throw const MarketSymbolNotFoundException();
+    }
+    if (response.statusCode != HttpStatus.ok) {
+      throw const MarketDataUnavailableException();
+    }
+
+    final Object? body;
+    try {
+      body = jsonDecode(response.body);
+    } on FormatException {
+      throw const MarketDataUnavailableException();
+    }
+    final chart = _mapOf(_mapOf(body)?['chart']);
+    if (chart == null) {
+      throw const MarketDataUnavailableException();
+    }
+    if (chart['error'] != null) {
+      throw const MarketSymbolNotFoundException();
+    }
+    final results = chart['result'];
+    if (results == null || (results is List && results.isEmpty)) {
+      throw const MarketSymbolNotFoundException();
+    }
+    final result = results is List ? _mapOf(results.first) : null;
+    final meta = _mapOf(result?['meta']);
+    if (result == null || meta == null) {
+      throw const MarketDataUnavailableException();
+    }
+
+    final unit = majorCurrencyUnitOf(_currencyOf(symbol, meta['currency']));
+    final offset = _doubleOf(meta['gmtoffset'])?.toInt() ?? 0;
+
+    final timestamps = result['timestamp'];
+    final quoteList = _mapOf(result['indicators'])?['quote'];
+    final closes = quoteList is List && quoteList.isNotEmpty
+        ? (_mapOf(quoteList.first)?['close'])
+        : null;
+    final prices = <DayPrice>[];
+    if (timestamps is List && closes is List) {
+      for (var i = 0; i < timestamps.length && i < closes.length; i++) {
+        final close = _doubleOf(closes[i]);
+        final time = _dateTimeOf(timestamps[i]);
+        if (close == null || time == null) {
+          continue;
+        }
+        final local = time.toUtc().add(Duration(seconds: offset));
+        prices.add(
+          DayPrice(
+            local.year * 10000 + local.month * 100 + local.day,
+            close / unit.divisor,
+          ),
+        );
+      }
+    }
+    return (currency: unit.currency, prices: prices);
   }
 
   /// Cari saham dan kripto lewat endpoint pencarian Yahoo. Hasil selain

@@ -7,6 +7,8 @@ import 'package:sararia_portfolio/features/market/data/models/market_quote.dart'
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show DayPrice;
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 
 import '../../../helpers/mock_portfolio_repository.dart';
@@ -155,6 +157,12 @@ class _FakeMarketRepository implements MarketRepository {
 
   /// Simbol yang [getQuote]-nya jatuh ke cache (`isStale: true`).
   final Set<String> staleSymbols = {};
+
+  @override
+  Future<List<DayPrice>> getDailyCloses(
+    String symbol, {
+    required DateTime from,
+  }) async => const [];
 
   @override
   Future<MarketQuote?> getCachedQuote(String symbol) async => cached[symbol];
