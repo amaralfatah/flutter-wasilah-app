@@ -33,6 +33,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get themeSystem => 'Sistem';
 
   @override
+  String get languageSystem => 'Sistem';
+
+  @override
   String get themeLight => 'Terang';
 
   @override
@@ -106,13 +109,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonDeleteHistoryMessage =>
-      'Entri histori bulan ini akan dihapus.';
+      'Catatan bulan ini akan dihapus dari histori.';
 
   @override
   String get commonHistoryDeletedMessage => 'Histori dihapus.';
 
   @override
-  String get commonDeleteHistoryFailedMessage => 'Gagal menghapus histori.';
+  String get commonDeleteHistoryFailedMessage =>
+      'Histori belum berhasil dihapus. Coba lagi.';
 
   @override
   String get commonEmptyHistoryTitle => 'Belum ada histori';
@@ -139,7 +143,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noteFieldLabel => 'Catatan';
 
   @override
-  String get previewLabel => 'Preview';
+  String get previewLabel => 'Pratinjau';
 
   @override
   String get addedValueLabel => 'Tambahan nilai';
@@ -166,21 +170,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyTitle => 'Histori';
 
   @override
-  String get historyTwrSinceStartLabel => 'Return sejak awal';
-
-  @override
-  String historyTwrYearLabel(String year) {
-    return 'Return $year';
-  }
-
-  @override
-  String get historyTwrAnnualizedLabel => 'Per tahun';
-
-  @override
-  String get historyTwrCaption =>
-      'Time-weighted return: tidak terpengaruh setoran, mengukur hasil strategi';
-
-  @override
   String get emptyHistoryMessage =>
       'Histori muncul setelah nilai aset dicatat.';
 
@@ -188,10 +177,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get allFilterLabel => 'Semua';
 
   @override
-  String get noFilteredDataTitle => 'Tidak ada data pada filter ini';
+  String get noFilteredDataTitle => 'Belum ada data untuk filter ini';
 
   @override
-  String get noFilteredDataMessage => 'Pilih tahun lain.';
+  String get noFilteredDataMessage => 'Coba pilih tahun lain.';
 
   @override
   String get initialDataLabel => 'Data awal';
@@ -216,12 +205,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String recordMarketValuesMessage(int count, String month) {
-    return 'Nilai $count aset dari harga pasar terkini dicatat ke histori $month. Nilai bulan itu untuk aset tersebut diganti; modal, jumlah unit, dan catatan tetap.';
+    return 'Aplikasi akan mencatat harga pasar terkini $count aset ke histori $month. Nilai aset itu di bulan tersebut diganti; modal, jumlah unit, dan catatan tidak berubah.';
   }
 
   @override
   String recordMarketValuesStaleExcluded(int count) {
-    return '$count aset belum punya harga terkini (offline atau gagal dimuat) sehingga tidak dicatat.';
+    return '$count aset belum punya harga terkini (offline atau gagal dimuat), jadi tidak dicatat.';
   }
 
   @override
@@ -276,14 +265,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get deleteTargetButton => 'Hapus target';
 
   @override
-  String get targetPercentageRequired => 'Target alokasi wajib diisi.';
+  String get targetPercentageRequired => 'Target alokasi belum diisi.';
 
   @override
-  String get targetPercentageInvalid => 'Target alokasi tidak valid.';
+  String get targetPercentageInvalid =>
+      'Isi target alokasi dengan angka saja, tanpa huruf.';
 
   @override
-  String get targetPercentageRange =>
-      'Target alokasi harus di antara 0 sampai 100%.';
+  String get targetPercentageRange => 'Isi target alokasi antara 0 dan 100%.';
 
   @override
   String get targetSaveFailedMessage =>
@@ -309,7 +298,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get restoreTitle => 'Pulihkan dari backup';
 
   @override
-  String get backupListLoadFailedTitle => 'Daftar backup gagal dimuat';
+  String get backupListLoadFailedTitle => 'Daftar backup belum bisa dimuat';
 
   @override
   String get emptyBackupTitle => 'Belum ada backup';
@@ -322,7 +311,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String restoreDataMessage(String date) {
-    return 'Data portofolio saat ini akan diganti dengan backup $date. Tindakan ini tidak dapat dibatalkan.';
+    return 'Data portofolio Anda saat ini akan diganti dengan backup $date. Langkah ini tidak bisa dibatalkan.';
   }
 
   @override
@@ -332,7 +321,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get restoreSuccessMessage => 'Data berhasil dipulihkan.';
 
   @override
-  String get restoreFailedMessage => 'Pemulihan gagal. Coba lagi.';
+  String get restoreFailedMessage =>
+      'Data belum bisa dipulihkan. Coba lagi, atau pilih backup lain.';
 
   @override
   String get assetNotFoundFormMessage => 'Aset tidak ditemukan.';
@@ -347,13 +337,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get assetNameLabel => 'Nama aset';
 
   @override
-  String get assetNameRequired => 'Nama aset wajib diisi.';
+  String get assetNameRequired => 'Nama aset belum diisi.';
 
   @override
   String get assetCodeLabel => 'Kode aset';
 
   @override
-  String get assetCodeRequired => 'Kode aset wajib diisi.';
+  String get assetCodeRequired => 'Kode aset belum diisi.';
 
   @override
   String get totalCostOptionalHelper =>
@@ -412,7 +402,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get toleranceRuleExplanation =>
-      'Mengikuti aturan 5/25: penyesuaian baru diperlukan saat alokasi melewati 5 poin persen atau 25% dari target, mana yang lebih kecil.';
+      'Aturan 5/25: alokasi dianggap melenceng jika selisihnya lebih dari 5 poin persen atau 25% dari target, mana yang lebih kecil.';
 
   @override
   String get addAssetTooltip => 'Tambah aset';
@@ -432,7 +422,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get connectGoogleMessage =>
-      'Hubungkan akun Google untuk mem-backup data portofolio Anda.';
+      'Hubungkan akun Google supaya data portofolio Anda bisa di-backup.';
 
   @override
   String get connectGoogleButton => 'Hubungkan akun Google';
@@ -468,7 +458,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get confirmBackupMessage =>
-      'Salinan data portofolio saat ini akan diunggah ke Google Drive dan menghitung ulang jadwal backup otomatis berikutnya.';
+      'Data portofolio Anda akan disalin ke Google Drive. Jadwal backup otomatis berikutnya dihitung ulang dari sekarang.';
 
   @override
   String get backupLabel => 'Backup';
@@ -481,20 +471,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Backup otomatis akan berhenti dan aplikasi tidak lagi punya akses ke Google Drive. Data di perangkat dan backup yang sudah ada tidak dihapus.';
 
   @override
-  String get connectFailedMessage => 'Gagal menghubungkan akun Google.';
+  String get connectFailedMessage =>
+      'Akun Google belum bisa dihubungkan. Coba lagi.';
 
   @override
-  String get backupFailedMessage => 'Backup gagal. Coba lagi nanti.';
+  String get backupFailedMessage => 'Backup belum berhasil. Coba lagi nanti.';
 
   @override
-  String get googleNotConnectedMessage => 'Akun Google belum terhubung.';
+  String get googleNotConnectedMessage => 'Hubungkan akun Google Anda dulu.';
 
   @override
   String get googleAuthorizationRequiredMessage =>
-      'Otorisasi Google Drive dibutuhkan.';
+      'Izinkan aplikasi mengakses Google Drive Anda, lalu coba lagi.';
 
   @override
-  String get invalidBackupFileMessage => 'File backup tidak valid.';
+  String get invalidBackupFileMessage =>
+      'File ini tidak bisa dipakai sebagai backup. Pilih backup lain.';
 
   @override
   String get autoBackupFailedMessage =>
@@ -519,11 +511,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get emptyAssetsDashboardMessage =>
-      'Catat nilai aset pertama untuk melihat ringkasan.';
+      'Catat nilai aset pertama Anda untuk melihat ringkasan.';
 
   @override
   String get noTargetsCardMessage =>
-      'Buat target alokasi dulu agar progres portofolio bisa dihitung dengan benar.';
+      'Buat target alokasi dulu, supaya progres portofolio Anda bisa dihitung.';
 
   @override
   String get mainAssetsTitle => 'Aset utama';
@@ -549,10 +541,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashboardCapitalLabel => 'Investasi';
 
   @override
-  String get dashboardAssetCountLabel => 'Jumlah Aset';
+  String get dashboardAssetCountLabel => 'Jumlah aset';
 
   @override
-  String get dashboardProfitLossLabel => 'P&L';
+  String get dashboardProfitLossLabel => 'Untung/rugi';
 
   @override
   String get dashboardViewHistoryLabel => 'Lihat histori';
@@ -587,7 +579,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get assetTableUpdatedHeader => 'Diperbarui';
 
   @override
-  String get assetTableCurrentPriceHeader => 'Harga Kini';
+  String get assetTableCurrentPriceHeader => 'Harga kini';
 
   @override
   String get assetTableProfitLossHeader => 'U/R';
@@ -636,7 +628,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get targetProgressDefaultLabel => 'Target Alokasi';
+  String get targetProgressDefaultLabel => 'Target alokasi';
 
   @override
   String get targetProgressDefaultSubtitle => 'Alokasi portofolio ideal';
@@ -662,7 +654,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String categoryDonutCategoryCount(int count) {
-    return '$count Kategori';
+    return '$count kategori';
   }
 
   @override
@@ -715,7 +707,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyTableChangeHeader => 'Perubahan';
 
   @override
-  String get historyReturnSectionTitle => 'Return Portofolio';
+  String get historyReturnSectionTitle => 'Perubahan nilai';
 
   @override
   String historySinceLabel(String date) {
@@ -734,7 +726,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get holdingDetailTitle => 'Detail aset';
 
   @override
-  String get chartRange6M => '6B';
+  String get chartRange6M => '6M';
 
   @override
   String get historyMonthlyLabel => 'Bulanan';
@@ -746,23 +738,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyPortfolioLegend => 'Portofolio';
 
   @override
+  String get historyReturnSinceStart => 'Sejak awal';
+
+  @override
   String get viewAllShortLabel => 'Lihat semua';
 
   @override
   String get sectionHeaderInfoTooltip => 'Info';
 
   @override
-  String get appErrorDefaultTitle => 'Data belum dapat dimuat.';
+  String get appErrorDefaultTitle => 'Data belum bisa dimuat.';
 
   @override
   String get appErrorDefaultMessage =>
-      'Terjadi kesalahan saat membaca data. Coba lagi.';
+      'Ada masalah saat membuka data Anda. Coba lagi.';
 
   @override
   String get appErrorRetryButtonLabel => 'Coba lagi';
 
   @override
-  String get marketPriceTitle => 'Harga Pasar';
+  String get marketPriceTitle => 'Harga pasar';
 
   @override
   String get marketSymbolLabel => 'Simbol Yahoo Finance (opsional)';
@@ -794,31 +789,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Harga belum bisa dimuat. Tarik untuk coba lagi.';
 
   @override
-  String get marketChartEmpty => 'Data chart belum tersedia.';
+  String get marketChartEmpty => 'Grafik belum tersedia.';
 
   @override
-  String get marketStatsTitle => 'Data Perdagangan';
+  String get marketStatsTitle => 'Data perdagangan';
 
   @override
-  String get statPrevClose => 'Penutupan Sebelumnya';
+  String get statPrevClose => 'Penutupan sebelumnya';
 
   @override
-  String get statDayHigh => 'Tertinggi Hari Ini';
+  String get statDayHigh => 'Tertinggi hari ini';
 
   @override
-  String get statDayLow => 'Terendah Hari Ini';
+  String get statDayLow => 'Terendah hari ini';
 
   @override
   String get statVolume => 'Volume';
 
   @override
-  String get statFiftyTwoWeekHigh => 'Tertinggi 52 Minggu';
+  String get statFiftyTwoWeekHigh => 'Tertinggi 52 minggu';
 
   @override
-  String get statFiftyTwoWeekLow => 'Terendah 52 Minggu';
+  String get statFiftyTwoWeekLow => 'Terendah 52 minggu';
 
   @override
-  String get editAssetButton => 'Edit Aset';
+  String get editAssetButton => 'Edit aset';
 
   @override
   String get chartRange1D => '1D';
@@ -827,46 +822,46 @@ class AppLocalizationsId extends AppLocalizations {
   String get chartRange1W => '1W';
 
   @override
-  String get chartRange1M => '1B';
+  String get chartRange1M => '1M';
 
   @override
-  String get chartRange3M => '3B';
+  String get chartRange3M => '3M';
 
   @override
   String get chartRangeYTD => 'YTD';
 
   @override
-  String get chartRange1Y => '1T';
+  String get chartRange1Y => '1Y';
 
   @override
-  String get chartRange3Y => '3T';
+  String get chartRange3Y => '3Y';
 
   @override
-  String get chartRange5Y => '5T';
+  String get chartRange5Y => '5Y';
 
   @override
-  String get chartPeriodToday => 'Hari Ini';
+  String get chartPeriodToday => 'Hari ini';
 
   @override
-  String get chartPeriodPastWeek => '1 Minggu Terakhir';
+  String get chartPeriodPastWeek => '1 minggu terakhir';
 
   @override
-  String get chartPeriodPastMonth => '1 Bulan Terakhir';
+  String get chartPeriodPastMonth => '1 bulan terakhir';
 
   @override
-  String get chartPeriodPastThreeMonths => '3 Bulan Terakhir';
+  String get chartPeriodPastThreeMonths => '3 bulan terakhir';
 
   @override
-  String get chartPeriodYearToDate => 'Sejak Awal Tahun';
+  String get chartPeriodYearToDate => 'Sejak awal tahun';
 
   @override
-  String get chartPeriodPastYear => '1 Tahun Terakhir';
+  String get chartPeriodPastYear => '1 tahun terakhir';
 
   @override
-  String get chartPeriodPastThreeYears => '3 Tahun Terakhir';
+  String get chartPeriodPastThreeYears => '3 tahun terakhir';
 
   @override
-  String get chartPeriodPastFiveYears => '5 Tahun Terakhir';
+  String get chartPeriodPastFiveYears => '5 tahun terakhir';
 
   @override
   String get avgBuyPriceLabel => 'Harga rata-rata beli';
@@ -952,7 +947,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get manualValueRequiredHelper =>
-      'Harga pasar hanya untuk bulan ini; isi nilai bulan yang dipilih.';
+      'Harga pasar hanya berlaku untuk bulan ini. Isi nilai untuk bulan yang Anda pilih.';
 
   @override
   String get manualValueRequiredMessage =>
@@ -976,7 +971,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Isi minimal salah satu: jumlah unit, harga beli, modal, atau nilai.';
 
   @override
-  String get invalidNumberMessage => 'Angka tidak valid.';
+  String get invalidNumberMessage => 'Isi angka saja, tanpa huruf.';
 
   @override
   String get valueUnresolvedMessage =>
@@ -1004,19 +999,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get categoryOther => 'Lainnya';
 
   @override
-  String get valueRequiredMessage => 'Nilai aset wajib diisi.';
+  String get valueRequiredMessage => 'Nilai aset belum diisi.';
 
   @override
-  String get valueInvalidMessage => 'Nilai aset tidak valid.';
+  String get valueInvalidMessage =>
+      'Isi nilai aset dengan angka saja, tanpa huruf.';
 
   @override
   String get valueNegativeMessage => 'Nilai aset tidak boleh kurang dari nol.';
 
   @override
-  String get assetRequiredMessage => 'Aset wajib dipilih.';
+  String get assetRequiredMessage => 'Anda belum memilih aset.';
 
   @override
-  String get dateRequiredMessage => 'Tanggal wajib dipilih.';
+  String get dateRequiredMessage => 'Anda belum memilih tanggal.';
 
   @override
   String noteTooLongMessage(int max) {
@@ -1081,7 +1077,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateValueIntro =>
-      'Isi kondisi aset per tanggal catat. Untuk pembelian baru, pakai Catat beli di detail aset.';
+      'Isi kondisi aset pada tanggal pencatatan. Untuk pembelian baru, tekan Beli di detail aset.';
 
   @override
   String get addNoteButton => 'Tambah catatan';
@@ -1233,7 +1229,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareSavedMessage => 'Kartu disimpan ke galeri.';
 
   @override
-  String get shareSaveFailedMessage => 'Gagal menyimpan ke galeri. Coba lagi.';
+  String get shareSaveFailedMessage =>
+      'Kartu belum bisa disimpan ke galeri. Coba lagi.';
 
   @override
   String get shareSavePermissionDeniedMessage =>
@@ -1243,7 +1240,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareSheetTitle => 'Bagikan kartu';
 
   @override
-  String get shareFailedMessage => 'Gagal membagikan gambar. Coba lagi.';
+  String get shareFailedMessage => 'Gambar belum bisa dibagikan. Coba lagi.';
 
   @override
   String get shareTabPerformance => 'Performa';
@@ -1264,7 +1261,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareShowNominalLabel => 'Tampilkan nominal';
 
   @override
-  String get sharePerfTitle => 'Performa Portofolio';
+  String get sharePerfTitle => 'Performa portofolio';
 
   @override
   String get shareAllTimeLabel => 'Sepanjang waktu';
@@ -1316,10 +1313,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareValueLabel => 'Nilai';
 
   @override
-  String get shareAllocCategoryTitle => 'Alokasi per Kategori';
+  String get shareAllocCategoryTitle => 'Alokasi per kategori';
 
   @override
-  String get shareAllocAssetTitle => 'Alokasi per Aset';
+  String get shareAllocAssetTitle => 'Alokasi per aset';
 
   @override
   String get shareCategoriesWord => 'kategori';

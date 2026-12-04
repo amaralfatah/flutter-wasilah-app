@@ -167,7 +167,7 @@ class SettingsPage extends ConsumerWidget {
     return switch (locale?.languageCode) {
       'id' => l10n.languageIndonesian,
       'en' => l10n.languageEnglish,
-      _ => l10n.themeSystem,
+      _ => l10n.languageSystem,
     };
   }
 
@@ -194,7 +194,7 @@ class SettingsPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 RadioListTile<Locale?>(
-                  title: Text(l10n.themeSystem),
+                  title: Text(l10n.languageSystem),
                   value: null,
                 ),
                 RadioListTile<Locale?>(

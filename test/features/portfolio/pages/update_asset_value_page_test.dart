@@ -149,14 +149,14 @@ void main() {
     await tester.tap(find.byType(AppPrimaryButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('Aset wajib dipilih.'), findsOneWidget);
+    expect(find.text('Anda belum memilih aset.'), findsOneWidget);
     expect(
       find.text(
         'Isi minimal salah satu: jumlah unit, harga beli, modal, atau nilai.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Tanggal wajib dipilih.'), findsNothing);
+    expect(find.text('Anda belum memilih tanggal.'), findsNothing);
   });
 
   testWidgets('update asset value form defaults date to today', (tester) async {
@@ -422,7 +422,8 @@ void main() {
 
     expect(
       find.text(
-        'Harga pasar hanya untuk bulan ini; isi nilai bulan yang dipilih.',
+        'Harga pasar hanya berlaku untuk bulan ini. '
+        'Isi nilai untuk bulan yang Anda pilih.',
       ),
       findsOneWidget,
     );
@@ -743,7 +744,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Please select an asset.'), findsOneWidget);
-    expect(find.text('Aset wajib dipilih.'), findsNothing);
+    expect(find.text('Anda belum memilih aset.'), findsNothing);
   });
 }
 

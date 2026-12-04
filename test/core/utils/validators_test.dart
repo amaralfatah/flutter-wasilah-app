@@ -29,12 +29,15 @@ void main() {
 
   group('validateCurrencyValue', () {
     test('requires a value', () {
-      expect(validateCurrencyValue(' ', id), 'Nilai aset wajib diisi.');
+      expect(validateCurrencyValue(' ', id), 'Nilai aset belum diisi.');
       expect(validateCurrencyValue(' ', en), 'Asset value is required.');
     });
 
     test('rejects text without digits', () {
-      expect(validateCurrencyValue('abc', id), 'Nilai aset tidak valid.');
+      expect(
+        validateCurrencyValue('abc', id),
+        'Isi nilai aset dengan angka saja, tanpa huruf.',
+      );
       expect(validateCurrencyValue('abc', en), 'Invalid asset value.');
     });
 
@@ -45,7 +48,10 @@ void main() {
 
   test('validateOptionalCurrencyValue allows an empty field', () {
     expect(validateOptionalCurrencyValue('', id), isNull);
-    expect(validateOptionalCurrencyValue('abc', id), 'Nilai aset tidak valid.');
+    expect(
+      validateOptionalCurrencyValue('abc', id),
+      'Isi nilai aset dengan angka saja, tanpa huruf.',
+    );
   });
 
   test('validateRequiredText rejects blank text', () {
@@ -54,10 +60,10 @@ void main() {
   });
 
   test('validateSelectedAsset and validateSelectedDate require a value', () {
-    expect(validateSelectedAsset('', id), 'Aset wajib dipilih.');
+    expect(validateSelectedAsset('', id), 'Anda belum memilih aset.');
     expect(validateSelectedAsset('', en), 'Please select an asset.');
     expect(validateSelectedAsset('btc', id), isNull);
-    expect(validateSelectedDate(null, id), 'Tanggal wajib dipilih.');
+    expect(validateSelectedDate(null, id), 'Anda belum memilih tanggal.');
     expect(validateSelectedDate(null, en), 'Please select a date.');
     expect(validateSelectedDate(DateTime(2026), id), isNull);
   });

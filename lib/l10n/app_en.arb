@@ -9,6 +9,7 @@
   "settingsAppSection": "App",
   "settingsAboutApp": "About app",
   "themeSystem": "System",
+  "languageSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
   "settingsDarkMode": "Theme",
@@ -59,13 +60,6 @@
   "updateAssetValueFailedMessage": "Failed to update asset value. Try again.",
 
   "historyTitle": "History",
-  "historyTwrSinceStartLabel": "Return since start",
-  "historyTwrYearLabel": "Return {year}",
-  "@historyTwrYearLabel": {
-    "placeholders": {"year": {"type": "String"}}
-  },
-  "historyTwrAnnualizedLabel": "Annualized",
-  "historyTwrCaption": "Time-weighted return: unaffected by deposits, measures strategy results",
   "emptyHistoryMessage": "History appears once an asset value is recorded.",
   "allFilterLabel": "All",
   "noFilteredDataTitle": "No data for this filter",
@@ -331,7 +325,7 @@
 
   "historyTableDateHeader": "Date",
   "historyTableChangeHeader": "Change",
-  "historyReturnSectionTitle": "Portfolio Return",
+  "historyReturnSectionTitle": "Value changes",
 
   "historySinceLabel": "since {date}",
   "@historySinceLabel": {
@@ -351,6 +345,7 @@
   "historyMonthlyLabel": "Monthly",
   "historyYearlyLabel": "Yearly",
   "historyPortfolioLegend": "Portfolio",
+  "historyReturnSinceStart": "Since start",
   "viewAllShortLabel": "See all",
 
   "sectionHeaderInfoTooltip": "Info",
@@ -466,7 +461,7 @@
   "assetCreatedMessage": "{assetName} added",
   "moreActionsTooltip": "More actions",
   "marketValuesPendingMessage": "{count, plural, =1{1 asset not recorded this month} other{{count} assets not recorded this month}}",
-  "updateValueIntro": "Enter the asset as of the record date. For a new purchase, use Log buy on the asset detail.",
+  "updateValueIntro": "Enter the asset as of the record date. For a new purchase, tap Buy on the asset detail.",
   "addNoteButton": "Add note",
   "sellButton": "Sell",
   "recordSaleTitle": "Log sale",

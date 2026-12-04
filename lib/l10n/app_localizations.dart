@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Sistem'**
   String get themeSystem;
 
+  /// Pilihan bahasa mengikuti sistem
+  ///
+  /// In id, this message translates to:
+  /// **'Sistem'**
+  String get languageSystem;
+
   /// Pilihan tema terang
   ///
   /// In id, this message translates to:
@@ -293,7 +299,7 @@ abstract class AppLocalizations {
   /// Pesan dialog konfirmasi hapus histori
   ///
   /// In id, this message translates to:
-  /// **'Entri histori bulan ini akan dihapus.'**
+  /// **'Catatan bulan ini akan dihapus dari histori.'**
   String get commonDeleteHistoryMessage;
 
   /// Snackbar sukses hapus histori
@@ -305,7 +311,7 @@ abstract class AppLocalizations {
   /// Snackbar gagal hapus histori
   ///
   /// In id, this message translates to:
-  /// **'Gagal menghapus histori.'**
+  /// **'Histori belum berhasil dihapus. Coba lagi.'**
   String get commonDeleteHistoryFailedMessage;
 
   /// Judul state kosong histori
@@ -359,7 +365,7 @@ abstract class AppLocalizations {
   /// Judul kartu preview
   ///
   /// In id, this message translates to:
-  /// **'Preview'**
+  /// **'Pratinjau'**
   String get previewLabel;
 
   /// Label baris preview tambahan nilai
@@ -404,30 +410,6 @@ abstract class AppLocalizations {
   /// **'Histori'**
   String get historyTitle;
 
-  /// Label time-weighted return kumulatif seluruh histori
-  ///
-  /// In id, this message translates to:
-  /// **'Return sejak awal'**
-  String get historyTwrSinceStartLabel;
-
-  /// Label time-weighted return untuk satu tahun
-  ///
-  /// In id, this message translates to:
-  /// **'Return {year}'**
-  String historyTwrYearLabel(String year);
-
-  /// Label time-weighted return yang disetahunkan
-  ///
-  /// In id, this message translates to:
-  /// **'Per tahun'**
-  String get historyTwrAnnualizedLabel;
-
-  /// Keterangan singkat arti TWR di halaman histori
-  ///
-  /// In id, this message translates to:
-  /// **'Time-weighted return: tidak terpengaruh setoran, mengukur hasil strategi'**
-  String get historyTwrCaption;
-
   /// Pesan state kosong histori portofolio
   ///
   /// In id, this message translates to:
@@ -443,13 +425,13 @@ abstract class AppLocalizations {
   /// Judul state kosong hasil filter
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada data pada filter ini'**
+  /// **'Belum ada data untuk filter ini'**
   String get noFilteredDataTitle;
 
   /// Pesan state kosong hasil filter
   ///
   /// In id, this message translates to:
-  /// **'Pilih tahun lain.'**
+  /// **'Coba pilih tahun lain.'**
   String get noFilteredDataMessage;
 
   /// Label perubahan untuk snapshot pertama
@@ -497,13 +479,13 @@ abstract class AppLocalizations {
   /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
   ///
   /// In id, this message translates to:
-  /// **'Nilai {count} aset dari harga pasar terkini dicatat ke histori {month}. Nilai bulan itu untuk aset tersebut diganti; modal, jumlah unit, dan catatan tetap.'**
+  /// **'Aplikasi akan mencatat harga pasar terkini {count} aset ke histori {month}. Nilai aset itu di bulan tersebut diganti; modal, jumlah unit, dan catatan tidak berubah.'**
   String recordMarketValuesMessage(int count, String month);
 
   /// Catatan di dialog catat nilai pasar: jumlah holding yang dilewati karena harganya hanya dari cache
   ///
   /// In id, this message translates to:
-  /// **'{count} aset belum punya harga terkini (offline atau gagal dimuat) sehingga tidak dicatat.'**
+  /// **'{count} aset belum punya harga terkini (offline atau gagal dimuat), jadi tidak dicatat.'**
   String recordMarketValuesStaleExcluded(int count);
 
   /// Aksi mencatat nilai pasar semua holding ke histori bulan ini
@@ -599,19 +581,19 @@ abstract class AppLocalizations {
   /// Validasi target alokasi wajib diisi
   ///
   /// In id, this message translates to:
-  /// **'Target alokasi wajib diisi.'**
+  /// **'Target alokasi belum diisi.'**
   String get targetPercentageRequired;
 
   /// Validasi target alokasi tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Target alokasi tidak valid.'**
+  /// **'Isi target alokasi dengan angka saja, tanpa huruf.'**
   String get targetPercentageInvalid;
 
   /// Validasi rentang target alokasi
   ///
   /// In id, this message translates to:
-  /// **'Target alokasi harus di antara 0 sampai 100%.'**
+  /// **'Isi target alokasi antara 0 dan 100%.'**
   String get targetPercentageRange;
 
   /// Snackbar gagal simpan target
@@ -653,7 +635,7 @@ abstract class AppLocalizations {
   /// Judul error saat daftar backup gagal dimuat
   ///
   /// In id, this message translates to:
-  /// **'Daftar backup gagal dimuat'**
+  /// **'Daftar backup belum bisa dimuat'**
   String get backupListLoadFailedTitle;
 
   /// Judul state kosong daftar backup
@@ -677,7 +659,7 @@ abstract class AppLocalizations {
   /// Pesan dialog konfirmasi restore
   ///
   /// In id, this message translates to:
-  /// **'Data portofolio saat ini akan diganti dengan backup {date}. Tindakan ini tidak dapat dibatalkan.'**
+  /// **'Data portofolio Anda saat ini akan diganti dengan backup {date}. Langkah ini tidak bisa dibatalkan.'**
   String restoreDataMessage(String date);
 
   /// Label tombol pulihkan
@@ -695,7 +677,7 @@ abstract class AppLocalizations {
   /// Snackbar gagal restore
   ///
   /// In id, this message translates to:
-  /// **'Pemulihan gagal. Coba lagi.'**
+  /// **'Data belum bisa dipulihkan. Coba lagi, atau pilih backup lain.'**
   String get restoreFailedMessage;
 
   /// Pesan aset tidak ditemukan (form)
@@ -725,7 +707,7 @@ abstract class AppLocalizations {
   /// Validasi nama aset wajib diisi
   ///
   /// In id, this message translates to:
-  /// **'Nama aset wajib diisi.'**
+  /// **'Nama aset belum diisi.'**
   String get assetNameRequired;
 
   /// Label field kode aset
@@ -737,7 +719,7 @@ abstract class AppLocalizations {
   /// Validasi kode aset wajib diisi
   ///
   /// In id, this message translates to:
-  /// **'Kode aset wajib diisi.'**
+  /// **'Kode aset belum diisi.'**
   String get assetCodeRequired;
 
   /// Helper text total modal opsional
@@ -833,7 +815,7 @@ abstract class AppLocalizations {
   /// Penjelasan aturan 5/25 toleransi alokasi
   ///
   /// In id, this message translates to:
-  /// **'Mengikuti aturan 5/25: penyesuaian baru diperlukan saat alokasi melewati 5 poin persen atau 25% dari target, mana yang lebih kecil.'**
+  /// **'Aturan 5/25: alokasi dianggap melenceng jika selisihnya lebih dari 5 poin persen atau 25% dari target, mana yang lebih kecil.'**
   String get toleranceRuleExplanation;
 
   /// Tooltip FAB tambah aset
@@ -869,7 +851,7 @@ abstract class AppLocalizations {
   /// Pesan ajakan hubungkan akun Google
   ///
   /// In id, this message translates to:
-  /// **'Hubungkan akun Google untuk mem-backup data portofolio Anda.'**
+  /// **'Hubungkan akun Google supaya data portofolio Anda bisa di-backup.'**
   String get connectGoogleMessage;
 
   /// Tombol hubungkan akun Google
@@ -935,7 +917,7 @@ abstract class AppLocalizations {
   /// Pesan dialog konfirmasi backup
   ///
   /// In id, this message translates to:
-  /// **'Salinan data portofolio saat ini akan diunggah ke Google Drive dan menghitung ulang jadwal backup otomatis berikutnya.'**
+  /// **'Data portofolio Anda akan disalin ke Google Drive. Jadwal backup otomatis berikutnya dihitung ulang dari sekarang.'**
   String get confirmBackupMessage;
 
   /// Label tombol konfirmasi backup
@@ -959,31 +941,31 @@ abstract class AppLocalizations {
   /// Pesan error gagal menghubungkan akun Google
   ///
   /// In id, this message translates to:
-  /// **'Gagal menghubungkan akun Google.'**
+  /// **'Akun Google belum bisa dihubungkan. Coba lagi.'**
   String get connectFailedMessage;
 
   /// Pesan error backup gagal
   ///
   /// In id, this message translates to:
-  /// **'Backup gagal. Coba lagi nanti.'**
+  /// **'Backup belum berhasil. Coba lagi nanti.'**
   String get backupFailedMessage;
 
   /// Pesan error akun Google belum terhubung
   ///
   /// In id, this message translates to:
-  /// **'Akun Google belum terhubung.'**
+  /// **'Hubungkan akun Google Anda dulu.'**
   String get googleNotConnectedMessage;
 
   /// Pesan error otorisasi Google Drive dibutuhkan
   ///
   /// In id, this message translates to:
-  /// **'Otorisasi Google Drive dibutuhkan.'**
+  /// **'Izinkan aplikasi mengakses Google Drive Anda, lalu coba lagi.'**
   String get googleAuthorizationRequiredMessage;
 
   /// Pesan error file backup tidak valid
   ///
   /// In id, this message translates to:
-  /// **'File backup tidak valid.'**
+  /// **'File ini tidak bisa dipakai sebagai backup. Pilih backup lain.'**
   String get invalidBackupFileMessage;
 
   /// Pesan saat auto-backup terakhir gagal
@@ -1019,13 +1001,13 @@ abstract class AppLocalizations {
   /// Pesan state kosong dashboard
   ///
   /// In id, this message translates to:
-  /// **'Catat nilai aset pertama untuk melihat ringkasan.'**
+  /// **'Catat nilai aset pertama Anda untuk melihat ringkasan.'**
   String get emptyAssetsDashboardMessage;
 
   /// Pesan kartu belum ada target di dashboard
   ///
   /// In id, this message translates to:
-  /// **'Buat target alokasi dulu agar progres portofolio bisa dihitung dengan benar.'**
+  /// **'Buat target alokasi dulu, supaya progres portofolio Anda bisa dihitung.'**
   String get noTargetsCardMessage;
 
   /// Judul seksi aset utama dashboard
@@ -1073,13 +1055,13 @@ abstract class AppLocalizations {
   /// Label metrik jumlah aset di kartu ringkasan dashboard
   ///
   /// In id, this message translates to:
-  /// **'Jumlah Aset'**
+  /// **'Jumlah aset'**
   String get dashboardAssetCountLabel;
 
   /// Label metrik untung/rugi di kartu ringkasan dashboard, meniru istilah aplikasi sekuritas
   ///
   /// In id, this message translates to:
-  /// **'P&L'**
+  /// **'Untung/rugi'**
   String get dashboardProfitLossLabel;
 
   /// Label baris pintasan ke halaman histori dari kartu ringkasan
@@ -1137,7 +1119,7 @@ abstract class AppLocalizations {
   /// Header kolom harga pasar terkini pada tabel daftar aset
   ///
   /// In id, this message translates to:
-  /// **'Harga Kini'**
+  /// **'Harga kini'**
   String get assetTableCurrentPriceHeader;
 
   /// Header kolom untung/rugi (disingkat) pada tabel daftar aset
@@ -1199,7 +1181,7 @@ abstract class AppLocalizations {
   /// Label default kartu progres target alokasi
   ///
   /// In id, this message translates to:
-  /// **'Target Alokasi'**
+  /// **'Target alokasi'**
   String get targetProgressDefaultLabel;
 
   /// Subjudul default kartu progres target alokasi
@@ -1233,7 +1215,7 @@ abstract class AppLocalizations {
   /// Jumlah kategori di tengah grafik donat alokasi
   ///
   /// In id, this message translates to:
-  /// **'{count} Kategori'**
+  /// **'{count} kategori'**
   String categoryDonutCategoryCount(int count);
 
   /// Teks aktual vs target pada item alokasi target
@@ -1326,10 +1308,10 @@ abstract class AppLocalizations {
   /// **'Perubahan'**
   String get historyTableChangeHeader;
 
-  /// Judul seksi return (TWR) dan tabel histori portofolio
+  /// Judul tabel perubahan nilai portofolio per bulan/tahun di halaman histori
   ///
   /// In id, this message translates to:
-  /// **'Return Portofolio'**
+  /// **'Perubahan nilai'**
   String get historyReturnSectionTitle;
 
   /// Keterangan periode perubahan nilai di hero histori
@@ -1359,7 +1341,7 @@ abstract class AppLocalizations {
   /// Tab periode 6 bulan
   ///
   /// In id, this message translates to:
-  /// **'6B'**
+  /// **'6M'**
   String get chartRange6M;
 
   /// Chip tabel histori per bulan
@@ -1380,6 +1362,12 @@ abstract class AppLocalizations {
   /// **'Portofolio'**
   String get historyPortfolioLegend;
 
+  /// Label return di chart histori bila dihitung sejak snapshot pertama
+  ///
+  /// In id, this message translates to:
+  /// **'Sejak awal'**
+  String get historyReturnSinceStart;
+
   /// Tautan lihat semua di kepala kartu
   ///
   /// In id, this message translates to:
@@ -1395,13 +1383,13 @@ abstract class AppLocalizations {
   /// Judul default tampilan error generik
   ///
   /// In id, this message translates to:
-  /// **'Data belum dapat dimuat.'**
+  /// **'Data belum bisa dimuat.'**
   String get appErrorDefaultTitle;
 
   /// Pesan default tampilan error generik
   ///
   /// In id, this message translates to:
-  /// **'Terjadi kesalahan saat membaca data. Coba lagi.'**
+  /// **'Ada masalah saat membuka data Anda. Coba lagi.'**
   String get appErrorDefaultMessage;
 
   /// Label tombol coba lagi pada tampilan error generik
@@ -1413,7 +1401,7 @@ abstract class AppLocalizations {
   /// Judul kartu/section harga pasar Yahoo Finance
   ///
   /// In id, this message translates to:
-  /// **'Harga Pasar'**
+  /// **'Harga pasar'**
   String get marketPriceTitle;
 
   /// Label field simbol Yahoo Finance pada form aset
@@ -1467,31 +1455,31 @@ abstract class AppLocalizations {
   /// Placeholder chart harga pasar tanpa data cukup
   ///
   /// In id, this message translates to:
-  /// **'Data chart belum tersedia.'**
+  /// **'Grafik belum tersedia.'**
   String get marketChartEmpty;
 
   /// Judul section statistik perdagangan Yahoo Finance
   ///
   /// In id, this message translates to:
-  /// **'Data Perdagangan'**
+  /// **'Data perdagangan'**
   String get marketStatsTitle;
 
   /// Label statistik penutupan hari sebelumnya
   ///
   /// In id, this message translates to:
-  /// **'Penutupan Sebelumnya'**
+  /// **'Penutupan sebelumnya'**
   String get statPrevClose;
 
   /// Label statistik harga tertinggi hari ini
   ///
   /// In id, this message translates to:
-  /// **'Tertinggi Hari Ini'**
+  /// **'Tertinggi hari ini'**
   String get statDayHigh;
 
   /// Label statistik harga terendah hari ini
   ///
   /// In id, this message translates to:
-  /// **'Terendah Hari Ini'**
+  /// **'Terendah hari ini'**
   String get statDayLow;
 
   /// Label statistik volume perdagangan
@@ -1503,19 +1491,19 @@ abstract class AppLocalizations {
   /// Label statistik harga tertinggi 52 minggu
   ///
   /// In id, this message translates to:
-  /// **'Tertinggi 52 Minggu'**
+  /// **'Tertinggi 52 minggu'**
   String get statFiftyTwoWeekHigh;
 
   /// Label statistik harga terendah 52 minggu
   ///
   /// In id, this message translates to:
-  /// **'Terendah 52 Minggu'**
+  /// **'Terendah 52 minggu'**
   String get statFiftyTwoWeekLow;
 
   /// Tombol menuju halaman edit aset
   ///
   /// In id, this message translates to:
-  /// **'Edit Aset'**
+  /// **'Edit aset'**
   String get editAssetButton;
 
   /// Label tab rentang chart 1 hari
@@ -1533,13 +1521,13 @@ abstract class AppLocalizations {
   /// Label tab rentang chart 1 bulan
   ///
   /// In id, this message translates to:
-  /// **'1B'**
+  /// **'1M'**
   String get chartRange1M;
 
   /// Label tab rentang chart 3 bulan
   ///
   /// In id, this message translates to:
-  /// **'3B'**
+  /// **'3M'**
   String get chartRange3M;
 
   /// Label tab rentang chart sejak awal tahun
@@ -1551,67 +1539,67 @@ abstract class AppLocalizations {
   /// Label tab rentang chart 1 tahun
   ///
   /// In id, this message translates to:
-  /// **'1T'**
+  /// **'1Y'**
   String get chartRange1Y;
 
   /// Label tab rentang chart 3 tahun
   ///
   /// In id, this message translates to:
-  /// **'3T'**
+  /// **'3Y'**
   String get chartRange3Y;
 
   /// Label tab rentang chart 5 tahun
   ///
   /// In id, this message translates to:
-  /// **'5T'**
+  /// **'5Y'**
   String get chartRange5Y;
 
   /// Label periode perubahan harga rentang 1 hari
   ///
   /// In id, this message translates to:
-  /// **'Hari Ini'**
+  /// **'Hari ini'**
   String get chartPeriodToday;
 
   /// Label periode perubahan harga rentang 1 minggu
   ///
   /// In id, this message translates to:
-  /// **'1 Minggu Terakhir'**
+  /// **'1 minggu terakhir'**
   String get chartPeriodPastWeek;
 
   /// Label periode perubahan harga rentang 1 bulan
   ///
   /// In id, this message translates to:
-  /// **'1 Bulan Terakhir'**
+  /// **'1 bulan terakhir'**
   String get chartPeriodPastMonth;
 
   /// Label periode perubahan harga rentang 3 bulan
   ///
   /// In id, this message translates to:
-  /// **'3 Bulan Terakhir'**
+  /// **'3 bulan terakhir'**
   String get chartPeriodPastThreeMonths;
 
   /// Label periode perubahan harga sejak awal tahun
   ///
   /// In id, this message translates to:
-  /// **'Sejak Awal Tahun'**
+  /// **'Sejak awal tahun'**
   String get chartPeriodYearToDate;
 
   /// Label periode perubahan harga rentang 1 tahun
   ///
   /// In id, this message translates to:
-  /// **'1 Tahun Terakhir'**
+  /// **'1 tahun terakhir'**
   String get chartPeriodPastYear;
 
   /// Label periode perubahan harga rentang 3 tahun
   ///
   /// In id, this message translates to:
-  /// **'3 Tahun Terakhir'**
+  /// **'3 tahun terakhir'**
   String get chartPeriodPastThreeYears;
 
   /// Label periode perubahan harga rentang 5 tahun
   ///
   /// In id, this message translates to:
-  /// **'5 Tahun Terakhir'**
+  /// **'5 tahun terakhir'**
   String get chartPeriodPastFiveYears;
 
   /// Label metrik/field harga rata-rata beli per unit
@@ -1749,7 +1737,7 @@ abstract class AppLocalizations {
   /// Helper field nilai aset pasar saat tanggal di luar bulan berjalan
   ///
   /// In id, this message translates to:
-  /// **'Harga pasar hanya untuk bulan ini; isi nilai bulan yang dipilih.'**
+  /// **'Harga pasar hanya berlaku untuk bulan ini. Isi nilai untuk bulan yang Anda pilih.'**
   String get manualValueRequiredHelper;
 
   /// Error field nilai aset pasar kosong saat tanggal di luar bulan berjalan
@@ -1785,7 +1773,7 @@ abstract class AppLocalizations {
   /// Validasi angka tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Angka tidak valid.'**
+  /// **'Isi angka saja, tanpa huruf.'**
   String get invalidNumberMessage;
 
   /// Pesan saat nilai total tidak bisa diturunkan dari field lain
@@ -1839,13 +1827,13 @@ abstract class AppLocalizations {
   /// Validasi nilai aset kosong
   ///
   /// In id, this message translates to:
-  /// **'Nilai aset wajib diisi.'**
+  /// **'Nilai aset belum diisi.'**
   String get valueRequiredMessage;
 
   /// Validasi nilai aset tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Nilai aset tidak valid.'**
+  /// **'Isi nilai aset dengan angka saja, tanpa huruf.'**
   String get valueInvalidMessage;
 
   /// Validasi nilai aset negatif
@@ -1857,13 +1845,13 @@ abstract class AppLocalizations {
   /// Validasi aset belum dipilih
   ///
   /// In id, this message translates to:
-  /// **'Aset wajib dipilih.'**
+  /// **'Anda belum memilih aset.'**
   String get assetRequiredMessage;
 
   /// Validasi tanggal belum dipilih
   ///
   /// In id, this message translates to:
-  /// **'Tanggal wajib dipilih.'**
+  /// **'Anda belum memilih tanggal.'**
   String get dateRequiredMessage;
 
   /// Validasi panjang catatan
@@ -1971,7 +1959,7 @@ abstract class AppLocalizations {
   /// Penjelasan singkat di atas form catat nilai
   ///
   /// In id, this message translates to:
-  /// **'Isi kondisi aset per tanggal catat. Untuk pembelian baru, pakai Catat beli di detail aset.'**
+  /// **'Isi kondisi aset pada tanggal pencatatan. Untuk pembelian baru, tekan Beli di detail aset.'**
   String get updateValueIntro;
 
   /// Tombol memunculkan field catatan di form catat nilai
@@ -2223,7 +2211,7 @@ abstract class AppLocalizations {
   /// Snackbar saat simpan ke galeri gagal
   ///
   /// In id, this message translates to:
-  /// **'Gagal menyimpan ke galeri. Coba lagi.'**
+  /// **'Kartu belum bisa disimpan ke galeri. Coba lagi.'**
   String get shareSaveFailedMessage;
 
   /// Snackbar saat izin penyimpanan galeri ditolak
@@ -2241,7 +2229,7 @@ abstract class AppLocalizations {
   /// Snackbar saat gagal mengekspor atau membagikan kartu
   ///
   /// In id, this message translates to:
-  /// **'Gagal membagikan gambar. Coba lagi.'**
+  /// **'Gambar belum bisa dibagikan. Coba lagi.'**
   String get shareFailedMessage;
 
   /// Tab jenis kartu performa portofolio
@@ -2283,7 +2271,7 @@ abstract class AppLocalizations {
   /// Judul kartu share performa portofolio
   ///
   /// In id, this message translates to:
-  /// **'Performa Portofolio'**
+  /// **'Performa portofolio'**
   String get sharePerfTitle;
 
   /// Label periode sepanjang waktu di kartu share
@@ -2379,13 +2367,13 @@ abstract class AppLocalizations {
   /// Judul kartu share alokasi per kategori
   ///
   /// In id, this message translates to:
-  /// **'Alokasi per Kategori'**
+  /// **'Alokasi per kategori'**
   String get shareAllocCategoryTitle;
 
   /// Judul kartu share alokasi per aset
   ///
   /// In id, this message translates to:
-  /// **'Alokasi per Aset'**
+  /// **'Alokasi per aset'**
   String get shareAllocAssetTitle;
 
   /// Kata kategori di tengah donat alokasi

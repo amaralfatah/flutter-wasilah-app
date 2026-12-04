@@ -76,12 +76,12 @@ void main() {
 
     await tester.tap(find.widgetWithText(AppPrimaryButton, 'Simpan'));
     await tester.pumpAndSettle();
-    expect(find.text('Angka tidak valid.'), findsNWidgets(2));
+    expect(find.text('Isi angka saja, tanpa huruf.'), findsNWidgets(2));
 
     await tester.tap(find.text('Jual semua'));
     await tester.pumpAndSettle();
     // Hanya field total diterima yang masih kosong.
-    expect(find.text('Angka tidak valid.'), findsOneWidget);
+    expect(find.text('Isi angka saja, tanpa huruf.'), findsOneWidget);
 
     await tester.enterText(_field('Total diterima'), '1100000');
     await tester.pumpAndSettle();

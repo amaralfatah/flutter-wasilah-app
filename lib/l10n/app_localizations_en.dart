@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
+  String get languageSystem => 'System';
+
+  @override
   String get themeLight => 'Light';
 
   @override
@@ -164,21 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyTitle => 'History';
-
-  @override
-  String get historyTwrSinceStartLabel => 'Return since start';
-
-  @override
-  String historyTwrYearLabel(String year) {
-    return 'Return $year';
-  }
-
-  @override
-  String get historyTwrAnnualizedLabel => 'Annualized';
-
-  @override
-  String get historyTwrCaption =>
-      'Time-weighted return: unaffected by deposits, measures strategy results';
 
   @override
   String get emptyHistoryMessage =>
@@ -724,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTableChangeHeader => 'Change';
 
   @override
-  String get historyReturnSectionTitle => 'Portfolio Return';
+  String get historyReturnSectionTitle => 'Value changes';
 
   @override
   String historySinceLabel(String date) {
@@ -753,6 +741,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyPortfolioLegend => 'Portfolio';
+
+  @override
+  String get historyReturnSinceStart => 'Since start';
 
   @override
   String get viewAllShortLabel => 'See all';
@@ -1098,7 +1089,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateValueIntro =>
-      'Enter the asset as of the record date. For a new purchase, use Log buy on the asset detail.';
+      'Enter the asset as of the record date. For a new purchase, tap Buy on the asset detail.';
 
   @override
   String get addNoteButton => 'Add note';

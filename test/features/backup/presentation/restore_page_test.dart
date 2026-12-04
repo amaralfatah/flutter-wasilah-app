@@ -120,7 +120,12 @@ void main() {
   testWidgets('falls back to a generic message', (tester) async {
     await restoreFailingWith(tester, StateError('boom'));
 
-    expect(find.text('Pemulihan gagal. Coba lagi.'), findsOneWidget);
+    expect(
+      find.text(
+        'Data belum bisa dipulihkan. Coba lagi, atau pilih backup lain.',
+      ),
+      findsOneWidget,
+    );
   });
 }
 
