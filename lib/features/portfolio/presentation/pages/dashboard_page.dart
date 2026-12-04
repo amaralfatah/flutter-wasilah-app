@@ -43,6 +43,11 @@ class DashboardPage extends ConsumerWidget {
               tooltip: l10n.shareActionTooltip,
               icon: Icon(Icons.adaptive.share),
             ),
+          IconButton(
+            onPressed: () => unawaited(context.push(RouteNames.settings)),
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.settings_outlined),
+          ),
         ],
       ),
       body: AsyncValueView(

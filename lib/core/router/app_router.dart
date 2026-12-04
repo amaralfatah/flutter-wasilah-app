@@ -59,14 +59,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: RouteNames.settings,
-                builder: (context, state) => const SettingsPage(),
-              ),
-            ],
-          ),
         ],
       ),
       // ======================= PORTOFOLIO ========================
@@ -104,6 +96,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             },
           ),
         ],
+      ),
+
+      // Dibuka dari ikon gerigi di Beranda, bukan tab.
+      GoRoute(
+        path: RouteNames.settings,
+        builder: (context, state) => const SettingsPage(),
       ),
 
       // ======================= MASTER ASET =======================
@@ -169,7 +167,6 @@ class _AppShellScaffold extends StatelessWidget {
       destination(Icons.show_chart, l10n.historyTitle),
       destination(Icons.pie_chart_outline, l10n.portfolioTitle),
       destination(Icons.track_changes, l10n.targetTitle),
-      destination(Icons.settings_outlined, l10n.settingsTitle),
     ];
   }
 
