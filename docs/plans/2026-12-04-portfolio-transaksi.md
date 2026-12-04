@@ -1,6 +1,6 @@
 # Rencana: portofolio berbasis transaksi (model CoinMarketCap)
 
-Status: disetujui 2026-12-04. Branch: `feat/portfolio-transaksi`. Aplikasi untuk pemakaian pribadi (satu pengguna).
+Status: selesai 2026-12-04 (tahap 1-9 sudah dikerjakan; tabel `holdings` dihapus di v13). Branch: `feat/portfolio-transaksi`. Aplikasi untuk pemakaian pribadi (satu pengguna).
 
 ## Keputusan produk
 

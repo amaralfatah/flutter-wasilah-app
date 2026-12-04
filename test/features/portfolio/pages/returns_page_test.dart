@@ -61,7 +61,7 @@ void main() {
 
     expect(find.text('Periode'), findsOneWidget);
     expect(find.text('Des 2026'), findsOneWidget);
-    expect(find.text('125.450.000'), findsOneWidget);
+    expect(find.text('125,5 jt'), findsOneWidget);
     expect(find.text('+1,00%'), findsOneWidget);
     expect(find.text('-2,10%'), findsOneWidget);
     expect(find.text('-'), findsOneWidget);

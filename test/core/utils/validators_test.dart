@@ -46,14 +46,6 @@ void main() {
     });
   });
 
-  test('validateOptionalCurrencyValue allows an empty field', () {
-    expect(validateOptionalCurrencyValue('', id), isNull);
-    expect(
-      validateOptionalCurrencyValue('abc', id),
-      'Isi nilai aset dengan angka saja, tanpa huruf.',
-    );
-  });
-
   test('validateRequiredText rejects blank text', () {
     expect(validateRequiredText('  ', message: 'wajib'), 'wajib');
     expect(validateRequiredText('BTC', message: 'wajib'), isNull);

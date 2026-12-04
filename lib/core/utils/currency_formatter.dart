@@ -50,6 +50,36 @@ String _formatCompact(double value) {
   return text.replaceAll('.', ',');
 }
 
+/// Nominal ringkas untuk tabel: `45,2 jt`, `1,3 M`, `820 rb`. Satuannya rb
+/// (ribu), jt (juta), M (miliar), T (triliun); di bawah seribu tampil penuh.
+String formatCompactNumber(double value) {
+  const units = [(1e12, 'T'), (1e9, 'M'), (1e6, 'jt'), (1e3, 'rb')];
+  final abs = value.abs();
+  for (var i = 0; i < units.length; i++) {
+    final (divisor, suffix) = units[i];
+    if (abs < divisor) {
+      continue;
+    }
+    var scaled = (abs / divisor * 10).round() / 10;
+    var unit = suffix;
+    if (scaled >= 1000 && i > 0) {
+      // 999,96 jt dibulatkan menjadi 1.000,0 jt; naikkan ke satuan berikutnya.
+      scaled = (abs / units[i - 1].$1 * 10).round() / 10;
+      unit = units[i - 1].$2;
+    }
+    final text = NumberFormat('#,##0.0', 'id_ID').format(scaled);
+    return '${value < 0 ? '-' : ''}$text $unit';
+  }
+  return formatNumber(value);
+}
+
+/// Seperti [formatCompactNumber], dengan tanda `+` untuk nilai positif.
+String formatSignedCompactNumber(double value) {
+  return value > 0
+      ? '+${formatCompactNumber(value)}'
+      : formatCompactNumber(value);
+}
+
 /// Label sumbu chart nominal ringkas ala Stockbit (`125 M`, `9,98 M`,
 /// `1,2 B`): angka penuh terlalu lebar untuk kolom sumbu Y.
 String formatAxisCompact(double value) {

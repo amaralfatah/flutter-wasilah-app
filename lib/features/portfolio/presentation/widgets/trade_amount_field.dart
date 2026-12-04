@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/decimal_input_formatter.dart';
 import 'package:sararia_portfolio/core/utils/rupiah_input_formatter.dart';
 import 'package:sararia_portfolio/core/utils/validators.dart';
@@ -15,19 +14,10 @@ List<String> tradeCurrencies(String assetCurrency) =>
     ? updateValueCurrencies
     : [assetCurrency, 'IDR'];
 
-/// Satu-satunya mata uang asing di [tradeCurrencies].
-String tradeForeignCurrency(String assetCurrency) =>
-    assetCurrency == 'IDR' ? 'USD' : assetCurrency;
-
 /// IDR diketik bulat berpemisah ribuan; mata uang lain disalin apa adanya
 /// dari broker (`19.8782376`), jadi titik tunggal dibaca desimal.
 double? parseTradeAmount(String text, String currency) =>
     currency == 'IDR' ? parseCurrencyInput(text) : parseLooseDecimal(text);
-
-/// Teks field untuk [amount] dalam [currency], kebalikan [parseTradeAmount].
-String formatTradeAmount(double amount, String currency) => currency == 'IDR'
-    ? formatNumber(amount.roundToDouble())
-    : amount.toStringAsFixed(2);
 
 /// Field total dibayar/diterima dengan pilihan mata uang di ujungnya.
 class TradeAmountField extends StatelessWidget {

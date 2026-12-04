@@ -20,3 +20,6 @@ Rujukan kanonik: `C:\Users\AmarAlFatah\OneDrive - PT Perkebunan Nusantara III (P
 - `lib/features/<feature>/{data,providers,presentation}` — feature baru = copy pola feature yang ada
 - UI baca drift via stream/future provider; repository langsung tulis-baca drift tanpa DTO/mapper
 - Database memakai raw SQL (`customStatement`), bukan drift Table codegen — konsisten dengan itu sampai diputuskan migrasi
+- Transaksi (`transactions`) adalah sumber data. Posisi (jumlah, harga rata-rata, modal, untung) dihitung ulang dengan replay di `lib/features/portfolio/domain`; tidak ada yang menyimpan posisi
+- Tabel `holdings` dihapus di v13. `asset_snapshots` lama hanya dibaca (fitur share, grafik harian sebelum transaksi pertama). `portfolio_snapshots` masih ditulis `monthlySnapshotProvider` untuk riwayat kartu share
+- `price_history` adalah cache harga penutupan harian (termasuk kurs dan pembanding IHSG, S&P 500, Bitcoin); `manual_prices` menyimpan harga manual

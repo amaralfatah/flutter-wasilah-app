@@ -89,15 +89,6 @@ String? validateRequiredText(
 String? validateCurrencyValue(String? value, AppLocalizations l10n) =>
     _localize(l10n, checkCurrencyValue(value));
 
-/// Seperti [validateCurrencyValue], tetapi boleh dikosongkan.
-String? validateOptionalCurrencyValue(String? value, AppLocalizations l10n) {
-  if (isBlank(value)) {
-    return null;
-  }
-
-  return validateCurrencyValue(value, l10n);
-}
-
 String? validateSelectedAsset(String? assetId, AppLocalizations l10n) =>
     _localize(l10n, checkSelectedAsset(assetId));
 

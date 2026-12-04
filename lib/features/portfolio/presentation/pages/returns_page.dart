@@ -164,7 +164,7 @@ class _ReturnsRow extends ConsumerWidget {
       period: Text(label, style: theme.textTheme.bodyMedium),
       value: BalanceVisibilityTap(
         child: Text(
-          hide ? maskedBalance : formatNumber(row.value),
+          hide ? maskedBalance : formatCompactNumber(row.value),
           style: theme.textTheme.bodyMedium,
         ),
       ),

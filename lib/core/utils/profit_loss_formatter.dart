@@ -1,21 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
-import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
-import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-
-/// Format untung/rugi bertanda, misalnya `+Rp2.000.000 (+20%)`.
-///
-/// Persentase dihitung terhadap [cost] dan dihilangkan bila modalnya nol.
-String formatProfitLoss(double profitLoss, {required double cost}) {
-  final sign = profitLoss > 0 ? '+' : '';
-  final amount = '$sign${formatCurrency(profitLoss)}';
-  if (cost == 0) {
-    return amount;
-  }
-
-  return '$amount (${formatSignedPercentage(profitLoss / cost * 100)})';
-}
 
 /// `Untung` atau `Rugi` sesuai tanda [profitLoss]; rugi untuk impas juga,
 /// supaya label tetap tegas alih-alih ambigu "Untung/Rugi".
