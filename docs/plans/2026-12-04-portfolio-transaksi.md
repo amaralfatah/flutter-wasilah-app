@@ -90,6 +90,100 @@ Tanggal transaksi pembuka: `asset_snapshots.recorded_at` paling awal untuk aset 
 - `List<TxIssue> validateTimeline(List<Tx> txs, {double lotFactor = 1})`.
 - `List<DailyPoint> dailyValueSeries(...)` — per hari: Σ qty akhir hari × harga × fx. Harga: close pasar ≤ hari → harga manual terakhir ≤ hari → harga transaksi terakhir. Kurs: close fx ≤ hari → fx transaksi terakhir. `incomplete = true` bila memakai fallback.
 
+## Navigasi dan tampilan (disetujui 2026-12-04)
+
+### Keputusan
+
+- Tab bawah tinggal tiga: **Beranda · Portofolio · Target**. Setelan sudah dipindah ke ikon gerigi di kanan atas Beranda (rute biasa `/settings`, bukan tab). Tab Histori dilebur ke Beranda di tahap 7.
+- Beranda hanya punya satu grafik nilai, yaitu grafik harian (24H / 7D / 30D / 90D / 1Y / ALL) yang bisa digeser untuk melihat nilai per tanggal. Angka 24 jam di bawah nilai total tidak ikut berubah saat periode grafik diganti.
+- Tombol bagikan di Beranda cukup satu.
+- Tabel return bulanan dan tahunan dipindah ke halaman sendiri, dibuka lewat baris "Return bulanan & tahunan" di bawah grafik. Nilai per bulan diambil dari nilai akhir bulan pada grafik harian, dan return per bulan dihitung dengan `periodReturn`.
+- Rincian untung/rugi: Belum terealisasi, Terealisasi, dan Dividen tetap terpisah. Baris bernilai 0 disembunyikan. Rincian bisa dilipat (tertutup secara bawaan), dan tanda ⌄ hanya muncul kalau ada dua baris atau lebih.
+- Bagian terbaik/terburuk 24 jam dihapus, karena tidak berguna untuk investasi jangka panjang.
+- Kartu "Target tercapai" pindah dari Beranda ke bagian paling atas tab Target.
+- Kartu "Dibanding pasar" di Beranda selalu menghitung sejak awal, tidak ikut periode grafik. Isinya persentase saja.
+- Bagian yang datanya masih kosong disembunyikan: kartu perbandingan baru muncul setelah ada Beli pertama, dan kartu target baru muncul setelah ada target.
+
+### Beranda
+
+```
+┌────────────────────────────────────────┐
+│ Sararia Portfolio              [↗] [⚙] │
+├────────────────────────────────────────┤
+│ Nilai Portofolio                    👁 │
+│ Rp125.450.000                          │
+│ +Rp1.230.000 (+0,99%)  24 jam          │
+│           [ grafik nilai harian ]      │
+│  24H   7D   30D   90D   1Y   ALL       │
+│ Return bulanan & tahunan             › │
+├────────────────────────────────────────┤
+│ Total untung/rugi     +Rp15.450.000  ⌄ │
+│ Modal Rp110.000.000            +14,0%  │
+│ ────────────────────────────────────── │  ← saat dibuka
+│ Belum terealisasi       +Rp11.200.000  │
+│ Terealisasi              +Rp2.750.000  │
+│ Dividen                  +Rp1.500.000  │
+├────────────────────────────────────────┤
+│ Dibanding pasar · sejak awal         › │
+│ Portofolio saya                 +14,0% │
+│ IHSG                             +6,2% │
+│ S&P 500                         +18,5% │
+│ Bitcoin                         +31,0% │
+├────────────────────────────────────────┤
+│ Aset            Nilai      Untung/rugi │
+│ BBCA          45,2 jt           +18,2% │
+│ ...                                    │
+│             Lihat semua ›              │
+├────────────────────────────────────────┤
+│   Beranda      Portofolio      Target  │
+└────────────────────────────────────────┘
+```
+
+### Return bulanan & tahunan
+
+```
+┌────────────────────────────────────────┐
+│ ‹              Return                  │
+├────────────────────────────────────────┤
+│ [Bulanan]  [Tahunan]                   │
+│ Periode        Nilai            Return │
+│ Des 2026       125,4 jt          +1,0% │
+│ Nov 2026       124,2 jt          +2,1% │
+└────────────────────────────────────────┘
+```
+
+### Perbandingan
+
+```
+┌────────────────────────────────────────┐
+│ ‹           Perbandingan               │
+├────────────────────────────────────────┤
+│   [ grafik garis return dalam persen ] │
+│   30D     90D     1Y     ALL           │
+│ [✓ IHSG]  [✓ S&P 500]  [✓ Bitcoin]     │
+├────────────────────────────────────────┤
+│                                 Return │
+│ Portofolio saya                 +14,0% │
+│ IHSG                             +6,2% │
+│ S&P 500                         +18,5% │
+│ Bitcoin                         +31,0% │
+└────────────────────────────────────────┘
+```
+
+Garis portofolio berwarna hijau (aksen), dan tiap pembanding punya warna sendiri. Chip menyalakan atau mematikan garisnya. Tidak ada 24H dan 7D.
+
+### Target
+
+Urutan dari atas: kartu "Target tercapai" (persen dan progress bar), diagram alokasi, ringkasan rebalancing, lalu daftar alokasi target. Tab Portofolio tidak berubah.
+
+### Cara menghitung perbandingan
+
+- Pembanding: IHSG `^JKSE`, S&P 500 `^GSPC`, Bitcoin `BTC-USD`, memakai cache harga harian dari tahap 3. Pembanding dalam USD dikonversi ke rupiah dengan kurs harian.
+- Simulasinya meniru transaksi: setiap Beli non-kas membeli pembanding senilai modal IDR yang sama pada tanggal yang sama. Setiap Jual non-kas menjual unit pembanding sebanyak porsi modal yang terjual (`modal terjual / modal non-kas saat itu`), supaya unit tidak pernah negatif.
+- Return pembanding memakai rumus yang sama dengan portofolio: sejak awal = (nilai sekarang + hasil jual − modal beli) ÷ `totalBoughtIdr`. Return per periode memakai `periodReturn`. Kas tidak ikut dihitung.
+- Dividen tidak ditiru, karena IHSG dan S&P 500 di Yahoo adalah indeks harga. Tulis catatan ini di halaman Perbandingan.
+- Hanya persentase yang ditampilkan, tanpa nilai rupiah hasil simulasi.
+
 ## Tahap
 
 1. Domain murni + tes (paralel dengan 2).
@@ -98,7 +192,8 @@ Tanggal transaksi pembuka: `asset_snapshots.recorded_at` paling awal untuk aset 
 4. Repository & controller transaksi (validasi, undo). Setelah 1 dan 2.
 5. Alihkan jalur baca ke replay, v13 drop `holdings`, hapus halaman Catat nilai, provider catatan bulanan otomatis, seeder demo.
 6. Form transaksi + daftar transaksi di detail aset. Setelah 5.
-7. Beranda (ringkasan, 24 jam, terbaik/terburuk) + grafik harian + baris aset. Paralel dengan 6, setelah 3 dan 5.
-8. Bersih-bersih + l10n + analyze/test.
+7. Beranda gabungan (ringkasan, 24 jam, grafik harian, rincian untung/rugi, baris aset) + halaman Return bulanan & tahunan + hapus tab Histori + pindah kartu target ke tab Target. Lihat "Navigasi dan tampilan". Paralel dengan 6, setelah 3 dan 5.
+8. Perbandingan dengan IHSG, S&P 500, dan Bitcoin: domain simulasi + tes, kartu di Beranda, halaman Perbandingan. Setelah 7.
+9. Bersih-bersih + l10n + analyze/test.
 
-Setiap tahap harus meninggalkan `flutter analyze` bersih dan `flutter test` lulus. Jangan jalankan build ini di HP berisi data asli sampai tahap 8 selesai.
+Setiap tahap harus meninggalkan `flutter analyze` bersih dan `flutter test` lulus. Jangan jalankan build ini di HP berisi data asli sampai tahap 9 selesai.
