@@ -157,9 +157,11 @@ class HistoryLineChart extends ConsumerWidget {
               referencePrice: history.first.totalValue,
               currency: 'IDR',
               tickTarget: 5,
-              formatValue: formatNumber,
+              // Label tertinggi/terendah ringkas ("112,4 M") seperti
+              // Stockbit; ikut disembunyikan saat saldo disembunyikan.
+              formatValue: formatAxisCompact,
               formatAxis: formatAxisCompact,
-              showExtremeLabels: false,
+              showExtremeLabels: !hide,
               showYAxis: !hide,
               secondaryValues: hasCost ? costs : null,
               secondaryColor: costColor,

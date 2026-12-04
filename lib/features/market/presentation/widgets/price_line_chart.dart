@@ -8,6 +8,10 @@ import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 const double _chartHeight = 200;
 const double _axisWidth = 56;
 
+/// Jarak ujung plot ke label sumbu Y. Label rata kiri seperti Stockbit,
+/// jadi garis berakhir dekat angka tanpa celah kosong untuk label pendek.
+const double _axisGap = 8;
+
 /// Ruang kosong di atas titik tertinggi & di bawah titik terendah skala,
 /// supaya label ekstrem dan label sumbu Y di tepi tidak terpotong.
 const double _insetY = 16;
@@ -181,7 +185,7 @@ class _PriceLineChartState extends State<PriceLineChart> {
                           _yFraction(tick, scaleMin, scaleMax) *
                               (_chartHeight - 2 * _insetY) -
                           8,
-                      right: 0,
+                      left: _axisGap,
                       child: Text(
                         widget.formatAxis?.call(tick) ??
                             formatAxisPrice(tick, widget.currency),
@@ -400,7 +404,14 @@ class _ChartPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: formatValue(value),
-        style: TextStyle(color: lineColor, fontSize: 11),
+        // TextPainter tidak mewarisi tema, jadi font aplikasi disebut di
+        // sini supaya label sama dengan teks lain.
+        style: TextStyle(
+          color: lineColor,
+          fontSize: 11,
+          fontFamily: 'Inter',
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
