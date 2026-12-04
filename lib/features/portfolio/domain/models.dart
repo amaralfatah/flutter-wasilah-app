@@ -222,7 +222,10 @@ class DayPrice {
 
 /// Harga yang dicatat sendiri untuk aset tanpa harga pasar.
 class ManualPrice {
-  const ManualPrice(this.recordedAt, this.price, this.currency);
+  const ManualPrice(this.recordedAt, this.price, this.currency, {this.id});
+
+  /// Id baris di database; `null` untuk nilai yang belum disimpan.
+  final String? id;
   final DateTime recordedAt;
   final double price;
   final String currency;

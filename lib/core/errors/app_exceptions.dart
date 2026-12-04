@@ -1,3 +1,6 @@
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show TxIssue;
+
 class InvalidCurrentValueException implements Exception {
   const InvalidCurrentValueException();
 }
@@ -90,4 +93,18 @@ class MarketDataUnavailableException implements Exception {
 /// dari portofolio dulu sebelum bisa dihapus (RESTRICT).
 class AssetHasHoldingException implements Exception {
   const AssetHasHoldingException();
+}
+
+/// Input transaksi tidak sah: jumlah/nominal tidak positif, biaya negatif,
+/// kurs nol, dividen pada kas, aset tidak ada, atau transaksi tidak ditemukan.
+class InvalidTransactionException implements Exception {
+  const InvalidTransactionException();
+}
+
+/// Transaksi (tambah, ubah, atau hapus) membuat jumlah jual melebihi yang
+/// dipegang pada suatu saat. [issues] berisi `TxIssue` dari domain.
+class OversoldTransactionException implements Exception {
+  const OversoldTransactionException(this.issues);
+
+  final List<TxIssue> issues;
 }
