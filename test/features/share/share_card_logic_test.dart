@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
@@ -121,34 +122,107 @@ void main() {
   });
 
   group('share_card_models builders', () {
-    test('TWR series ends at exact timeWeightedReturn cumulative', () {
-      final history = [
-        PortfolioSnapshot(
-          id: '1',
-          totalValue: 100_000_000,
-          totalCost: 100_000_000,
-          recordedAt: DateTime(2025),
-        ),
-        PortfolioSnapshot(
-          id: '2',
-          totalValue: 160_000_000,
-          totalCost: 150_000_000,
-          recordedAt: DateTime(2025, 2),
-        ),
-        PortfolioSnapshot(
-          id: '3',
-          totalValue: 192_000_000,
-          totalCost: 150_000_000,
-          recordedAt: DateTime(2025, 3),
-        ),
-      ];
+    test(
+      'series memakai return sederhana per snapshot dan berujung di live',
+      () {
+        final history = [
+          PortfolioSnapshot(
+            id: '1',
+            totalValue: 100_000_000,
+            totalCost: 100_000_000,
+            recordedAt: DateTime(2025),
+          ),
+          PortfolioSnapshot(
+            id: '2',
+            totalValue: 160_000_000,
+            totalCost: 150_000_000,
+            recordedAt: DateTime(2025, 2),
+          ),
+          PortfolioSnapshot(
+            id: '3',
+            totalValue: 999,
+            recordedAt: DateTime(2025, 3),
+          ),
+        ];
 
-      final twr = timeWeightedReturn(history);
-      final series = buildTwrSeries(history);
-      expect(series.first, 0);
-      expect(series.length, 3);
-      expect(series.last, closeTo(twr!.cumulative, 1e-9));
-    });
+        final series = buildPortfolioReturnSeries(history, liveReturnPct: 28);
+        expect(series.length, 3);
+        expect(series[0], 0);
+        expect(series[1], closeTo(6.6666667, 1e-6));
+        expect(series.last, 28);
+        expect(
+          buildPortfolioReturnSeries(const [], liveReturnPct: 5),
+          [0, 5],
+        );
+      },
+    );
+
+    test(
+      'kartu performa sama dengan angka Beranda (TWR != return sederhana)',
+      () {
+        final positions = [
+          makePosition(
+            id: '1',
+            code: 'CASH',
+            name: 'Kas',
+            category: AssetCategory.cash,
+            currentValue: 20_000_000,
+            totalCost: 20_000_000,
+          ),
+          makePosition(
+            id: '2',
+            code: 'BMRI',
+            name: 'Bank Mandiri',
+            category: AssetCategory.stock,
+            currentValue: 60_000_000,
+            totalCost: 40_000_000,
+          ),
+          makePosition(
+            id: '3',
+            code: 'OLD',
+            name: 'Arsip',
+            category: AssetCategory.stock,
+            currentValue: 0,
+            totalCost: 5_000_000,
+          ),
+        ];
+        // Histori dengan top-up modal: TWR berbeda dari return sederhana.
+        final history = [
+          PortfolioSnapshot(
+            id: '1',
+            totalValue: 50_000_000,
+            totalCost: 50_000_000,
+            recordedAt: DateTime(2026),
+          ),
+          PortfolioSnapshot(
+            id: '2',
+            totalValue: 90_000_000,
+            totalCost: 60_000_000,
+            recordedAt: DateTime(2026, 6),
+          ),
+        ];
+        final summary = PortfolioSummary.fromPositions(positions, const []);
+        final data = buildPerformanceShareData(
+          summary: summary,
+          history: history,
+          now: DateTime(2026, 12, 3),
+        );
+
+        final expected = totalPortfolioReturn(activePositionsOf(positions))!;
+        expect(expected.percentage, closeTo(33.3333333, 1e-6));
+        expect(
+          timeWeightedReturn(history)!.cumulative,
+          isNot(closeTo(expected.percentage!, 1)),
+        );
+        expect(data.returnPercentage, closeTo(expected.percentage!, 1e-9));
+        expect(data.profitLoss, 20_000_000);
+        expect(data.totalValue, 80_000_000);
+        expect(data.activeAssetCount, 2);
+        // Modal tanpa kas.
+        expect(data.totalCost, 40_000_000);
+        expect(data.series.last, closeTo(data.returnPercentage, 1e-9));
+      },
+    );
 
     test('allocation by asset keeps identical weights across small/large', () {
       final positions = [
@@ -229,6 +303,53 @@ void main() {
       expect(small.slices.first.percentage, 26.4);
       expect(large.slices.first.percentage, 26.4);
       expect(holding.weightPercentage, 26.4);
+    });
+
+    test('allocation by asset merges all cash into one slice', () {
+      final positions = [
+        makePosition(
+          id: '1',
+          code: 'BBCA',
+          name: 'Bank BCA',
+          category: AssetCategory.stock,
+          currentValue: 50_000_000,
+        ),
+        makePosition(
+          id: '2',
+          code: 'RDN',
+          name: 'RDN Stockbit',
+          category: AssetCategory.cash,
+          currentValue: 20_000_000,
+        ),
+        makePosition(
+          id: '3',
+          code: 'TAB',
+          name: 'Tabungan',
+          category: AssetCategory.cash,
+          currentValue: 30_000_000,
+        ),
+      ];
+      final now = DateTime(2026, 12, 4);
+
+      final data = buildAssetAllocationShareData(
+        positions: positions,
+        size: ShareCardSize.large,
+        now: now,
+      );
+      final holding = buildHoldingShareData(
+        position: positions.first,
+        allPositions: positions,
+        history: const [],
+        now: now,
+      );
+
+      expect(data.totalCount, 2);
+      expect(data.slices.length, 2);
+      final cash = data.slices.singleWhere((slice) => slice.isCashGroup);
+      expect(cash.amount, 50_000_000);
+      expect(cash.percentage, 50);
+      expect(data.slices.where((s) => s.label == 'RDN'), isEmpty);
+      expect(holding.weightPercentage, 50);
     });
 
     test('buildPerformanceShareData identifies top non-cash gainer', () {

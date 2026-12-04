@@ -122,6 +122,7 @@ class HoldingShareCard extends StatelessWidget {
           toneColor: tone,
           baselineColor: palette.faint,
           unit: u,
+          fillAlpha: palette.chartFillAlpha,
         );
 
         if (isSmall) {

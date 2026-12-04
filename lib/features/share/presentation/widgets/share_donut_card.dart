@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_formatters.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
@@ -58,12 +59,9 @@ class ShareDonutCard extends StatelessWidget {
         ),
       ),
       body: (u) {
-        final donutDiameter = isSmall
-            ? u * 31.0
-            : (isMany ? u * 40.0 : u * 50.0);
         final strokeRatio = isSmall ? 0.09 : 0.07;
 
-        final donut = SizedBox.square(
+        Widget donutOf(double donutDiameter) => SizedBox.square(
           dimension: donutDiameter,
           child: CustomPaint(
             painter: _ShareDonutPainter(
@@ -83,20 +81,25 @@ class ShareDonutCard extends StatelessWidget {
                       Text(
                         '${data.totalCount}',
                         style: TextStyle(
-                          fontSize: isSmall ? u * 6.5 : u * 9.0,
+                          fontSize: isSmall ? u * 8.0 : u * 9.0,
                           fontWeight: FontWeight.w700,
                           height: 1,
                           color: palette.foreground,
                         ),
                       ),
-                      SizedBox(height: u * 0.8),
-                      Text(
-                        centerLabel,
-                        style: TextStyle(
-                          fontSize: u * 4.2 * 0.86,
-                          color: palette.muted,
+                      // Di kartu Kecil lubang donat terlalu sempit untuk
+                      // label (mis. "categories"); judul kartu sudah
+                      // menjelaskan angkanya.
+                      if (!isSmall) ...[
+                        SizedBox(height: u * 0.8),
+                        Text(
+                          centerLabel,
+                          style: TextStyle(
+                            fontSize: u * 4.2 * 0.86,
+                            color: palette.muted,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -122,7 +125,7 @@ class ShareDonutCard extends StatelessWidget {
             padding: EdgeInsets.only(top: u * 3.0),
             child: Row(
               children: [
-                donut,
+                donutOf(u * 31.0),
                 SizedBox(width: u * 6.0),
                 Expanded(child: legend),
               ],
@@ -130,12 +133,22 @@ class ShareDonutCard extends StatelessWidget {
           );
         }
 
+        // Mode Besar: donat mengisi ruang sisa di atas daftar (dibatasi
+        // supaya tidak terlalu dominan), jadi tidak ada ruang kosong lebar.
         return Padding(
-          padding: EdgeInsets.only(top: u * 5.0),
+          padding: EdgeInsets.only(top: u * 4.0),
           child: Column(
             children: [
-              Expanded(child: Center(child: donut)),
-              SizedBox(height: isMany ? u * 5.0 : u * 6.0),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Center(
+                    child: donutOf(
+                      math.min(constraints.maxHeight, u * 62.0),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: u * 5.0),
               legend,
             ],
           ),
@@ -148,10 +161,11 @@ class ShareDonutCard extends StatelessWidget {
     if (slice.isOthers) {
       return palette.faint;
     }
-    if (slice.category != null) {
-      return palette.categoryColorAt(slice.category!.index);
+    final category = slice.colorCategory ?? slice.category;
+    if (category == null) {
+      return palette.faint;
     }
-    return palette.assetColorAt(slice.colorIndex);
+    return palette.categoryShadeAt(category.index, slice.shade);
   }
 }
 
@@ -223,6 +237,9 @@ class _LegendList extends StatelessWidget {
     final l10n = context.l10n;
     if (slice.isOthers) {
       return l10n.shareOthersLabel(slice.othersCount);
+    }
+    if (slice.isCashGroup) {
+      return AssetCategory.cash.localizedLabel(l10n);
     }
     if (slice.category case final category?) {
       return category.localizedLabel(l10n);

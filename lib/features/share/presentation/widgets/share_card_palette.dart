@@ -15,7 +15,7 @@ class ShareCardPalette {
     required this.up,
     required this.down,
     required this.categoryColors,
-    required this.assetColors,
+    required this.chartFillAlpha,
   });
 
   factory ShareCardPalette.of(ShareCardThemeMode mode) {
@@ -31,14 +31,32 @@ class ShareCardPalette {
   final Color up;
   final Color down;
   final List<Color> categoryColors;
-  final List<Color> assetColors;
+
+  /// Opasitas awal arsiran di bawah kurva; tema gelap butuh lebih pekat
+  /// supaya arsirannya tetap terlihat.
+  final double chartFillAlpha;
 
   Color toneOf({required bool isNegative}) => isNegative ? down : up;
 
   Color categoryColorAt(int index) =>
       categoryColors[index % categoryColors.length];
 
-  Color assetColorAt(int index) => assetColors[index % assetColors.length];
+  /// Warna irisan aset: rona kategorinya, digeser terang-gelap bergantian
+  /// untuk aset ke-2, ke-3, dst. dalam kategori yang sama.
+  Color categoryShadeAt(int categoryIndex, int shade) {
+    final base = categoryColorAt(categoryIndex);
+    if (shade <= 0) {
+      return base;
+    }
+    const steps = [0.16, -0.14, 0.28, -0.24];
+    final delta = steps[(shade - 1) % steps.length];
+    final hsl = HSLColor.fromColor(base);
+    // Saturasi diturunkan sedikit supaya gradasi terang tidak terlihat neon.
+    return hsl
+        .withLightness((hsl.lightness + delta).clamp(0.18, 0.86))
+        .withSaturation(hsl.saturation * 0.72)
+        .toColor();
+  }
 
   static const ShareCardPalette dark = ShareCardPalette(
     background: Color(0xFF0F0F0F),
@@ -60,15 +78,7 @@ class ShareCardPalette {
       Color(0xFF9E9E9E),
       Color(0xFF616161),
     ],
-    // Palet irisan aset v7
-    assetColors: [
-      Color(0xFF00AB6B),
-      Color(0xFF5FCFA5),
-      Color(0xFF8B5CF6),
-      Color(0xFF22B8CF),
-      Color(0xFF3B82F6),
-      Color(0xFFA1A1AA),
-    ],
+    chartFillAlpha: 0.32,
   );
 
   static const ShareCardPalette light = ShareCardPalette(
@@ -90,13 +100,6 @@ class ShareCardPalette {
       Color(0xFF8C8C8C),
       Color(0xFF5E5E5E),
     ],
-    assetColors: [
-      Color(0xFF00A062),
-      Color(0xFF3FB88A),
-      Color(0xFF7C4DFF),
-      Color(0xFF0E9AB0),
-      Color(0xFF2F6FEB),
-      Color(0xFF8C8C8C),
-    ],
+    chartFillAlpha: 0.18,
   );
 }

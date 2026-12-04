@@ -13,6 +13,7 @@ class ShareSparklineChart extends StatelessWidget {
     required this.toneColor,
     required this.baselineColor,
     required this.unit,
+    this.fillAlpha = 0.18,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class ShareSparklineChart extends StatelessWidget {
   /// `1cqw` dari lebar kartu induk (untuk ukuran titik akhir proporsional).
   final double unit;
 
+  /// Opasitas awal arsiran gradien di bawah kurva.
+  final double fillAlpha;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -31,6 +35,7 @@ class ShareSparklineChart extends StatelessWidget {
         toneColor: toneColor,
         baselineColor: baselineColor,
         unit: unit,
+        fillAlpha: fillAlpha,
       ),
       child: const SizedBox.expand(),
     );
@@ -43,12 +48,14 @@ class _SparklinePainter extends CustomPainter {
     required this.toneColor,
     required this.baselineColor,
     required this.unit,
+    required this.fillAlpha,
   });
 
   final List<double> series;
   final Color toneColor;
   final Color baselineColor;
   final double unit;
+  final double fillAlpha;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -111,7 +118,7 @@ class _SparklinePainter extends CustomPainter {
         begin: isUp ? Alignment.topCenter : Alignment.bottomCenter,
         end: isUp ? Alignment.bottomCenter : Alignment.topCenter,
         colors: [
-          toneColor.withValues(alpha: 0.18),
+          toneColor.withValues(alpha: fillAlpha),
           toneColor.withValues(alpha: 0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, drawWidth, size.height))
@@ -147,6 +154,7 @@ class _SparklinePainter extends CustomPainter {
     return oldDelegate.series != series ||
         oldDelegate.toneColor != toneColor ||
         oldDelegate.baselineColor != baselineColor ||
-        oldDelegate.unit != unit;
+        oldDelegate.unit != unit ||
+        oldDelegate.fillAlpha != fillAlpha;
   }
 }

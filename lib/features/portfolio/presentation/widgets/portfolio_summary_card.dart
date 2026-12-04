@@ -5,7 +5,7 @@ import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
@@ -33,27 +33,15 @@ class PortfolioSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final hide = ref.watch(hideBalanceProvider);
-    // Aset bernilai 0 sudah nonaktif/diarsipkan; historinya tetap tersimpan
-    // tapi tidak lagi ikut dihitung sebagai kepemilikan aktif.
-    final activeAssets = summary.positions
-        .where((asset) => asset.currentValue != 0)
-        .toList(growable: false);
+    final activeAssets = activePositionsOf(summary.positions);
     final cash = activeAssets
         .where((asset) => asset.category == AssetCategory.cash)
         .fold<double>(0, (sum, asset) => sum + asset.currentValue);
-    final profitLoss = _totalProfitLoss(activeAssets);
+    final profitLoss = totalPortfolioReturn(activeAssets);
     // Modal yang ditampilkan di kartu ringkasan sengaja beda dari modal yang
     // dipakai hitung return (profitLoss.cost): di sini kas dikeluarkan
     // supaya angka "Modal" merepresentasikan aset investasi murni.
-    final nonCashAssets = activeAssets
-        .where((asset) => asset.category != AssetCategory.cash)
-        .toList(growable: false);
-    final capital = nonCashAssets.isEmpty
-        ? null
-        : nonCashAssets.fold<double>(
-            0,
-            (sum, asset) => sum + (asset.totalCost ?? asset.currentValue),
-          );
+    final capital = investedCapitalOf(activeAssets);
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -211,36 +199,11 @@ class PortfolioSummaryCard extends ConsumerWidget {
     );
   }
 
-  /// Untung/rugi gabungan dari [activeAssets], termasuk kas; `null` bila
-  /// belum ada aset yang punya modal. Aset tanpa modal dianggap impas
-  /// (modal = nilai) supaya tidak terbaca sebagai untung — sama dengan
-  /// perhitungan histori portofolio.
-  ({double amount, double cost, double? percentage})? _totalProfitLoss(
-    List<PortfolioPosition> activeAssets,
-  ) {
-    if (activeAssets.every((asset) => asset.totalCost == null)) {
-      return null;
-    }
-
-    var value = 0.0;
-    var cost = 0.0;
-    for (final asset in activeAssets) {
-      value += asset.currentValue;
-      cost += asset.totalCost ?? asset.currentValue;
-    }
-
-    return (
-      amount: value - cost,
-      cost: cost,
-      percentage: cost == 0 ? null : (value - cost) / cost * 100,
-    );
-  }
-
   String _semanticLabel(
     BuildContext context,
     AppLocalizations l10n,
     double cash,
-    ({double amount, double cost, double? percentage})? profitLoss, {
+    PortfolioReturn? profitLoss, {
     required bool hide,
   }) {
     final hiddenWord = l10n.hiddenBalanceSemantic;

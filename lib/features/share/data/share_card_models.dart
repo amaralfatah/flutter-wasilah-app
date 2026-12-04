@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/time_weighted_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
 
 enum ShareCardKind {
@@ -93,21 +93,66 @@ class AllocationSlice {
     required this.label,
     required this.amount,
     required this.percentage,
-    required this.colorIndex,
     this.subtitle,
     this.category,
+    this.colorCategory,
+    this.shade = 0,
     this.isOthers = false,
     this.othersCount = 0,
+    this.isCashGroup = false,
   });
 
   final String label;
   final String? subtitle;
   final double amount;
   final double percentage;
-  final int colorIndex;
+
+  /// Kategori irisan pada kartu Alokasi per Kategori (label & warna).
   final AssetCategory? category;
+
+  /// Kategori asal warna irisan pada kartu Alokasi per Aset, tanpa mengubah
+  /// labelnya: aset selalu memakai rona kategorinya agar warna kedua kartu
+  /// konsisten.
+  final AssetCategory? colorCategory;
+
+  /// Urutan aset di dalam kategori yang sama (0 = terbesar); dipakai untuk
+  /// gradasi terang-gelap supaya aset sekategori tetap bisa dibedakan.
+  final int shade;
   final bool isOthers;
   final int othersCount;
+
+  /// Irisan gabungan semua aset kas; labelnya "Kas" sesuai bahasa aplikasi.
+  final bool isCashGroup;
+}
+
+/// Satu baris alokasi per aset: aset non-kas tampil sendiri-sendiri,
+/// sedangkan semua aset kas digabung menjadi satu baris (`position` null).
+typedef _AssetAllocationEntry = ({PortfolioPosition? position, double amount});
+
+/// Aset aktif (nilai > 0) untuk alokasi per aset, dengan kas digabung jadi
+/// satu. Dipakai kartu Alokasi per Aset dan Porsi di kartu Return Satu Aset
+/// agar persennya identik.
+List<_AssetAllocationEntry> _assetAllocationEntries(
+  List<PortfolioPosition> positions,
+) {
+  final entries = <_AssetAllocationEntry>[];
+  var cashTotal = 0.0;
+  var hasCash = false;
+  for (final position in positions) {
+    if (position.currentValue <= 0) {
+      continue;
+    }
+    if (position.category == AssetCategory.cash) {
+      cashTotal += position.currentValue;
+      hasCash = true;
+    } else {
+      entries.add((position: position, amount: position.currentValue));
+    }
+  }
+  if (hasCash) {
+    entries.add((position: null, amount: cashTotal));
+  }
+  return entries;
 }
 
 /// Data siap render untuk kartu **Alokasi per Kategori** atau **Alokasi per
@@ -157,49 +202,33 @@ List<double> largestRemainderPercentages(
   return [for (final value in floored) value / factor];
 }
 
-/// Deret kurva TWR kumulatif (dalam persen) dari histori portofolio.
-/// Menggunakan perantaian Modified Dietz yang identik dengan
-/// [timeWeightedReturn].
-List<double> buildTwrSeries(List<ValueSnapshot> history) {
-  if (history.isEmpty) {
-    return const [];
-  }
+/// Deret kurva return sederhana (dalam persen) portofolio dari histori
+/// snapshot: `(nilai - modal) / modal * 100`. Snapshot tanpa modal (atau
+/// modal <= 0) dilewati. Titik live [liveReturnPct] ditambahkan di ujung bila
+/// berbeda dari titik terakhir, sehingga ujung kurva sama dengan angka utama
+/// di kartu. Kurang dari 2 titik jatuh ke `[0, liveReturnPct]`.
+List<double> buildPortfolioReturnSeries(
+  List<ValueSnapshot> history, {
+  required double liveReturnPct,
+}) {
   final sorted = [...history]
     ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
-  final points = <double>[0];
-  var growth = 1.0;
-  for (var i = 1; i < sorted.length; i++) {
-    final previous = sorted[i - 1];
-    final current = sorted[i];
-    final previousCost = previous.totalCost;
-    final currentCost = current.totalCost;
-    if (previousCost == null || currentCost == null) {
-      continue;
+  final points = <double>[];
+  for (final snapshot in sorted) {
+    final cost = snapshot.totalCost;
+    if (cost != null && cost > 0) {
+      points.add(((snapshot.totalValue - cost) / cost) * 100);
     }
-    final flow = currentCost - previousCost;
-    final base = previous.totalValue + flow / 2;
-    if (base <= 0) {
-      continue;
-    }
-    growth *= 1 + (current.totalValue - previous.totalValue - flow) / base;
-    points.add((growth - 1) * 100);
   }
 
-  if (points.length >= 2) {
-    return points;
+  if (points.isNotEmpty && (points.last - liveReturnPct).abs() > 0.05) {
+    points.add(liveReturnPct);
   }
-
-  // Fallback bila snapshot belum punya kolom modal: pakai perubahan %
-  // terhadap nilai snapshot pertama.
-  final firstValue = sorted.first.totalValue;
-  if (sorted.length >= 2 && firstValue > 0) {
-    return [
-      for (final item in sorted)
-        ((item.totalValue - firstValue) / firstValue) * 100,
-    ];
+  if (points.length < 2) {
+    return [0, liveReturnPct];
   }
-  return const [];
+  return points;
 }
 
 /// Deret kurva return (dalam persen) untuk satu aset dari histori snapshot-nya.
@@ -247,37 +276,17 @@ PerformanceShareData buildPerformanceShareData({
   required List<PortfolioSnapshot> history,
   required DateTime now,
 }) {
-  final active = summary.positions
-      .where((position) => position.currentValue > 0)
-      .toList(growable: false);
+  // Sama persis dengan kartu ringkasan Beranda: aset aktif, nilai total,
+  // dan return dihitung lewat fungsi yang sama (bukan TWR).
+  final active = activePositionsOf(summary.positions);
+  final totalValue = summary.totalValue;
+  final portfolioReturn = totalPortfolioReturn(active);
+  final returnPct = portfolioReturn?.percentage ?? 0.0;
+  final profitLoss = portfolioReturn?.amount;
+  // Modal yang ditampilkan: tanpa kas, seperti di Beranda.
+  final totalCost = investedCapitalOf(active);
 
-  final totalValue = active.fold<double>(
-    0,
-    (sum, position) => sum + position.currentValue,
-  );
-
-  // Konsisten dengan PortfolioSummaryCard: hitung profit/loss & modal total
-  // pada posisi aktif yang punya data modal.
-  final hasAnyCost = active.any((position) => position.totalCost != null);
-  final totalCost = hasAnyCost
-      ? active.fold<double>(
-          0,
-          (sum, position) =>
-              sum + (position.totalCost ?? position.currentValue),
-        )
-      : null;
-  final profitLoss = totalCost == null ? null : totalValue - totalCost;
-
-  final twr = timeWeightedReturn(history);
-  final simpleReturn = totalCost != null && totalCost > 0
-      ? ((totalValue - totalCost) / totalCost) * 100
-      : 0.0;
-  final returnPct = twr?.cumulative ?? simpleReturn;
-
-  var series = buildTwrSeries(history);
-  if (series.length < 2) {
-    series = [0, returnPct];
-  }
+  final series = buildPortfolioReturnSeries(history, liveReturnPct: returnPct);
 
   DateTime? startedAt;
   if (history.isNotEmpty) {
@@ -331,14 +340,14 @@ HoldingShareData buildHoldingShareData({
   String? livePriceCurrency,
   double? usdToIdrRate,
 }) {
-  final active = allPositions
-      .where((item) => item.currentValue > 0)
-      .toList(growable: false);
+  final entries = _assetAllocationEntries(allPositions);
   final weights = largestRemainderPercentages(
-    [for (final item in active) item.currentValue],
+    [for (final entry in entries) entry.amount],
     digits: 1,
   );
-  final positionIndex = active.indexWhere((item) => item.id == position.id);
+  final positionIndex = entries.indexWhere(
+    (entry) => entry.position?.id == position.id,
+  );
   final weightPct = positionIndex >= 0
       ? weights[positionIndex]
       : position.allocationPercentage;
@@ -424,7 +433,6 @@ AllocationShareData buildCategoryAllocationShareData({
         label: entries[i].key.label,
         amount: entries[i].value,
         percentage: percentages[i],
-        colorIndex: entries[i].key.index,
         category: entries[i].key,
       ),
   ];
@@ -441,7 +449,6 @@ AllocationShareData buildCategoryAllocationShareData({
         label: '',
         amount: restAmount,
         percentage: restPct,
-        colorIndex: slices.length,
         isOthers: true,
         othersCount: entries.length - takeCount,
       ),
@@ -455,53 +462,70 @@ AllocationShareData buildCategoryAllocationShareData({
   );
 }
 
-/// Persen dihitung dari seluruh aset aktif terlebih dahulu (ketelitian 1
-/// desimal), baru dikelompokkan ke "Lainnya (N)" agar angka Kecil dan Besar
-/// serta Porsi di kartu Return Satu Aset selalu identik.
+/// Semua aset kas digabung jadi satu baris "Kas". Persen dihitung dari
+/// seluruh aset aktif terlebih dahulu (ketelitian 1 desimal), baru
+/// dikelompokkan ke "Lainnya (N)" agar angka Kecil dan Besar serta Porsi di
+/// kartu Return Satu Aset selalu identik.
 AllocationShareData buildAssetAllocationShareData({
   required List<PortfolioPosition> positions,
   required ShareCardSize size,
   required DateTime now,
 }) {
-  final active = positions
-      .where((position) => position.currentValue > 0)
-      .toList(growable: false);
+  final active = _assetAllocationEntries(positions);
   if (active.isEmpty) {
     return AllocationShareData(totalCount: 0, slices: const [], asOf: now);
   }
 
   final percentages = largestRemainderPercentages(
-    [for (final position in active) position.currentValue],
+    [for (final entry in active) entry.amount],
     digits: 1,
   );
 
   final indexed = [
     for (var i = 0; i < active.length; i++)
-      (position: active[i], percentage: percentages[i]),
-  ]..sort((a, b) => b.position.currentValue.compareTo(a.position.currentValue));
+      (entry: active[i], percentage: percentages[i]),
+  ]..sort((a, b) => b.entry.amount.compareTo(a.entry.amount));
 
   final maxRows = size == ShareCardSize.small ? 5 : 6;
   final takeCount = indexed.length > maxRows ? maxRows - 1 : indexed.length;
   final shown = indexed.take(takeCount).toList(growable: false);
   final rest = indexed.skip(takeCount).toList(growable: false);
 
+  // Warna aset mengikuti warna kategorinya (sama dengan kartu Alokasi per
+  // Kategori). Aset kedua, ketiga, dst. dalam kategori yang sama memakai
+  // gradasi dari warna itu.
+  final shadeCounter = <AssetCategory, int>{};
+  int nextShade(AssetCategory category) {
+    final shade = shadeCounter[category] ?? 0;
+    shadeCounter[category] = shade + 1;
+    return shade;
+  }
+
   final slices = <AllocationSlice>[
-    for (var i = 0; i < shown.length; i++)
-      AllocationSlice(
-        label: shown[i].position.code,
-        subtitle: shown[i].position.name == shown[i].position.code
-            ? null
-            : shown[i].position.name,
-        amount: shown[i].position.currentValue,
-        percentage: shown[i].percentage,
-        colorIndex: i,
-      ),
+    for (final item in shown)
+      switch (item.entry.position) {
+        final position? => AllocationSlice(
+          label: position.code,
+          subtitle: position.name == position.code ? null : position.name,
+          amount: item.entry.amount,
+          percentage: item.percentage,
+          colorCategory: position.category,
+          shade: nextShade(position.category),
+        ),
+        null => AllocationSlice(
+          label: AssetCategory.cash.label,
+          amount: item.entry.amount,
+          percentage: item.percentage,
+          colorCategory: AssetCategory.cash,
+          isCashGroup: true,
+        ),
+      },
   ];
 
   if (rest.isNotEmpty) {
     final restAmount = rest.fold<double>(
       0,
-      (sum, item) => sum + item.position.currentValue,
+      (sum, item) => sum + item.entry.amount,
     );
     final restPct =
         (rest.fold<double>(0, (sum, item) => sum + item.percentage) * 10)
@@ -512,7 +536,6 @@ AllocationShareData buildAssetAllocationShareData({
         label: '',
         amount: restAmount,
         percentage: restPct,
-        colorIndex: slices.length,
         isOthers: true,
         othersCount: rest.length,
       ),
