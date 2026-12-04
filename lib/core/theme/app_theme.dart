@@ -137,7 +137,9 @@ abstract final class AppTheme {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         elevation: 2,
-        shape: const CircleBorder(),
+        // Stadium, bukan Circle: tombol ber-label (extended) jadi kapsul,
+        // tombol ikon saja tetap bulat.
+        shape: const StadiumBorder(),
       ),
       // Tab aktif ditandai warna ikon/label saja, tanpa pil indikator M3 —
       // seperti bar bawah Stockbit.

@@ -13,6 +13,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summa
 import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_legend_box.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
@@ -136,19 +137,19 @@ void main() {
     _position('b', 'BBRI', 9800000, cost: 10000000),
   ]);
 
-  testWidgets('shows value, 24h change, ranges and the returns row', (
+  testWidgets('shows value, 24h change, ranges and the returns link', (
     tester,
   ) async {
     await _pump(tester, summary: summary);
 
-    expect(find.text('Nilai Portofolio'), findsOneWidget);
+    expect(find.text('Nilai portofolio'), findsOneWidget);
     expect(find.text('Rp55.000.000'), findsOneWidget);
     expect(find.text('+Rp1.230.000 (+0,99%)'), findsOneWidget);
     expect(find.text('24 jam'), findsOneWidget);
     for (final label in ['24H', '7D', '30D', '90D', '1Y', 'ALL']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Return bulanan & tahunan'), findsOneWidget);
+    expect(find.text('Lihat return'), findsOneWidget);
     // Kartu target dan terbaik/terburuk sudah tidak ada di Beranda.
     expect(find.text('Target alokasi'), findsNothing);
     expect(find.text('Belum ada target alokasi'), findsNothing);
@@ -184,10 +185,16 @@ void main() {
     expect(find.text('+6,20%'), findsOneWidget);
     expect(find.text('-2,50%'), findsOneWidget);
     // Pembanding tanpa data tampil "-".
-    expect(find.text('-'), findsOneWidget);
-    await tester.ensureVisible(find.text('Dibanding pasar · sejak awal'));
+    expect(
+      find.descendant(
+        of: find.byType(ComparisonLegendBox),
+        matching: find.text('-'),
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('IHSG'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dibanding pasar · sejak awal'));
+    await tester.tap(find.text('IHSG'));
     await tester.pumpAndSettle();
     expect(find.text('halaman perbandingan'), findsOneWidget);
   });
@@ -201,10 +208,10 @@ void main() {
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
   });
 
-  testWidgets('the returns row opens the returns page', (tester) async {
+  testWidgets('the returns link opens the returns page', (tester) async {
     await _pump(tester, summary: summary);
 
-    await tester.tap(find.text('Return bulanan & tahunan'));
+    await tester.tap(find.text('Lihat return'));
     await tester.pumpAndSettle();
 
     expect(find.text('halaman return'), findsOneWidget);
@@ -249,34 +256,24 @@ void main() {
   });
 
   group('total profit/loss card', () {
-    testWidgets('is collapsed by default and expands to the breakdown', (
+    testWidgets('shows all rows of the profit/loss section', (
       tester,
     ) async {
       await _pump(tester, summary: summary);
 
-      expect(find.text('Total untung/rugi'), findsOneWidget);
-      expect(find.text('+Rp15.450.000'), findsOneWidget);
-      expect(find.text('Modal Rp110.000.000'), findsOneWidget);
-      expect(find.text('+14,05%'), findsOneWidget);
-      expect(find.text('Belum terealisasi'), findsNothing);
-      expect(find.byIcon(Icons.expand_more), findsOneWidget);
-
-      await tester.tap(find.text('Total untung/rugi'));
-      await tester.pumpAndSettle();
-
+      expect(find.text('Modal'), findsOneWidget);
+      expect(find.text('Rp110.000.000'), findsOneWidget);
       expect(find.text('Belum terealisasi'), findsOneWidget);
       expect(find.text('+Rp11.200.000'), findsOneWidget);
       expect(find.text('Terealisasi'), findsOneWidget);
       expect(find.text('+Rp2.750.000'), findsOneWidget);
+      expect(find.text('Untung/rugi'), findsWidgets);
+      expect(find.text('+Rp15.450.000 (+14,05%)'), findsOneWidget);
       expect(find.text('Dividen'), findsOneWidget);
       expect(find.text('+Rp1.500.000'), findsOneWidget);
-
-      await tester.tap(find.text('Total untung/rugi'));
-      await tester.pumpAndSettle();
-      expect(find.text('Belum terealisasi'), findsNothing);
     });
 
-    testWidgets('hides zero rows and the arrow when one row is left', (
+    testWidgets('hides zero rows and an unrealized row equal to the total', (
       tester,
     ) async {
       await _pump(
@@ -290,15 +287,17 @@ void main() {
         ),
       );
 
-      expect(find.text('+Rp5.000.000'), findsOneWidget);
-      expect(find.byIcon(Icons.expand_more), findsNothing);
-
-      await tester.tap(find.text('Total untung/rugi'));
-      await tester.pumpAndSettle();
+      expect(find.text('Modal'), findsOneWidget);
       expect(find.text('Belum terealisasi'), findsNothing);
+      expect(find.text('Terealisasi'), findsNothing);
+      expect(find.text('Dividen'), findsNothing);
+      expect(find.text('Rp0'), findsNothing);
+      expect(find.textContaining('+Rp5.000.000'), findsOneWidget);
     });
 
-    testWidgets('hides zero rows when expanded', (tester) async {
+    testWidgets('shows the unrealized row when it differs from the total', (
+      tester,
+    ) async {
       await _pump(
         tester,
         summary: summary,
@@ -310,11 +309,39 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Total untung/rugi'));
-      await tester.pumpAndSettle();
-
       expect(find.text('Belum terealisasi'), findsOneWidget);
       expect(find.text('Terealisasi'), findsOneWidget);
+      expect(find.text('Dividen'), findsNothing);
+    });
+
+    testWidgets('masks money but keeps the percentage when hidden', (
+      tester,
+    ) async {
+      await _pump(tester, summary: summary);
+      await tester.tap(find.byTooltip('Sembunyikan saldo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rp110.000.000'), findsNothing);
+      expect(find.text('+Rp11.200.000'), findsNothing);
+      expect(find.text('$maskedBalance (+14,05%)'), findsOneWidget);
+    });
+
+    testWidgets('shows only the title and link without purchases', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        summary: summary,
+        pnl: const TotalPnl(
+          unrealized: 0,
+          realized: 0,
+          dividends: 0,
+          totalBought: 0,
+        ),
+      );
+
+      expect(find.text('Lihat return'), findsOneWidget);
+      expect(find.text('Modal'), findsNothing);
       expect(find.text('Dividen'), findsNothing);
     });
   });
@@ -354,7 +381,7 @@ void main() {
     );
 
     expect(find.text('Portofolio masih kosong'), findsOneWidget);
-    expect(find.text('Nilai Portofolio'), findsNothing);
+    expect(find.text('Nilai portofolio'), findsNothing);
 
     await tester.tap(find.text('Tambah transaksi'));
     await tester.pumpAndSettle();
@@ -370,7 +397,7 @@ void main() {
       transactions: [_anyTx],
     );
 
-    expect(find.text('Nilai Portofolio'), findsOneWidget);
-    expect(find.text('Total untung/rugi'), findsOneWidget);
+    expect(find.text('Nilai portofolio'), findsOneWidget);
+    expect(find.text('Untung/rugi'), findsWidgets);
   });
 }

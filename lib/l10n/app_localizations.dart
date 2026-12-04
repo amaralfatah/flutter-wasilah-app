@@ -116,12 +116,6 @@ abstract class AppLocalizations {
   /// **'Tampilan'**
   String get settingsDisplaySection;
 
-  /// Judul seksi pilihan bahasa
-  ///
-  /// In id, this message translates to:
-  /// **'Bahasa'**
-  String get settingsLanguageSection;
-
   /// Judul seksi backup
   ///
   /// In id, this message translates to:
@@ -278,41 +272,11 @@ abstract class AppLocalizations {
   /// **'Belum ada histori'**
   String get commonEmptyHistoryTitle;
 
-  /// Judul halaman histori portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Histori'**
-  String get historyTitle;
-
-  /// Pesan state kosong histori portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Histori muncul setelah nilai aset dicatat.'**
-  String get emptyHistoryMessage;
-
   /// Label chip filter semua tahun
   ///
   /// In id, this message translates to:
   /// **'Semua'**
   String get allFilterLabel;
-
-  /// Judul state kosong hasil filter
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada data untuk filter ini'**
-  String get noFilteredDataTitle;
-
-  /// Pesan state kosong hasil filter
-  ///
-  /// In id, this message translates to:
-  /// **'Coba pilih tahun lain.'**
-  String get noFilteredDataMessage;
-
-  /// Label perubahan untuk snapshot pertama
-  ///
-  /// In id, this message translates to:
-  /// **'Data awal'**
-  String get initialDataLabel;
 
   /// Judul state aset tidak ditemukan
   ///
@@ -338,35 +302,11 @@ abstract class AppLocalizations {
   /// **'Alokasi portofolio'**
   String get allocationLabel;
 
-  /// Keterangan nilai holding yang dihitung dari harga pasar terkini
-  ///
-  /// In id, this message translates to:
-  /// **'Harga pasar {time}'**
-  String marketValueAsOf(String time);
-
   /// Label metrik terakhir diperbarui
   ///
   /// In id, this message translates to:
   /// **'Terakhir diperbarui'**
   String get lastUpdatedLabel;
-
-  /// Judul seksi histori nilai aset
-  ///
-  /// In id, this message translates to:
-  /// **'Histori nilai'**
-  String get historySectionTitle;
-
-  /// Pesan state kosong histori aset
-  ///
-  /// In id, this message translates to:
-  /// **'Histori muncul setelah nilai diperbarui.'**
-  String get emptyAssetHistoryMessage;
-
-  /// Judul default halaman detail aset
-  ///
-  /// In id, this message translates to:
-  /// **'Detail aset'**
-  String get defaultAssetDetailTitle;
 
   /// Tooltip tombol edit aset
   ///
@@ -554,12 +494,6 @@ abstract class AppLocalizations {
   /// **'Kode aset belum diisi.'**
   String get assetCodeRequired;
 
-  /// Helper text total modal opsional
-  ///
-  /// In id, this message translates to:
-  /// **'Total dana yang disetor, untuk menghitung untung/rugi.'**
-  String get totalCostOptionalHelper;
-
   /// Tombol hapus aset
   ///
   /// In id, this message translates to:
@@ -608,12 +542,6 @@ abstract class AppLocalizations {
   /// **'Data target yang Anda buka tidak tersedia.'**
   String get targetNotFoundDetailMessage;
 
-  /// Label metrik nilai aktual
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai aktual'**
-  String get actualValueLabel;
-
   /// Label metrik nilai target
   ///
   /// In id, this message translates to:
@@ -655,12 +583,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambah aset'**
   String get addAssetTooltip;
-
-  /// Label seksi aset nonaktif/arsip
-  ///
-  /// In id, this message translates to:
-  /// **'Aset nonaktif'**
-  String get inactiveAssetsLabel;
 
   /// Judul halaman daftar target
   ///
@@ -830,53 +752,11 @@ abstract class AppLocalizations {
   /// **'Backup terakhir sudah lebih dari {days} hari lalu.'**
   String backupStaleMessage(int days);
 
-  /// Pesan state kosong dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Tambahkan aset Anda, lalu catat pembelian pertamanya untuk melihat ringkasan.'**
-  String get emptyAssetsDashboardMessage;
-
-  /// Pesan kartu belum ada target di dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Buat target alokasi dulu, supaya progres portofolio Anda bisa dihitung.'**
-  String get noTargetsCardMessage;
-
-  /// Judul seksi aset utama dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Aset utama'**
-  String get mainAssetsTitle;
-
-  /// Label aksi lihat semua aset
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat semua'**
-  String get viewAllLabel;
-
-  /// Label metrik total nilai portofolio (kas + investasi) di kartu ringkasan dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Total Ekuitas'**
-  String get dashboardPortfolioValueLabel;
-
-  /// Label metrik total aset kategori kas di kartu ringkasan dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Kas'**
-  String get dashboardCashLabel;
-
   /// Label singkat 'Modal', dipakai di kartu ringkasan dan header tabel aset
   ///
   /// In id, this message translates to:
   /// **'Investasi'**
   String get dashboardCapitalLabel;
-
-  /// Label metrik jumlah aset di kartu ringkasan dashboard
-  ///
-  /// In id, this message translates to:
-  /// **'Jumlah aset'**
-  String get dashboardAssetCountLabel;
 
   /// Label metrik untung/rugi di kartu ringkasan dashboard, meniru istilah aplikasi sekuritas
   ///
@@ -884,39 +764,11 @@ abstract class AppLocalizations {
   /// **'Untung/rugi'**
   String get dashboardProfitLossLabel;
 
-  /// Label baris pintasan ke halaman histori dari kartu ringkasan
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat histori'**
-  String get dashboardViewHistoryLabel;
-
-  /// Bagian awal label screen-reader kartu ringkasan portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Total portofolio {totalValue}. Kas {cash}'**
-  String dashboardTotalPortfolioSemantic(String totalValue, String cash);
-
-  /// Bagian untung/rugi label screen-reader kartu ringkasan portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Modal {cost}. {profitLossLabel} {amount}'**
-  String dashboardProfitLossSemantic(
-    String cost,
-    String profitLossLabel,
-    String amount,
-  );
-
   /// Header kolom kode aset pada tabel daftar aset
   ///
   /// In id, this message translates to:
   /// **'Kode'**
   String get assetTableCodeHeader;
-
-  /// Header kolom nama aset pada tabel daftar aset
-  ///
-  /// In id, this message translates to:
-  /// **'Nama'**
-  String get assetTableNameHeader;
 
   /// Header kolom alokasi pada tabel daftar aset
   ///
@@ -929,12 +781,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nilai'**
   String get assetTableValueHeader;
-
-  /// Header kolom tanggal diperbarui pada tabel daftar aset
-  ///
-  /// In id, this message translates to:
-  /// **'Diperbarui'**
-  String get assetTableUpdatedHeader;
 
   /// Header kolom harga pasar terkini pada tabel daftar aset
   ///
@@ -963,52 +809,6 @@ abstract class AppLocalizations {
     String profitLossWord,
     String amount,
   );
-
-  /// Label screen-reader grafik histori saat ada garis modal
-  ///
-  /// In id, this message translates to:
-  /// **'Grafik nilai dan modal {startMonth} sampai {endMonth}, terendah {minValue}, tertinggi {maxValue}'**
-  String historyChartSemanticLabelWithCost(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  );
-
-  /// Label screen-reader grafik histori saat hanya ada garis nilai
-  ///
-  /// In id, this message translates to:
-  /// **'Grafik nilai {startMonth} sampai {endMonth}, terendah {minValue}, tertinggi {maxValue}'**
-  String historyChartSemanticLabelValueOnly(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  );
-
-  /// Pesan placeholder grafik histori saat data kurang dari dua titik
-  ///
-  /// In id, this message translates to:
-  /// **'Grafik muncul setelah ada minimal dua pencatatan nilai.'**
-  String get historyChartPlaceholderMessage;
-
-  /// Label screen-reader badge alokasi aset
-  ///
-  /// In id, this message translates to:
-  /// **'Alokasi {percentage} dari portofolio'**
-  String allocationBadgeSemanticLabel(String percentage);
-
-  /// Label default kartu progres target alokasi
-  ///
-  /// In id, this message translates to:
-  /// **'Target alokasi'**
-  String get targetProgressDefaultLabel;
-
-  /// Subjudul default kartu progres target alokasi
-  ///
-  /// In id, this message translates to:
-  /// **'Alokasi portofolio ideal'**
-  String get targetProgressDefaultSubtitle;
 
   /// Label screen-reader kartu progres target alokasi
   ///
@@ -1043,12 +843,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Aktual {actual} dari target {target}'**
   String targetAllocationActualOfTarget(String actual, String target);
-
-  /// Label screen-reader progres alokasi per kategori
-  ///
-  /// In id, this message translates to:
-  /// **'Progres alokasi {category}'**
-  String targetAllocationProgressSemanticLabel(String category);
 
   /// Status alokasi dalam batas wajar
   ///
@@ -1116,30 +910,6 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get targetStatusLabel;
 
-  /// Judul kolom tanggal tabel histori
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal'**
-  String get historyTableDateHeader;
-
-  /// Judul kolom perubahan tabel histori
-  ///
-  /// In id, this message translates to:
-  /// **'Perubahan'**
-  String get historyTableChangeHeader;
-
-  /// Judul tabel perubahan nilai portofolio per bulan/tahun di halaman histori
-  ///
-  /// In id, this message translates to:
-  /// **'Perubahan nilai'**
-  String get historyReturnSectionTitle;
-
-  /// Keterangan periode perubahan nilai di hero histori
-  ///
-  /// In id, this message translates to:
-  /// **'sejak {date}'**
-  String historySinceLabel(String date);
-
   /// Persen target di bawah bar alokasi
   ///
   /// In id, this message translates to:
@@ -1158,12 +928,6 @@ abstract class AppLocalizations {
   /// **'Detail aset'**
   String get holdingDetailTitle;
 
-  /// Tab periode 6 bulan
-  ///
-  /// In id, this message translates to:
-  /// **'6M'**
-  String get chartRange6M;
-
   /// Chip tabel histori per bulan
   ///
   /// In id, this message translates to:
@@ -1175,18 +939,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tahunan'**
   String get historyYearlyLabel;
-
-  /// Legenda garis nilai portofolio di chart histori
-  ///
-  /// In id, this message translates to:
-  /// **'Portofolio'**
-  String get historyPortfolioLegend;
-
-  /// Label return di chart histori bila dihitung sejak snapshot pertama
-  ///
-  /// In id, this message translates to:
-  /// **'Sejak awal'**
-  String get historyReturnSinceStart;
 
   /// Tautan lihat semua di kepala kartu
   ///
@@ -1236,12 +988,6 @@ abstract class AppLocalizations {
   /// **'Contoh: BMRI.JK · BTC-USD · SPY'**
   String get marketSymbolHelper;
 
-  /// Waktu harga pasar terakhir diperbarui
-  ///
-  /// In id, this message translates to:
-  /// **'per {dateTime}'**
-  String marketAsOf(String dateTime);
-
   /// Chip penanda harga pasar dari cache (offline)
   ///
   /// In id, this message translates to:
@@ -1253,12 +999,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memperbarui harga pasar…'**
   String get marketUpdatingPrices;
-
-  /// Status memuat harga pasar
-  ///
-  /// In id, this message translates to:
-  /// **'Memuat harga…'**
-  String get marketLoading;
 
   /// Pesan singkat harga pasar gagal dimuat (tile ringkas)
   ///
@@ -1440,18 +1180,6 @@ abstract class AppLocalizations {
   /// **'Jumlah unit'**
   String get quantityLabel;
 
-  /// Helper saat kurs konversi sedang dimuat
-  ///
-  /// In id, this message translates to:
-  /// **'Mengambil kurs…'**
-  String get fxRateLoadingMessage;
-
-  /// Kurs yang dipakai pada satu baris histori aset
-  ///
-  /// In id, this message translates to:
-  /// **'1 {currency} = {rate}'**
-  String fxRateHistoryLabel(String currency, String rate);
-
   /// Pemisahan master aset & portofolio
   ///
   /// In id, this message translates to:
@@ -1479,12 +1207,6 @@ abstract class AppLocalizations {
   /// Pemisahan halaman master aset & portofolio
   ///
   /// In id, this message translates to:
-  /// **'Nama, kode, kategori, dan simbol pasar'**
-  String get masterAssetsSettingsSubtitle;
-
-  /// Pemisahan halaman master aset & portofolio
-  ///
-  /// In id, this message translates to:
   /// **'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Pembelian dan penjualannya dicatat sebagai transaksi.'**
   String get emptyMasterAssetsMessage;
 
@@ -1493,18 +1215,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Portofolio masih kosong'**
   String get emptyPortfolioTitle;
-
-  /// Pemisahan halaman master aset & portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Tambahkan aset di daftar aset, lalu catat pembelian pertama Anda.'**
-  String get emptyPortfolioMessage;
-
-  /// Pemisahan halaman master aset & portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Buka daftar aset'**
-  String get openAssetListLabel;
 
   /// Label kategori aset: kripto
   ///
@@ -1767,7 +1477,7 @@ abstract class AppLocalizations {
   /// Isi dialog hapus transaksi
   ///
   /// In id, this message translates to:
-  /// **'Transaksi ini akan dihapus dan posisi aset dihitung ulang.'**
+  /// **'Transaksi ini akan dihapus. Jumlah dan modal aset Anda dihitung ulang.'**
   String get txDeleteMessage;
 
   /// Snackbar setelah transaksi dihapus
@@ -1827,7 +1537,7 @@ abstract class AppLocalizations {
   /// Validasi jumlah tidak sah
   ///
   /// In id, this message translates to:
-  /// **'Jumlah harus berupa angka lebih dari nol.'**
+  /// **'Isi jumlah dengan angka lebih dari nol.'**
   String get txQuantityInvalid;
 
   /// Validasi harga kosong
@@ -1839,13 +1549,13 @@ abstract class AppLocalizations {
   /// Validasi harga tidak sah
   ///
   /// In id, this message translates to:
-  /// **'Harga harus berupa angka, tidak boleh negatif.'**
+  /// **'Isi harga dengan angka, tidak boleh negatif.'**
   String get txPriceInvalid;
 
   /// Validasi kurs tidak sah
   ///
   /// In id, this message translates to:
-  /// **'Kurs harus berupa angka lebih dari nol.'**
+  /// **'Isi kurs dengan angka lebih dari nol.'**
   String get txFxInvalid;
 
   /// Validasi biaya atau pajak tidak sah
@@ -1863,7 +1573,7 @@ abstract class AppLocalizations {
   /// Validasi jumlah dividen tidak sah
   ///
   /// In id, this message translates to:
-  /// **'Jumlah dividen harus berupa angka lebih dari nol.'**
+  /// **'Isi jumlah dividen dengan angka lebih dari nol.'**
   String get txAmountInvalid;
 
   /// Validasi tanggal transaksi
@@ -2331,7 +2041,7 @@ abstract class AppLocalizations {
   /// Judul nilai total di Beranda
   ///
   /// In id, this message translates to:
-  /// **'Nilai Portofolio'**
+  /// **'Nilai portofolio'**
   String get homeValueTitle;
 
   /// Tooltip tombol mata saat saldo terlihat
@@ -2400,11 +2110,11 @@ abstract class AppLocalizations {
   /// **'Grafik nilai portofolio'**
   String get portfolioChartSemanticLabel;
 
-  /// Baris di Beranda yang membuka halaman return
+  /// Tautan di kepala bagian Untung/rugi di Beranda yang membuka halaman return
   ///
   /// In id, this message translates to:
-  /// **'Return bulanan & tahunan'**
-  String get returnsRowTitle;
+  /// **'Lihat return'**
+  String get returnsLinkLabel;
 
   /// Judul halaman return bulanan dan tahunan
   ///
@@ -2424,17 +2134,17 @@ abstract class AppLocalizations {
   /// **'Return muncul setelah Anda mencatat transaksi pertama.'**
   String get returnsEmptyMessage;
 
-  /// Judul kartu total untung/rugi
+  /// Baris total di bagian Untung/rugi Beranda; judul bagian sudah menyebut untung/rugi
   ///
   /// In id, this message translates to:
-  /// **'Total untung/rugi'**
-  String get totalPnlTitle;
+  /// **'Total'**
+  String get pnlTotalLabel;
 
-  /// Modal beli di kartu total untung/rugi
+  /// Label kolom modal beli di baris metrik Beranda
   ///
   /// In id, this message translates to:
-  /// **'Modal {amount}'**
-  String totalPnlCapital(String amount);
+  /// **'Modal'**
+  String get pnlCapitalLabel;
 
   /// Baris untung/rugi yang belum terealisasi
   ///
@@ -2454,18 +2164,6 @@ abstract class AppLocalizations {
   /// **'Dividen'**
   String get pnlDividendsLabel;
 
-  /// Tooltip membuka rincian untung/rugi
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat rincian'**
-  String get totalPnlExpandTooltip;
-
-  /// Tooltip menutup rincian untung/rugi
-  ///
-  /// In id, this message translates to:
-  /// **'Tutup rincian'**
-  String get totalPnlCollapseTooltip;
-
   /// Judul kolom aset di tabel Beranda
   ///
   /// In id, this message translates to:
@@ -2484,11 +2182,11 @@ abstract class AppLocalizations {
   /// **'Catat pembelian pertama Anda, lalu nilai portofolio muncul di sini.'**
   String get emptyPortfolioHomeMessage;
 
-  /// Harga rata-rata beli di baris aset
+  /// Keterangan kolom kode di tabel portofolio: harga rata-rata beli di bawah kode
   ///
   /// In id, this message translates to:
-  /// **'Rata-rata {price}'**
-  String assetRowAvgPrice(String price);
+  /// **'Harga rata-rata'**
+  String get assetTableAvgPriceHeader;
 
   /// Judul kartu perbandingan di Beranda
   ///
@@ -2519,6 +2217,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bitcoin'**
   String get comparisonBitcoinLabel;
+
+  /// Judul bagian grafik di halaman Perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Return kumulatif'**
+  String get comparisonSectionTitle;
 
   /// Judul halaman perbandingan
   ///
@@ -2559,7 +2263,7 @@ abstract class AppLocalizations {
   /// Catatan di halaman perbandingan
   ///
   /// In id, this message translates to:
-  /// **'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 adalah indeks harga.'**
+  /// **'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.'**
   String get comparisonDividendNote;
 
   /// Catatan bila data pembanding mulai setelah pembelian pertama

@@ -6,9 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/target_progress_card.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/features/target/presentation/widgets/category_donut_chart.dart';
@@ -103,17 +101,8 @@ class TargetPage extends ConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      // Urutan: kartu target tercapai, diagram alokasi,
-                      // ringkasan rebalancing, lalu daftar di bawah.
-                      TargetProgressCard(
-                        percentage:
-                            ref
-                                .watch(portfolioSummaryProvider)
-                                .valueOrNull
-                                ?.targetProgressPercentage ??
-                            0,
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
+                      // Urutan: diagram alokasi, ringkasan rebalancing,
+                      // lalu daftar di bawah.
                       CategoryDonutChart(items: items),
                       const SizedBox(height: AppSpacing.xl),
                       _RebalanceSummaryCard(items: items),

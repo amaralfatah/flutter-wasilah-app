@@ -18,9 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDisplaySection => 'Display';
 
   @override
-  String get settingsLanguageSection => 'Language';
-
-  @override
   String get settingsBackupSection => 'Backup';
 
   @override
@@ -99,23 +96,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonEmptyHistoryTitle => 'No history yet';
 
   @override
-  String get historyTitle => 'History';
-
-  @override
-  String get emptyHistoryMessage =>
-      'History appears once an asset value is recorded.';
-
-  @override
   String get allFilterLabel => 'All';
-
-  @override
-  String get noFilteredDataTitle => 'No data for this filter';
-
-  @override
-  String get noFilteredDataMessage => 'Choose another year.';
-
-  @override
-  String get initialDataLabel => 'Initial data';
 
   @override
   String get assetNotFoundTitle => 'Asset not found';
@@ -130,22 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allocationLabel => 'Portfolio allocation';
 
   @override
-  String marketValueAsOf(String time) {
-    return 'Market price $time';
-  }
-
-  @override
   String get lastUpdatedLabel => 'Last updated';
-
-  @override
-  String get historySectionTitle => 'Value history';
-
-  @override
-  String get emptyAssetHistoryMessage =>
-      'History appears once the value is updated.';
-
-  @override
-  String get defaultAssetDetailTitle => 'Asset detail';
 
   @override
   String get editAssetTooltip => 'Edit asset';
@@ -248,10 +214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetCodeRequired => 'Asset code is required.';
 
   @override
-  String get totalCostOptionalHelper =>
-      'Total funds contributed, used to calculate profit/loss.';
-
-  @override
   String get deleteAssetButton => 'Delete asset';
 
   @override
@@ -279,9 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The target you opened is not available.';
 
   @override
-  String get actualValueLabel => 'Actual value';
-
-  @override
   String get targetValueLabel => 'Target value';
 
   @override
@@ -306,9 +265,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAssetTooltip => 'Add asset';
-
-  @override
-  String get inactiveAssetsLabel => 'Inactive assets';
 
   @override
   String get targetTitle => 'Target';
@@ -408,65 +364,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptyAssetsDashboardMessage =>
-      'Add your assets, then record your first purchase to see a summary.';
-
-  @override
-  String get noTargetsCardMessage =>
-      'Create an allocation target first so portfolio progress can be calculated correctly.';
-
-  @override
-  String get mainAssetsTitle => 'Main assets';
-
-  @override
-  String get viewAllLabel => 'View all';
-
-  @override
-  String get dashboardPortfolioValueLabel => 'Total Equity';
-
-  @override
-  String get dashboardCashLabel => 'Cash';
-
-  @override
   String get dashboardCapitalLabel => 'Invested';
-
-  @override
-  String get dashboardAssetCountLabel => 'Asset Count';
 
   @override
   String get dashboardProfitLossLabel => 'P&L';
 
   @override
-  String get dashboardViewHistoryLabel => 'View history';
-
-  @override
-  String dashboardTotalPortfolioSemantic(String totalValue, String cash) {
-    return 'Total portfolio $totalValue. Cash $cash';
-  }
-
-  @override
-  String dashboardProfitLossSemantic(
-    String cost,
-    String profitLossLabel,
-    String amount,
-  ) {
-    return 'Capital $cost. $profitLossLabel $amount';
-  }
-
-  @override
   String get assetTableCodeHeader => 'Code';
-
-  @override
-  String get assetTableNameHeader => 'Name';
 
   @override
   String get assetTableAllocationHeader => 'Allocation';
 
   @override
   String get assetTableValueHeader => 'Value';
-
-  @override
-  String get assetTableUpdatedHeader => 'Updated';
 
   @override
   String get assetTableCurrentPriceHeader => 'Current Price';
@@ -487,41 +397,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Cost $cost, $profitLossWord $amount';
   }
-
-  @override
-  String historyChartSemanticLabelWithCost(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  ) {
-    return 'Value and capital chart from $startMonth to $endMonth, lowest $minValue, highest $maxValue';
-  }
-
-  @override
-  String historyChartSemanticLabelValueOnly(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  ) {
-    return 'Value chart from $startMonth to $endMonth, lowest $minValue, highest $maxValue';
-  }
-
-  @override
-  String get historyChartPlaceholderMessage =>
-      'Chart appears once there are at least two recorded values.';
-
-  @override
-  String allocationBadgeSemanticLabel(String percentage) {
-    return 'Allocation $percentage of portfolio';
-  }
-
-  @override
-  String get targetProgressDefaultLabel => 'Allocation Target';
-
-  @override
-  String get targetProgressDefaultSubtitle => 'Ideal portfolio allocation';
 
   @override
   String targetProgressSemanticLabel(
@@ -559,11 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String targetAllocationProgressSemanticLabel(String category) {
-    return 'Allocation progress $category';
-  }
-
-  @override
   String get targetStatusOnTrack => 'On track';
 
   @override
@@ -597,20 +467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get targetStatusLabel => 'Status';
 
   @override
-  String get historyTableDateHeader => 'Date';
-
-  @override
-  String get historyTableChangeHeader => 'Change';
-
-  @override
-  String get historyReturnSectionTitle => 'Value changes';
-
-  @override
-  String historySinceLabel(String date) {
-    return 'since $date';
-  }
-
-  @override
   String targetAllocationTargetValue(String target) {
     return 'Target $target';
   }
@@ -622,19 +478,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdingDetailTitle => 'Asset Detail';
 
   @override
-  String get chartRange6M => '6M';
-
-  @override
   String get historyMonthlyLabel => 'Monthly';
 
   @override
   String get historyYearlyLabel => 'Yearly';
-
-  @override
-  String get historyPortfolioLegend => 'Portfolio';
-
-  @override
-  String get historyReturnSinceStart => 'Since start';
 
   @override
   String get viewAllShortLabel => 'See all';
@@ -662,18 +509,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketSymbolHelper => 'Example: BMRI.JK · BTC-USD · SPY';
 
   @override
-  String marketAsOf(String dateTime) {
-    return 'as of $dateTime';
-  }
-
-  @override
   String get marketOfflineChip => 'Offline';
 
   @override
   String get marketUpdatingPrices => 'Updating market prices…';
-
-  @override
-  String get marketLoading => 'Loading price…';
 
   @override
   String get marketUnavailableShort => 'Price unavailable';
@@ -769,14 +608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantityLabel => 'Quantity';
 
   @override
-  String get fxRateLoadingMessage => 'Fetching exchange rate…';
-
-  @override
-  String fxRateHistoryLabel(String currency, String rate) {
-    return '1 $currency = $rate';
-  }
-
-  @override
   String get assetHasHoldingMessage =>
       'This asset already has transactions. Delete all its transactions first, then delete the asset.';
 
@@ -790,22 +621,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataSection => 'Data';
 
   @override
-  String get masterAssetsSettingsSubtitle =>
-      'Name, code, category, and market symbol';
-
-  @override
   String get emptyMasterAssetsMessage =>
-      'Add assets (e.g. stocks, crypto, cash) to this list. Their values are recorded in Portfolio.';
+      'Add assets (e.g. stocks, crypto, cash) to this list. Buying and selling are recorded as transactions.';
 
   @override
   String get emptyPortfolioTitle => 'Your portfolio is empty';
-
-  @override
-  String get emptyPortfolioMessage =>
-      'Add an asset in the asset list, then record your first purchase.';
-
-  @override
-  String get openAssetListLabel => 'Open asset list';
 
   @override
   String get categoryCrypto => 'Crypto';
@@ -946,7 +766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txDeleteMessage =>
-      'This transaction will be deleted and the asset position recalculated.';
+      'This transaction will be deleted. The asset quantity and cost are recalculated.';
 
   @override
   String get txDeleted => 'Transaction deleted';
@@ -984,17 +804,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txQuantityRequired => 'Enter the quantity.';
 
   @override
-  String get txQuantityInvalid => 'The quantity must be a number above zero.';
+  String get txQuantityInvalid => 'Enter the quantity as a number above zero.';
 
   @override
   String get txPriceRequired => 'Enter the price.';
 
   @override
-  String get txPriceInvalid =>
-      'The price must be a number and cannot be negative.';
+  String get txPriceInvalid => 'Enter the price as a number, not negative.';
 
   @override
-  String get txFxInvalid => 'The rate must be a number above zero.';
+  String get txFxInvalid => 'Enter the rate as a number above zero.';
 
   @override
   String get txFeeInvalid => 'Enter a number that is not negative.';
@@ -1003,7 +822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txAmountRequired => 'Enter the dividend amount.';
 
   @override
-  String get txAmountInvalid => 'The dividend must be a number above zero.';
+  String get txAmountInvalid => 'Enter the dividend as a number above zero.';
 
   @override
   String get txDateFuture => 'The date and time cannot be in the future.';
@@ -1315,7 +1134,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioChartSemanticLabel => 'Portfolio value chart';
 
   @override
-  String get returnsRowTitle => 'Monthly & yearly returns';
+  String get returnsLinkLabel => 'View returns';
 
   @override
   String get returnsPageTitle => 'Returns';
@@ -1328,12 +1147,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Returns appear after you record your first transaction.';
 
   @override
-  String get totalPnlTitle => 'Total profit/loss';
+  String get pnlTotalLabel => 'Total';
 
   @override
-  String totalPnlCapital(String amount) {
-    return 'Cost $amount';
-  }
+  String get pnlCapitalLabel => 'Cost';
 
   @override
   String get pnlUnrealizedLabel => 'Unrealized';
@@ -1343,12 +1160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pnlDividendsLabel => 'Dividends';
-
-  @override
-  String get totalPnlExpandTooltip => 'Show breakdown';
-
-  @override
-  String get totalPnlCollapseTooltip => 'Hide breakdown';
 
   @override
   String get dashboardAssetsHeader => 'Asset';
@@ -1361,9 +1172,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record your first purchase and your portfolio value shows up here.';
 
   @override
-  String assetRowAvgPrice(String price) {
-    return 'Avg $price';
-  }
+  String get assetTableAvgPriceHeader => 'Avg Price';
 
   @override
   String get comparisonCardTitle => 'Vs the market · since start';
@@ -1379,6 +1188,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get comparisonSectionTitle => 'Cumulative return';
 
   @override
   String get comparisonPageTitle => 'Comparison';
@@ -1404,7 +1216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonDividendNote =>
-      'Dividends are not counted for the benchmarks, because IHSG and S&P 500 are price indices.';
+      'Dividends are not counted for the benchmarks, because IHSG and S&P 500 only track prices.';
 
   @override
   String get comparisonIncompleteNote =>

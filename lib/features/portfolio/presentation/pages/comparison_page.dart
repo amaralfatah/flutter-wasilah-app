@@ -4,12 +4,11 @@ import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/comparison_l10n.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_card.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_chart.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_legend_box.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/app_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
@@ -78,90 +77,102 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
               )
               .join(', ');
           final rangeText = _rangeLabel(l10n, _range);
+          final rowOf = {for (final r in chart.rows) r.benchmark: r};
           return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
+            padding: const EdgeInsets.only(
+              top: AppSpacing.lg,
+              bottom: AppSpacing.xl,
             ),
             children: [
-              Semantics(
-                label:
-                    '${l10n.comparisonChartSemanticLabel}. '
-                    '${l10n.comparisonSummarySemantic(rangeText, summary)}',
-                child: ExcludeSemantics(
-                  child: ComparisonChart(
-                    lines: lines,
-                    emptyLabel: l10n.comparisonChartEmpty,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: Text(
+                  l10n.comparisonSectionTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              PeriodTabs<CompareRange>(
-                options: CompareRange.values,
-                selected: _range,
-                labelOf: (r) => _rangeLabel(l10n, r),
-                onSelected: (r) => setState(() => _range = r),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
+              const SizedBox(height: AppSpacing.md),
+              ComparisonLegendGrid(
                 children: [
+                  ComparisonLegendBox(
+                    color: theme.colorScheme.primary,
+                    label: comparisonLabelOf(l10n, null),
+                    percent: rowOf[null]?.percent,
+                  ),
                   for (final b in Benchmark.values)
-                    FilterChip(
-                      avatar: CircleAvatar(
-                        radius: 5,
-                        backgroundColor: AppColors.benchmarkColorOf(
-                          context,
-                          b.index,
-                        ),
-                      ),
-                      label: Text(comparisonLabelOf(l10n, b)),
-                      selected: _visible.contains(b),
-                      onSelected: (on) => setState(() {
-                        if (on) {
+                    ComparisonLegendBox(
+                      color: AppColors.benchmarkColorOf(context, b.index),
+                      label: comparisonLabelOf(l10n, b),
+                      percent: rowOf[b]?.percent,
+                      visible: _visible.contains(b),
+                      toggleable: true,
+                      onTap: () => setState(() {
+                        if (!_visible.remove(b)) {
                           _visible.add(b);
-                        } else {
-                          _visible.remove(b);
                         }
                       }),
                     ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        l10n.commonReturnLabel,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+              Semantics(
+                label:
+                    '${l10n.comparisonChartSemanticLabel}. '
+                    '${l10n.comparisonSummarySemantic(rangeText, summary)}',
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.xl,
+                      right: AppSpacing.sm,
                     ),
-                    for (final row in chart.rows) ComparisonRowTile(row: row),
-                  ],
+                    child: ComparisonChart(
+                      lines: lines,
+                      days: chart.days,
+                      emptyLabel: l10n.comparisonChartEmpty,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.comparisonDividendNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: PeriodTabs<CompareRange>(
+                  options: CompareRange.values,
+                  selected: _range,
+                  labelOf: (r) => _rangeLabel(l10n, r),
+                  onSelected: (r) => setState(() => _range = r),
                 ),
               ),
-              if (chart.rows.any((r) => r.incomplete)) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.comparisonIncompleteNote,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  0,
+                ),
+                child: Text(
+                  l10n.comparisonDividendNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              ],
+              ),
+              if (chart.rows.any((r) => r.incomplete))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.xs,
+                    AppSpacing.xl,
+                    0,
+                  ),
+                  child: Text(
+                    l10n.comparisonIncompleteNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
             ],
           );
         },

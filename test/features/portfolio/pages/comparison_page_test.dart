@@ -56,7 +56,7 @@ List<ChartLine> _lines(WidgetTester tester) =>
     tester.widget<ComparisonChart>(find.byType(ComparisonChart)).lines;
 
 void main() {
-  testWidgets('shows ranges without 24H/7D, chips, table and the note', (
+  testWidgets('shows ranges without 24H/7D, legend, chart and the note', (
     tester,
   ) async {
     await _pump(tester);
@@ -67,20 +67,24 @@ void main() {
     }
     expect(find.text('24H'), findsNothing);
     expect(find.text('7D'), findsNothing);
-    expect(find.byType(FilterChip), findsNWidgets(3));
+    expect(find.byType(FilterChip), findsNothing);
+    expect(find.text('Return kumulatif'), findsOneWidget);
     expect(find.text('Portofolio saya'), findsOneWidget);
     expect(find.text('+8,00%'), findsOneWidget);
     expect(find.text('+4,00%'), findsOneWidget);
     expect(find.text('+12,00%'), findsOneWidget);
     expect(find.text('-'), findsOneWidget);
-    expect(find.textContaining('indeks harga'), findsOneWidget);
+    // Label tanggal di sumbu X: 1 Nov sampai 5 Nov.
+    expect(find.text('1 Nov'), findsOneWidget);
+    expect(find.text('5 Nov'), findsOneWidget);
+
     expect(
       find.bySemanticsLabel(RegExp('Return ALL: Portofolio saya')),
       findsOneWidget,
     );
   });
 
-  testWidgets('chips toggle benchmark lines; portfolio line stays', (
+  testWidgets('legend toggles benchmark lines; portfolio line stays', (
     tester,
   ) async {
     await _pump(tester);
@@ -91,7 +95,7 @@ void main() {
       Benchmark.bitcoin,
     ]);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'S&P 500'));
+    await tester.tap(find.text('S&P 500').first);
     await tester.pumpAndSettle();
     expect(_lines(tester).map((l) => l.key), [
       'portfolio',
@@ -99,12 +103,12 @@ void main() {
       Benchmark.bitcoin,
     ]);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'S&P 500'));
+    await tester.tap(find.text('S&P 500').first);
     await tester.pumpAndSettle();
     expect(_lines(tester).length, 4);
   });
 
-  testWidgets('switching range reloads the table', (tester) async {
+  testWidgets('switching range reloads the legend', (tester) async {
     await _pump(tester);
     expect(find.text('+8,00%'), findsOneWidget);
 

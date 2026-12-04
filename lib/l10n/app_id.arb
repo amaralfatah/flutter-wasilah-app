@@ -7,8 +7,6 @@
   "@settingsTitle": {"description": "Judul halaman setelan"},
   "settingsDisplaySection": "Tampilan",
   "@settingsDisplaySection": {"description": "Judul seksi tema tampilan"},
-  "settingsLanguageSection": "Bahasa",
-  "@settingsLanguageSection": {"description": "Judul seksi pilihan bahasa"},
   "settingsBackupSection": "Backup",
   "@settingsBackupSection": {"description": "Judul seksi backup"},
   "settingsAppSection": "Aplikasi",
@@ -65,18 +63,8 @@
   "@commonEmptyHistoryTitle": {"description": "Judul state kosong histori"},
 
 
-  "historyTitle": "Histori",
-  "@historyTitle": {"description": "Judul halaman histori portofolio"},
-  "emptyHistoryMessage": "Histori muncul setelah nilai aset dicatat.",
-  "@emptyHistoryMessage": {"description": "Pesan state kosong histori portofolio"},
   "allFilterLabel": "Semua",
   "@allFilterLabel": {"description": "Label chip filter semua tahun"},
-  "noFilteredDataTitle": "Belum ada data untuk filter ini",
-  "@noFilteredDataTitle": {"description": "Judul state kosong hasil filter"},
-  "noFilteredDataMessage": "Coba pilih tahun lain.",
-  "@noFilteredDataMessage": {"description": "Pesan state kosong hasil filter"},
-  "initialDataLabel": "Data awal",
-  "@initialDataLabel": {"description": "Label perubahan untuk snapshot pertama"},
 
   "assetNotFoundTitle": "Aset tidak ditemukan",
   "@assetNotFoundTitle": {"description": "Judul state aset tidak ditemukan"},
@@ -86,16 +74,8 @@
   "@totalCostLabel": {"description": "Label metrik total modal"},
   "allocationLabel": "Alokasi portofolio",
   "@allocationLabel": {"description": "Label metrik alokasi portofolio"},
-  "marketValueAsOf": "Harga pasar {time}",
-  "@marketValueAsOf": {"description": "Keterangan nilai holding yang dihitung dari harga pasar terkini", "placeholders": {"time": {"type": "String"}}},
   "lastUpdatedLabel": "Terakhir diperbarui",
   "@lastUpdatedLabel": {"description": "Label metrik terakhir diperbarui"},
-  "historySectionTitle": "Histori nilai",
-  "@historySectionTitle": {"description": "Judul seksi histori nilai aset"},
-  "emptyAssetHistoryMessage": "Histori muncul setelah nilai diperbarui.",
-  "@emptyAssetHistoryMessage": {"description": "Pesan state kosong histori aset"},
-  "defaultAssetDetailTitle": "Detail aset",
-  "@defaultAssetDetailTitle": {"description": "Judul default halaman detail aset"},
   "editAssetTooltip": "Edit aset",
   "@editAssetTooltip": {"description": "Tooltip tombol edit aset"},
 
@@ -167,8 +147,6 @@
   "@assetCodeLabel": {"description": "Label field kode aset"},
   "assetCodeRequired": "Kode aset belum diisi.",
   "@assetCodeRequired": {"description": "Validasi kode aset wajib diisi"},
-  "totalCostOptionalHelper": "Total dana yang disetor, untuk menghitung untung/rugi.",
-  "@totalCostOptionalHelper": {"description": "Helper text total modal opsional"},
   "deleteAssetButton": "Hapus aset",
   "@deleteAssetButton": {"description": "Tombol hapus aset"},
   "deleteAssetTitle": "Hapus aset?",
@@ -189,8 +167,6 @@
   "@targetNotFoundTitle": {"description": "Judul state target tidak ditemukan"},
   "targetNotFoundDetailMessage": "Data target yang Anda buka tidak tersedia.",
   "@targetNotFoundDetailMessage": {"description": "Pesan state target tidak ditemukan"},
-  "actualValueLabel": "Nilai aktual",
-  "@actualValueLabel": {"description": "Label metrik nilai aktual"},
   "targetValueLabel": "Nilai target",
   "@targetValueLabel": {"description": "Label metrik nilai target"},
   "assetsInCategoryTitle": "Aset {category}",
@@ -216,8 +192,6 @@
 
   "addAssetTooltip": "Tambah aset",
   "@addAssetTooltip": {"description": "Tooltip FAB tambah aset"},
-  "inactiveAssetsLabel": "Aset nonaktif",
-  "@inactiveAssetsLabel": {"description": "Label seksi aset nonaktif/arsip"},
 
   "targetTitle": "Target",
   "@targetTitle": {"description": "Judul halaman daftar target"},
@@ -283,56 +257,19 @@
     "placeholders": {"days": {"type": "int"}}
   },
 
-  "emptyAssetsDashboardMessage": "Tambahkan aset Anda, lalu catat pembelian pertamanya untuk melihat ringkasan.",
-  "@emptyAssetsDashboardMessage": {"description": "Pesan state kosong dashboard"},
-  "noTargetsCardMessage": "Buat target alokasi dulu, supaya progres portofolio Anda bisa dihitung.",
-  "@noTargetsCardMessage": {"description": "Pesan kartu belum ada target di dashboard"},
-  "mainAssetsTitle": "Aset utama",
-  "@mainAssetsTitle": {"description": "Judul seksi aset utama dashboard"},
-  "viewAllLabel": "Lihat semua",
-  "@viewAllLabel": {"description": "Label aksi lihat semua aset"},
 
 
-  "dashboardPortfolioValueLabel": "Total Ekuitas",
-  "@dashboardPortfolioValueLabel": {"description": "Label metrik total nilai portofolio (kas + investasi) di kartu ringkasan dashboard"},
-  "dashboardCashLabel": "Kas",
-  "@dashboardCashLabel": {"description": "Label metrik total aset kategori kas di kartu ringkasan dashboard"},
   "dashboardCapitalLabel": "Investasi",
   "@dashboardCapitalLabel": {"description": "Label singkat 'Modal', dipakai di kartu ringkasan dan header tabel aset"},
-  "dashboardAssetCountLabel": "Jumlah aset",
-  "@dashboardAssetCountLabel": {"description": "Label metrik jumlah aset di kartu ringkasan dashboard"},
   "dashboardProfitLossLabel": "Untung/rugi",
   "@dashboardProfitLossLabel": {"description": "Label metrik untung/rugi di kartu ringkasan dashboard, meniru istilah aplikasi sekuritas"},
-  "dashboardViewHistoryLabel": "Lihat histori",
-  "@dashboardViewHistoryLabel": {"description": "Label baris pintasan ke halaman histori dari kartu ringkasan"},
-  "dashboardTotalPortfolioSemantic": "Total portofolio {totalValue}. Kas {cash}",
-  "@dashboardTotalPortfolioSemantic": {
-    "description": "Bagian awal label screen-reader kartu ringkasan portofolio",
-    "placeholders": {
-      "totalValue": {"type": "String"},
-      "cash": {"type": "String"}
-    }
-  },
-  "dashboardProfitLossSemantic": "Modal {cost}. {profitLossLabel} {amount}",
-  "@dashboardProfitLossSemantic": {
-    "description": "Bagian untung/rugi label screen-reader kartu ringkasan portofolio",
-    "placeholders": {
-      "cost": {"type": "String"},
-      "profitLossLabel": {"type": "String"},
-      "amount": {"type": "String"}
-    }
-  },
 
   "assetTableCodeHeader": "Kode",
   "@assetTableCodeHeader": {"description": "Header kolom kode aset pada tabel daftar aset"},
-  "assetTableNameHeader": "Nama",
-  "@assetTableNameHeader": {"description": "Header kolom nama aset pada tabel daftar aset"},
   "assetTableAllocationHeader": "Alokasi",
   "@assetTableAllocationHeader": {"description": "Header kolom alokasi pada tabel daftar aset"},
   "assetTableValueHeader": "Nilai",
   "@assetTableValueHeader": {"description": "Header kolom nilai pada tabel daftar aset, juga dipakai sebagai label legenda grafik histori"},
-  "assetTableUpdatedHeader": "Diperbarui",
-  "@assetTableUpdatedHeader": {"description": "Header kolom tanggal diperbarui pada tabel daftar aset"},
   "assetTableCurrentPriceHeader": "Harga kini",
   "@assetTableCurrentPriceHeader": {"description": "Header kolom harga pasar terkini pada tabel daftar aset"},
   "assetTableProfitLossHeader": "U/R",
@@ -355,39 +292,8 @@
     }
   },
 
-  "historyChartSemanticLabelWithCost": "Grafik nilai dan modal {startMonth} sampai {endMonth}, terendah {minValue}, tertinggi {maxValue}",
-  "@historyChartSemanticLabelWithCost": {
-    "description": "Label screen-reader grafik histori saat ada garis modal",
-    "placeholders": {
-      "startMonth": {"type": "String"},
-      "endMonth": {"type": "String"},
-      "minValue": {"type": "String"},
-      "maxValue": {"type": "String"}
-    }
-  },
-  "historyChartSemanticLabelValueOnly": "Grafik nilai {startMonth} sampai {endMonth}, terendah {minValue}, tertinggi {maxValue}",
-  "@historyChartSemanticLabelValueOnly": {
-    "description": "Label screen-reader grafik histori saat hanya ada garis nilai",
-    "placeholders": {
-      "startMonth": {"type": "String"},
-      "endMonth": {"type": "String"},
-      "minValue": {"type": "String"},
-      "maxValue": {"type": "String"}
-    }
-  },
-  "historyChartPlaceholderMessage": "Grafik muncul setelah ada minimal dua pencatatan nilai.",
-  "@historyChartPlaceholderMessage": {"description": "Pesan placeholder grafik histori saat data kurang dari dua titik"},
 
-  "allocationBadgeSemanticLabel": "Alokasi {percentage} dari portofolio",
-  "@allocationBadgeSemanticLabel": {
-    "description": "Label screen-reader badge alokasi aset",
-    "placeholders": {"percentage": {"type": "String"}}
-  },
 
-  "targetProgressDefaultLabel": "Target alokasi",
-  "@targetProgressDefaultLabel": {"description": "Label default kartu progres target alokasi"},
-  "targetProgressDefaultSubtitle": "Alokasi portofolio ideal",
-  "@targetProgressDefaultSubtitle": {"description": "Subjudul default kartu progres target alokasi"},
   "targetProgressSemanticLabel": "{label} {percentage} persen. {subtitle}",
   "@targetProgressSemanticLabel": {
     "description": "Label screen-reader kartu progres target alokasi",
@@ -425,11 +331,6 @@
       "target": {"type": "String"}
     }
   },
-  "targetAllocationProgressSemanticLabel": "Progres alokasi {category}",
-  "@targetAllocationProgressSemanticLabel": {
-    "description": "Label screen-reader progres alokasi per kategori",
-    "placeholders": {"category": {"type": "String"}}
-  },
 
   "targetStatusOnTrack": "Sesuai",
   "@targetStatusOnTrack": {"description": "Status alokasi dalam batas wajar"},
@@ -455,18 +356,7 @@
   "targetStatusLabel": "Status",
   "@targetStatusLabel": {"description": "Label status alokasi di detail target"},
 
-  "historyTableDateHeader": "Tanggal",
-  "@historyTableDateHeader": {"description": "Judul kolom tanggal tabel histori"},
-  "historyTableChangeHeader": "Perubahan",
-  "@historyTableChangeHeader": {"description": "Judul kolom perubahan tabel histori"},
-  "historyReturnSectionTitle": "Perubahan nilai",
-  "@historyReturnSectionTitle": {"description": "Judul tabel perubahan nilai portofolio per bulan/tahun di halaman histori"},
 
-  "historySinceLabel": "sejak {date}",
-  "@historySinceLabel": {
-    "description": "Keterangan periode perubahan nilai di hero histori",
-    "placeholders": {"date": {"type": "String"}}
-  },
 
   "targetAllocationTargetValue": "Target {target}",
   "@targetAllocationTargetValue": {
@@ -480,16 +370,10 @@
   "holdingDetailTitle": "Detail aset",
   "@holdingDetailTitle": {"description": "Judul halaman detail holding"},
 
-  "chartRange6M": "6M",
-  "@chartRange6M": {"description": "Tab periode 6 bulan"},
   "historyMonthlyLabel": "Bulanan",
   "@historyMonthlyLabel": {"description": "Chip tabel histori per bulan"},
   "historyYearlyLabel": "Tahunan",
   "@historyYearlyLabel": {"description": "Chip tabel histori per tahun"},
-  "historyPortfolioLegend": "Portofolio",
-  "@historyPortfolioLegend": {"description": "Legenda garis nilai portofolio di chart histori"},
-  "historyReturnSinceStart": "Sejak awal",
-  "@historyReturnSinceStart": {"description": "Label return di chart histori bila dihitung sejak snapshot pertama"},
   "viewAllShortLabel": "Lihat semua",
   "@viewAllShortLabel": {"description": "Tautan lihat semua di kepala kartu"},
 
@@ -509,17 +393,10 @@
   "@marketSymbolLabel": {"description": "Label field simbol Yahoo Finance pada form aset"},
   "marketSymbolHelper": "Contoh: BMRI.JK · BTC-USD · SPY",
   "@marketSymbolHelper": {"description": "Helper text field simbol Yahoo Finance"},
-  "marketAsOf": "per {dateTime}",
-  "@marketAsOf": {
-    "description": "Waktu harga pasar terakhir diperbarui",
-    "placeholders": {"dateTime": {"type": "String"}}
-  },
   "marketOfflineChip": "Offline",
   "@marketOfflineChip": {"description": "Chip penanda harga pasar dari cache (offline)"},
   "marketUpdatingPrices": "Memperbarui harga pasar…",
   "@marketUpdatingPrices": {"description": "Label aksesibilitas garis progres saat harga pasar holding sedang diambil dari Yahoo"},
-  "marketLoading": "Memuat harga…",
-  "@marketLoading": {"description": "Status memuat harga pasar"},
   "marketUnavailableShort": "Harga tidak tersedia",
   "@marketUnavailableShort": {"description": "Pesan singkat harga pasar gagal dimuat (tile ringkas)"},
   "marketSymbolNotFound": "Simbol {symbol} tidak ditemukan di Yahoo Finance.",
@@ -586,16 +463,6 @@
   "@avgBuyPriceLabel": {"description": "Label metrik/field harga rata-rata beli per unit"},
   "quantityLabel": "Jumlah unit",
   "@quantityLabel": {"description": "Label metrik jumlah unit"},
-  "fxRateLoadingMessage": "Mengambil kurs…",
-  "@fxRateLoadingMessage": {"description": "Helper saat kurs konversi sedang dimuat"},
-  "fxRateHistoryLabel": "1 {currency} = {rate}",
-  "@fxRateHistoryLabel": {
-    "description": "Kurs yang dipakai pada satu baris histori aset",
-    "placeholders": {
-      "currency": {"type": "String"},
-      "rate": {"type": "String"}
-    }
-  },
 
   "assetHasHoldingMessage": "Aset ini sudah punya transaksi. Hapus semua transaksinya dulu, lalu hapus asetnya.",
   "@assetHasHoldingMessage": {"description": "Pemisahan master aset & portofolio"},
@@ -605,16 +472,10 @@
   "@masterAssetsTitle": {"description": "Pemisahan halaman master aset & portofolio"},
   "settingsDataSection": "Data",
   "@settingsDataSection": {"description": "Pemisahan halaman master aset & portofolio"},
-  "masterAssetsSettingsSubtitle": "Nama, kode, kategori, dan simbol pasar",
-  "@masterAssetsSettingsSubtitle": {"description": "Pemisahan halaman master aset & portofolio"},
   "emptyMasterAssetsMessage": "Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Pembelian dan penjualannya dicatat sebagai transaksi.",
   "@emptyMasterAssetsMessage": {"description": "Pemisahan halaman master aset & portofolio"},
   "emptyPortfolioTitle": "Portofolio masih kosong",
   "@emptyPortfolioTitle": {"description": "Pemisahan halaman master aset & portofolio"},
-  "emptyPortfolioMessage": "Tambahkan aset di daftar aset, lalu catat pembelian pertama Anda.",
-  "@emptyPortfolioMessage": {"description": "Pemisahan halaman master aset & portofolio"},
-  "openAssetListLabel": "Buka daftar aset",
-  "@openAssetListLabel": {"description": "Pemisahan halaman master aset & portofolio"},
 
 
   "categoryCrypto": "Kripto",
@@ -703,7 +564,7 @@
   "@txApproxIdr": {"description": "Padanan rupiah dari total bermata uang asing", "placeholders": {"amount": {"type": "String"}}},
   "txDeleteTitle": "Hapus transaksi?",
   "@txDeleteTitle": {"description": "Judul dialog hapus transaksi"},
-  "txDeleteMessage": "Transaksi ini akan dihapus dan posisi aset dihitung ulang.",
+  "txDeleteMessage": "Transaksi ini akan dihapus. Jumlah dan modal aset Anda dihitung ulang.",
   "@txDeleteMessage": {"description": "Isi dialog hapus transaksi"},
   "txDeleted": "Transaksi dihapus",
   "@txDeleted": {"description": "Snackbar setelah transaksi dihapus"},
@@ -723,19 +584,19 @@
   "@txErrorGeneric": {"description": "Error umum simpan transaksi"},
   "txQuantityRequired": "Isi jumlahnya dulu.",
   "@txQuantityRequired": {"description": "Validasi jumlah kosong"},
-  "txQuantityInvalid": "Jumlah harus berupa angka lebih dari nol.",
+  "txQuantityInvalid": "Isi jumlah dengan angka lebih dari nol.",
   "@txQuantityInvalid": {"description": "Validasi jumlah tidak sah"},
   "txPriceRequired": "Isi harganya dulu.",
   "@txPriceRequired": {"description": "Validasi harga kosong"},
-  "txPriceInvalid": "Harga harus berupa angka, tidak boleh negatif.",
+  "txPriceInvalid": "Isi harga dengan angka, tidak boleh negatif.",
   "@txPriceInvalid": {"description": "Validasi harga tidak sah"},
-  "txFxInvalid": "Kurs harus berupa angka lebih dari nol.",
+  "txFxInvalid": "Isi kurs dengan angka lebih dari nol.",
   "@txFxInvalid": {"description": "Validasi kurs tidak sah"},
   "txFeeInvalid": "Isi dengan angka, tidak boleh negatif.",
   "@txFeeInvalid": {"description": "Validasi biaya atau pajak tidak sah"},
   "txAmountRequired": "Isi jumlah dividennya dulu.",
   "@txAmountRequired": {"description": "Validasi jumlah dividen kosong"},
-  "txAmountInvalid": "Jumlah dividen harus berupa angka lebih dari nol.",
+  "txAmountInvalid": "Isi jumlah dividen dengan angka lebih dari nol.",
   "@txAmountInvalid": {"description": "Validasi jumlah dividen tidak sah"},
   "txDateFuture": "Tanggal dan jam tidak boleh di masa depan.",
   "@txDateFuture": {"description": "Validasi tanggal transaksi"},
@@ -913,7 +774,7 @@
   },
   "shareDurationUnderMonth": "< 1 bln",
   "@shareDurationUnderMonth": {"description": "Durasi investasi kurang dari sebulan"},
-  "homeValueTitle": "Nilai Portofolio",
+  "homeValueTitle": "Nilai portofolio",
   "@homeValueTitle": {"description": "Judul nilai total di Beranda"},
   "hideBalanceTooltip": "Sembunyikan saldo",
   "@hideBalanceTooltip": {"description": "Tooltip tombol mata saat saldo terlihat"},
@@ -937,36 +798,32 @@
   "@chartIncompleteCaption": {"description": "Keterangan kecil di bawah grafik bila sebagian harga memakai perkiraan"},
   "portfolioChartSemanticLabel": "Grafik nilai portofolio",
   "@portfolioChartSemanticLabel": {"description": "Label aksesibilitas grafik nilai portofolio"},
-  "returnsRowTitle": "Return bulanan & tahunan",
-  "@returnsRowTitle": {"description": "Baris di Beranda yang membuka halaman return"},
+  "returnsLinkLabel": "Lihat return",
+  "@returnsLinkLabel": {"description": "Tautan di kepala bagian Untung/rugi di Beranda yang membuka halaman return"},
   "returnsPageTitle": "Return",
   "@returnsPageTitle": {"description": "Judul halaman return bulanan dan tahunan"},
   "returnsPeriodHeader": "Periode",
   "@returnsPeriodHeader": {"description": "Judul kolom periode di tabel return"},
   "returnsEmptyMessage": "Return muncul setelah Anda mencatat transaksi pertama.",
   "@returnsEmptyMessage": {"description": "Pesan kosong halaman return"},
-  "totalPnlTitle": "Total untung/rugi",
-  "@totalPnlTitle": {"description": "Judul kartu total untung/rugi"},
-  "totalPnlCapital": "Modal {amount}",
-  "@totalPnlCapital": {"description": "Modal beli di kartu total untung/rugi", "placeholders": {"amount": {"type": "String"}}},
+  "pnlTotalLabel": "Total",
+  "@pnlTotalLabel": {"description": "Baris total di bagian Untung/rugi Beranda; judul bagian sudah menyebut untung/rugi"},
+  "pnlCapitalLabel": "Modal",
+  "@pnlCapitalLabel": {"description": "Label kolom modal beli di baris metrik Beranda"},
   "pnlUnrealizedLabel": "Belum terealisasi",
   "@pnlUnrealizedLabel": {"description": "Baris untung/rugi yang belum terealisasi"},
   "pnlRealizedLabel": "Terealisasi",
   "@pnlRealizedLabel": {"description": "Baris untung/rugi yang sudah terealisasi"},
   "pnlDividendsLabel": "Dividen",
   "@pnlDividendsLabel": {"description": "Baris dividen"},
-  "totalPnlExpandTooltip": "Lihat rincian",
-  "@totalPnlExpandTooltip": {"description": "Tooltip membuka rincian untung/rugi"},
-  "totalPnlCollapseTooltip": "Tutup rincian",
-  "@totalPnlCollapseTooltip": {"description": "Tooltip menutup rincian untung/rugi"},
   "dashboardAssetsHeader": "Aset",
   "@dashboardAssetsHeader": {"description": "Judul kolom aset di tabel Beranda"},
   "dashboardAddTransactionLabel": "Tambah transaksi",
   "@dashboardAddTransactionLabel": {"description": "Tombol di Beranda yang masih kosong"},
   "emptyPortfolioHomeMessage": "Catat pembelian pertama Anda, lalu nilai portofolio muncul di sini.",
   "@emptyPortfolioHomeMessage": {"description": "Pesan Beranda saat belum ada transaksi"},
-  "assetRowAvgPrice": "Rata-rata {price}",
-  "@assetRowAvgPrice": {"description": "Harga rata-rata beli di baris aset", "placeholders": {"price": {"type": "String"}}},
+  "assetTableAvgPriceHeader": "Harga rata-rata",
+  "@assetTableAvgPriceHeader": {"description": "Keterangan kolom kode di tabel portofolio: harga rata-rata beli di bawah kode"},
   "comparisonCardTitle": "Dibanding pasar · sejak awal",
   "@comparisonCardTitle": {"description": "Judul kartu perbandingan di Beranda"},
   "comparisonPortfolioLabel": "Portofolio saya",
@@ -977,6 +834,8 @@
   "@comparisonSp500Label": {"description": "Nama pembanding S&P 500"},
   "comparisonBitcoinLabel": "Bitcoin",
   "@comparisonBitcoinLabel": {"description": "Nama pembanding Bitcoin"},
+  "comparisonSectionTitle": "Return kumulatif",
+  "@comparisonSectionTitle": {"description": "Judul bagian grafik di halaman Perbandingan"},
   "comparisonPageTitle": "Perbandingan",
   "@comparisonPageTitle": {"description": "Judul halaman perbandingan"},
   "comparisonChartSemanticLabel": "Grafik return dalam persen: portofolio dibanding pasar",
@@ -989,7 +848,7 @@
   "@comparisonEmptyMessage": {"description": "Pesan kosong halaman perbandingan"},
   "comparisonChartEmpty": "Datanya belum cukup untuk digambar.",
   "@comparisonChartEmpty": {"description": "Pesan di grafik perbandingan bila titik kurang"},
-  "comparisonDividendNote": "Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 adalah indeks harga.",
+  "comparisonDividendNote": "Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.",
   "@comparisonDividendNote": {"description": "Catatan di halaman perbandingan"},
   "comparisonIncompleteNote": "Sebagian data pembanding baru ada setelah pembelian pertama Anda, jadi angkanya perkiraan.",
   "@comparisonIncompleteNote": {"description": "Catatan bila data pembanding mulai setelah pembelian pertama"}

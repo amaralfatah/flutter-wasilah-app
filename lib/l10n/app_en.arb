@@ -4,7 +4,6 @@
   "navDashboardLabel": "Home",
   "settingsTitle": "Settings",
   "settingsDisplaySection": "Display",
-  "settingsLanguageSection": "Language",
   "settingsBackupSection": "Backup",
   "settingsAppSection": "App",
   "settingsAboutApp": "About app",
@@ -35,22 +34,13 @@
   "commonEmptyHistoryTitle": "No history yet",
 
 
-  "historyTitle": "History",
-  "emptyHistoryMessage": "History appears once an asset value is recorded.",
   "allFilterLabel": "All",
-  "noFilteredDataTitle": "No data for this filter",
-  "noFilteredDataMessage": "Choose another year.",
-  "initialDataLabel": "Initial data",
 
   "assetNotFoundTitle": "Asset not found",
   "assetNotFoundMessage": "The asset you opened is not available.",
   "totalCostLabel": "Total cost",
   "allocationLabel": "Portfolio allocation",
-  "marketValueAsOf": "Market price {time}",
   "lastUpdatedLabel": "Last updated",
-  "historySectionTitle": "Value history",
-  "emptyAssetHistoryMessage": "History appears once the value is updated.",
-  "defaultAssetDetailTitle": "Asset detail",
   "editAssetTooltip": "Edit asset",
 
   "targetNotFoundMessage": "Target not found.",
@@ -91,7 +81,6 @@
   "assetNameRequired": "Asset name is required.",
   "assetCodeLabel": "Asset code",
   "assetCodeRequired": "Asset code is required.",
-  "totalCostOptionalHelper": "Total funds contributed, used to calculate profit/loss.",
   "deleteAssetButton": "Delete asset",
   "deleteAssetTitle": "Delete asset?",
   "deleteAssetMessage": "{assetName} will be removed from your asset list.",
@@ -104,7 +93,6 @@
   "editTargetTooltip": "Edit target",
   "targetNotFoundTitle": "Target not found",
   "targetNotFoundDetailMessage": "The target you opened is not available.",
-  "actualValueLabel": "Actual value",
   "targetValueLabel": "Target value",
   "assetsInCategoryTitle": "{category} assets",
   "@assetsInCategoryTitle": {
@@ -123,7 +111,6 @@
   "toleranceRuleExplanation": "Follows the 5/25 rule: a rebalance is needed once allocation drifts past 5 percentage points or 25% of the target, whichever is smaller.",
 
   "addAssetTooltip": "Add asset",
-  "inactiveAssetsLabel": "Inactive assets",
 
   "targetTitle": "Target",
   "addTargetTooltip": "Add target",
@@ -161,39 +148,14 @@
     "placeholders": {"days": {"type": "int"}}
   },
 
-  "emptyAssetsDashboardMessage": "Add your assets, then record your first purchase to see a summary.",
-  "noTargetsCardMessage": "Create an allocation target first so portfolio progress can be calculated correctly.",
-  "mainAssetsTitle": "Main assets",
-  "viewAllLabel": "View all",
 
 
-  "dashboardPortfolioValueLabel": "Total Equity",
-  "dashboardCashLabel": "Cash",
   "dashboardCapitalLabel": "Invested",
-  "dashboardAssetCountLabel": "Asset Count",
   "dashboardProfitLossLabel": "P&L",
-  "dashboardViewHistoryLabel": "View history",
-  "dashboardTotalPortfolioSemantic": "Total portfolio {totalValue}. Cash {cash}",
-  "@dashboardTotalPortfolioSemantic": {
-    "placeholders": {
-      "totalValue": {"type": "String"},
-      "cash": {"type": "String"}
-    }
-  },
-  "dashboardProfitLossSemantic": "Capital {cost}. {profitLossLabel} {amount}",
-  "@dashboardProfitLossSemantic": {
-    "placeholders": {
-      "cost": {"type": "String"},
-      "profitLossLabel": {"type": "String"},
-      "amount": {"type": "String"}
-    }
-  },
 
   "assetTableCodeHeader": "Code",
-  "assetTableNameHeader": "Name",
   "assetTableAllocationHeader": "Allocation",
   "assetTableValueHeader": "Value",
-  "assetTableUpdatedHeader": "Updated",
   "assetTableCurrentPriceHeader": "Current Price",
   "assetTableProfitLossHeader": "P/L",
   "assetSemanticValueAllocation": "Value {value}, allocation {allocation}",
@@ -212,33 +174,8 @@
     }
   },
 
-  "historyChartSemanticLabelWithCost": "Value and capital chart from {startMonth} to {endMonth}, lowest {minValue}, highest {maxValue}",
-  "@historyChartSemanticLabelWithCost": {
-    "placeholders": {
-      "startMonth": {"type": "String"},
-      "endMonth": {"type": "String"},
-      "minValue": {"type": "String"},
-      "maxValue": {"type": "String"}
-    }
-  },
-  "historyChartSemanticLabelValueOnly": "Value chart from {startMonth} to {endMonth}, lowest {minValue}, highest {maxValue}",
-  "@historyChartSemanticLabelValueOnly": {
-    "placeholders": {
-      "startMonth": {"type": "String"},
-      "endMonth": {"type": "String"},
-      "minValue": {"type": "String"},
-      "maxValue": {"type": "String"}
-    }
-  },
-  "historyChartPlaceholderMessage": "Chart appears once there are at least two recorded values.",
 
-  "allocationBadgeSemanticLabel": "Allocation {percentage} of portfolio",
-  "@allocationBadgeSemanticLabel": {
-    "placeholders": {"percentage": {"type": "String"}}
-  },
 
-  "targetProgressDefaultLabel": "Allocation Target",
-  "targetProgressDefaultSubtitle": "Ideal portfolio allocation",
   "targetProgressSemanticLabel": "{label} {percentage} percent. {subtitle}",
   "@targetProgressSemanticLabel": {
     "placeholders": {
@@ -271,10 +208,6 @@
       "target": {"type": "String"}
     }
   },
-  "targetAllocationProgressSemanticLabel": "Allocation progress {category}",
-  "@targetAllocationProgressSemanticLabel": {
-    "placeholders": {"category": {"type": "String"}}
-  },
 
   "targetStatusOnTrack": "On track",
   "targetStatusBelow": "Under",
@@ -289,14 +222,7 @@
   "targetDifferencePercentLabel": "Allocation gap",
   "targetStatusLabel": "Status",
 
-  "historyTableDateHeader": "Date",
-  "historyTableChangeHeader": "Change",
-  "historyReturnSectionTitle": "Value changes",
 
-  "historySinceLabel": "since {date}",
-  "@historySinceLabel": {
-    "placeholders": {"date": {"type": "String"}}
-  },
 
   "targetAllocationTargetValue": "Target {target}",
   "@targetAllocationTargetValue": {
@@ -307,11 +233,8 @@
 
   "holdingDetailTitle": "Asset Detail",
 
-  "chartRange6M": "6M",
   "historyMonthlyLabel": "Monthly",
   "historyYearlyLabel": "Yearly",
-  "historyPortfolioLegend": "Portfolio",
-  "historyReturnSinceStart": "Since start",
   "viewAllShortLabel": "See all",
 
   "sectionHeaderInfoTooltip": "Info",
@@ -323,13 +246,8 @@
   "marketPriceTitle": "Market Price",
   "marketSymbolLabel": "Yahoo Finance symbol (optional)",
   "marketSymbolHelper": "Example: BMRI.JK · BTC-USD · SPY",
-  "marketAsOf": "as of {dateTime}",
-  "@marketAsOf": {
-    "placeholders": {"dateTime": {"type": "String"}}
-  },
   "marketOfflineChip": "Offline",
   "marketUpdatingPrices": "Updating market prices…",
-  "marketLoading": "Loading price…",
   "marketUnavailableShort": "Price unavailable",
   "marketSymbolNotFound": "Symbol {symbol} was not found on Yahoo Finance.",
   "@marketSymbolNotFound": {
@@ -366,18 +284,13 @@
 
   "avgBuyPriceLabel": "Average buy price",
   "quantityLabel": "Quantity",
-  "fxRateLoadingMessage": "Fetching exchange rate…",
-  "fxRateHistoryLabel": "1 {currency} = {rate}",
 
   "assetHasHoldingMessage": "This asset already has transactions. Delete all its transactions first, then delete the asset.",
   "portfolioTitle": "Portfolio",
   "masterAssetsTitle": "Asset list",
   "settingsDataSection": "Data",
-  "masterAssetsSettingsSubtitle": "Name, code, category, and market symbol",
-  "emptyMasterAssetsMessage": "Add assets (e.g. stocks, crypto, cash) to this list. Their values are recorded in Portfolio.",
+  "emptyMasterAssetsMessage": "Add assets (e.g. stocks, crypto, cash) to this list. Buying and selling are recorded as transactions.",
   "emptyPortfolioTitle": "Your portfolio is empty",
-  "emptyPortfolioMessage": "Add an asset in the asset list, then record your first purchase.",
-  "openAssetListLabel": "Open asset list",
 
 
   "categoryCrypto": "Crypto",
@@ -420,7 +333,7 @@
   "txEstimatedRealizedLabel": "Estimated realized profit",
   "txApproxIdr": "About {amount}",
   "txDeleteTitle": "Delete transaction?",
-  "txDeleteMessage": "This transaction will be deleted and the asset position recalculated.",
+  "txDeleteMessage": "This transaction will be deleted. The asset quantity and cost are recalculated.",
   "txDeleted": "Transaction deleted",
   "txUndo": "Undo",
   "txErrorOversold": "The amount you are selling is more than you held on that date ({available} available).",
@@ -430,13 +343,13 @@
   "txErrorInvalid": "The transaction could not be saved. Please check your entries.",
   "txErrorGeneric": "The transaction could not be saved. Please try again.",
   "txQuantityRequired": "Enter the quantity.",
-  "txQuantityInvalid": "The quantity must be a number above zero.",
+  "txQuantityInvalid": "Enter the quantity as a number above zero.",
   "txPriceRequired": "Enter the price.",
-  "txPriceInvalid": "The price must be a number and cannot be negative.",
-  "txFxInvalid": "The rate must be a number above zero.",
+  "txPriceInvalid": "Enter the price as a number, not negative.",
+  "txFxInvalid": "Enter the rate as a number above zero.",
   "txFeeInvalid": "Enter a number that is not negative.",
   "txAmountRequired": "Enter the dividend amount.",
-  "txAmountInvalid": "The dividend must be a number above zero.",
+  "txAmountInvalid": "Enter the dividend as a number above zero.",
   "txDateFuture": "The date and time cannot be in the future.",
   "txSectionTitle": "Transactions",
   "txEmptyMessage": "No transactions for this asset yet.",
@@ -530,26 +443,25 @@
   "portfolioRangeAll": "ALL",
   "chartIncompleteCaption": "Data incomplete",
   "portfolioChartSemanticLabel": "Portfolio value chart",
-  "returnsRowTitle": "Monthly & yearly returns",
+  "returnsLinkLabel": "View returns",
   "returnsPageTitle": "Returns",
   "returnsPeriodHeader": "Period",
   "returnsEmptyMessage": "Returns appear after you record your first transaction.",
-  "totalPnlTitle": "Total profit/loss",
-  "totalPnlCapital": "Cost {amount}",
+  "pnlTotalLabel": "Total",
+  "pnlCapitalLabel": "Cost",
   "pnlUnrealizedLabel": "Unrealized",
   "pnlRealizedLabel": "Realized",
   "pnlDividendsLabel": "Dividends",
-  "totalPnlExpandTooltip": "Show breakdown",
-  "totalPnlCollapseTooltip": "Hide breakdown",
   "dashboardAssetsHeader": "Asset",
   "dashboardAddTransactionLabel": "Add transaction",
   "emptyPortfolioHomeMessage": "Record your first purchase and your portfolio value shows up here.",
-  "assetRowAvgPrice": "Avg {price}",
+  "assetTableAvgPriceHeader": "Avg Price",
   "comparisonCardTitle": "Vs the market · since start",
   "comparisonPortfolioLabel": "My portfolio",
   "comparisonIhsgLabel": "IHSG",
   "comparisonSp500Label": "S&P 500",
   "comparisonBitcoinLabel": "Bitcoin",
+  "comparisonSectionTitle": "Cumulative return",
   "comparisonPageTitle": "Comparison",
   "comparisonChartSemanticLabel": "Return chart in percent: portfolio versus the market",
   "comparisonSummarySemantic": "Return {range}: {summary}",
@@ -557,6 +469,6 @@
   "comparisonNoData": "No data yet",
   "comparisonEmptyMessage": "The comparison appears after you record your first purchase.",
   "comparisonChartEmpty": "Not enough data to draw yet.",
-  "comparisonDividendNote": "Dividends are not counted for the benchmarks, because IHSG and S&P 500 are price indices.",
+  "comparisonDividendNote": "Dividends are not counted for the benchmarks, because IHSG and S&P 500 only track prices.",
   "comparisonIncompleteNote": "Some benchmark data only starts after your first purchase, so those figures are estimates."
 }

@@ -102,7 +102,7 @@ void main() {
     // Kurs dibuat besar supaya holding mock termurah (Kas, Rp6,6 jt) jatuh
     // di bawah 1 USD.
     const usdRate = 7000000.0;
-    // "Kas" juga label chip kategori, jadi cari di baris aset saja.
+    // Cari di baris aset saja, bukan di chip kategori.
     Finder holdingRow(String name) => find.descendant(
       of: find.byType(AssetListItem),
       matching: find.text(name),
@@ -112,15 +112,15 @@ void main() {
       await _pumpPage(tester, hideSmallHoldings: true, usdRate: usdRate);
       await tester.pumpAndSettle();
 
-      expect(holdingRow('Kas'), findsNothing);
-      expect(holdingRow('Bitcoin'), findsOneWidget);
+      expect(holdingRow('CASH'), findsNothing);
+      expect(holdingRow('BTC'), findsOneWidget);
     });
 
     testWidgets('shows every holding when the setting is off', (tester) async {
       await _pumpPage(tester, usdRate: usdRate);
       await tester.pumpAndSettle();
 
-      expect(holdingRow('Kas'), findsOneWidget);
+      expect(holdingRow('CASH'), findsOneWidget);
     });
   });
 }

@@ -10,6 +10,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _asset(double value) => PortfolioPosition(
@@ -89,7 +90,16 @@ void main() {
       // Kode aset pendek, jadi lebar teksnya tidak mewakili ruang yang
       // tersedia. Ukur jarak judul ke kolom nominal sebagai proksi slot.
       final titleLeft = tester.getRect(find.text('BTC')).left;
-      final valueLeft = tester.getRect(find.byType(FittedBox).first).left;
+      final valueLeft = tester
+          .getRect(
+            find
+                .descendant(
+                  of: find.byType(AssetListItem),
+                  matching: find.byType(BalanceVisibilityTap),
+                )
+                .first,
+          )
+          .left;
       expect(valueLeft - titleLeft, greaterThan(48));
     });
 
@@ -147,7 +157,8 @@ void main() {
       },
     );
 
-    testWidgets('shows quantity and average buy price; masks quantity', (
+    testWidgets('shows average buy price under the code, without quantity '
+        'or name', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -186,12 +197,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('0,5'), findsOneWidget);
-      expect(find.textContaining('Rata-rata Rp4'), findsOneWidget);
-
-      await tester.tap(find.text('2.500.000'));
-      await tester.pumpAndSettle();
+      final codeRect = tester.getRect(find.text('BTC'));
+      final avgFinder = find.text('Rp4 jt');
+      expect(avgFinder, findsOneWidget);
+      expect(find.textContaining('Rata-rata'), findsNothing);
+      expect(tester.getRect(avgFinder).top, greaterThan(codeRect.bottom));
+      expect(tester.getRect(avgFinder).left, codeRect.left);
       expect(find.text('0,5'), findsNothing);
+      expect(find.text('Bitcoin'), findsNothing);
+      expect(find.text('12,50%'), findsOneWidget);
     });
   });
 }

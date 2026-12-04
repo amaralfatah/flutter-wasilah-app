@@ -18,9 +18,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsDisplaySection => 'Tampilan';
 
   @override
-  String get settingsLanguageSection => 'Bahasa';
-
-  @override
   String get settingsBackupSection => 'Backup';
 
   @override
@@ -99,23 +96,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonEmptyHistoryTitle => 'Belum ada histori';
 
   @override
-  String get historyTitle => 'Histori';
-
-  @override
-  String get emptyHistoryMessage =>
-      'Histori muncul setelah nilai aset dicatat.';
-
-  @override
   String get allFilterLabel => 'Semua';
-
-  @override
-  String get noFilteredDataTitle => 'Belum ada data untuk filter ini';
-
-  @override
-  String get noFilteredDataMessage => 'Coba pilih tahun lain.';
-
-  @override
-  String get initialDataLabel => 'Data awal';
 
   @override
   String get assetNotFoundTitle => 'Aset tidak ditemukan';
@@ -130,22 +111,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get allocationLabel => 'Alokasi portofolio';
 
   @override
-  String marketValueAsOf(String time) {
-    return 'Harga pasar $time';
-  }
-
-  @override
   String get lastUpdatedLabel => 'Terakhir diperbarui';
-
-  @override
-  String get historySectionTitle => 'Histori nilai';
-
-  @override
-  String get emptyAssetHistoryMessage =>
-      'Histori muncul setelah nilai diperbarui.';
-
-  @override
-  String get defaultAssetDetailTitle => 'Detail aset';
 
   @override
   String get editAssetTooltip => 'Edit aset';
@@ -251,10 +217,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get assetCodeRequired => 'Kode aset belum diisi.';
 
   @override
-  String get totalCostOptionalHelper =>
-      'Total dana yang disetor, untuk menghitung untung/rugi.';
-
-  @override
   String get deleteAssetButton => 'Hapus aset';
 
   @override
@@ -283,9 +245,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Data target yang Anda buka tidak tersedia.';
 
   @override
-  String get actualValueLabel => 'Nilai aktual';
-
-  @override
   String get targetValueLabel => 'Nilai target';
 
   @override
@@ -311,9 +270,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get addAssetTooltip => 'Tambah aset';
-
-  @override
-  String get inactiveAssetsLabel => 'Aset nonaktif';
 
   @override
   String get targetTitle => 'Target';
@@ -415,65 +371,19 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get emptyAssetsDashboardMessage =>
-      'Tambahkan aset Anda, lalu catat pembelian pertamanya untuk melihat ringkasan.';
-
-  @override
-  String get noTargetsCardMessage =>
-      'Buat target alokasi dulu, supaya progres portofolio Anda bisa dihitung.';
-
-  @override
-  String get mainAssetsTitle => 'Aset utama';
-
-  @override
-  String get viewAllLabel => 'Lihat semua';
-
-  @override
-  String get dashboardPortfolioValueLabel => 'Total Ekuitas';
-
-  @override
-  String get dashboardCashLabel => 'Kas';
-
-  @override
   String get dashboardCapitalLabel => 'Investasi';
-
-  @override
-  String get dashboardAssetCountLabel => 'Jumlah aset';
 
   @override
   String get dashboardProfitLossLabel => 'Untung/rugi';
 
   @override
-  String get dashboardViewHistoryLabel => 'Lihat histori';
-
-  @override
-  String dashboardTotalPortfolioSemantic(String totalValue, String cash) {
-    return 'Total portofolio $totalValue. Kas $cash';
-  }
-
-  @override
-  String dashboardProfitLossSemantic(
-    String cost,
-    String profitLossLabel,
-    String amount,
-  ) {
-    return 'Modal $cost. $profitLossLabel $amount';
-  }
-
-  @override
   String get assetTableCodeHeader => 'Kode';
-
-  @override
-  String get assetTableNameHeader => 'Nama';
 
   @override
   String get assetTableAllocationHeader => 'Alokasi';
 
   @override
   String get assetTableValueHeader => 'Nilai';
-
-  @override
-  String get assetTableUpdatedHeader => 'Diperbarui';
 
   @override
   String get assetTableCurrentPriceHeader => 'Harga kini';
@@ -494,41 +404,6 @@ class AppLocalizationsId extends AppLocalizations {
   ) {
     return 'Modal $cost, $profitLossWord $amount';
   }
-
-  @override
-  String historyChartSemanticLabelWithCost(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  ) {
-    return 'Grafik nilai dan modal $startMonth sampai $endMonth, terendah $minValue, tertinggi $maxValue';
-  }
-
-  @override
-  String historyChartSemanticLabelValueOnly(
-    String startMonth,
-    String endMonth,
-    String minValue,
-    String maxValue,
-  ) {
-    return 'Grafik nilai $startMonth sampai $endMonth, terendah $minValue, tertinggi $maxValue';
-  }
-
-  @override
-  String get historyChartPlaceholderMessage =>
-      'Grafik muncul setelah ada minimal dua pencatatan nilai.';
-
-  @override
-  String allocationBadgeSemanticLabel(String percentage) {
-    return 'Alokasi $percentage dari portofolio';
-  }
-
-  @override
-  String get targetProgressDefaultLabel => 'Target alokasi';
-
-  @override
-  String get targetProgressDefaultSubtitle => 'Alokasi portofolio ideal';
 
   @override
   String targetProgressSemanticLabel(
@@ -557,11 +432,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String targetAllocationActualOfTarget(String actual, String target) {
     return 'Aktual $actual dari target $target';
-  }
-
-  @override
-  String targetAllocationProgressSemanticLabel(String category) {
-    return 'Progres alokasi $category';
   }
 
   @override
@@ -598,20 +468,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get targetStatusLabel => 'Status';
 
   @override
-  String get historyTableDateHeader => 'Tanggal';
-
-  @override
-  String get historyTableChangeHeader => 'Perubahan';
-
-  @override
-  String get historyReturnSectionTitle => 'Perubahan nilai';
-
-  @override
-  String historySinceLabel(String date) {
-    return 'sejak $date';
-  }
-
-  @override
   String targetAllocationTargetValue(String target) {
     return 'Target $target';
   }
@@ -623,19 +479,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get holdingDetailTitle => 'Detail aset';
 
   @override
-  String get chartRange6M => '6M';
-
-  @override
   String get historyMonthlyLabel => 'Bulanan';
 
   @override
   String get historyYearlyLabel => 'Tahunan';
-
-  @override
-  String get historyPortfolioLegend => 'Portofolio';
-
-  @override
-  String get historyReturnSinceStart => 'Sejak awal';
 
   @override
   String get viewAllShortLabel => 'Lihat semua';
@@ -663,18 +510,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get marketSymbolHelper => 'Contoh: BMRI.JK · BTC-USD · SPY';
 
   @override
-  String marketAsOf(String dateTime) {
-    return 'per $dateTime';
-  }
-
-  @override
   String get marketOfflineChip => 'Offline';
 
   @override
   String get marketUpdatingPrices => 'Memperbarui harga pasar…';
-
-  @override
-  String get marketLoading => 'Memuat harga…';
 
   @override
   String get marketUnavailableShort => 'Harga tidak tersedia';
@@ -770,14 +609,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get quantityLabel => 'Jumlah unit';
 
   @override
-  String get fxRateLoadingMessage => 'Mengambil kurs…';
-
-  @override
-  String fxRateHistoryLabel(String currency, String rate) {
-    return '1 $currency = $rate';
-  }
-
-  @override
   String get assetHasHoldingMessage =>
       'Aset ini sudah punya transaksi. Hapus semua transaksinya dulu, lalu hapus asetnya.';
 
@@ -791,22 +622,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsDataSection => 'Data';
 
   @override
-  String get masterAssetsSettingsSubtitle =>
-      'Nama, kode, kategori, dan simbol pasar';
-
-  @override
   String get emptyMasterAssetsMessage =>
       'Tambahkan aset (mis. saham, kripto, kas) ke daftar ini. Pembelian dan penjualannya dicatat sebagai transaksi.';
 
   @override
   String get emptyPortfolioTitle => 'Portofolio masih kosong';
-
-  @override
-  String get emptyPortfolioMessage =>
-      'Tambahkan aset di daftar aset, lalu catat pembelian pertama Anda.';
-
-  @override
-  String get openAssetListLabel => 'Buka daftar aset';
 
   @override
   String get categoryCrypto => 'Kripto';
@@ -948,7 +768,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get txDeleteMessage =>
-      'Transaksi ini akan dihapus dan posisi aset dihitung ulang.';
+      'Transaksi ini akan dihapus. Jumlah dan modal aset Anda dihitung ulang.';
 
   @override
   String get txDeleted => 'Transaksi dihapus';
@@ -985,16 +805,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get txQuantityRequired => 'Isi jumlahnya dulu.';
 
   @override
-  String get txQuantityInvalid => 'Jumlah harus berupa angka lebih dari nol.';
+  String get txQuantityInvalid => 'Isi jumlah dengan angka lebih dari nol.';
 
   @override
   String get txPriceRequired => 'Isi harganya dulu.';
 
   @override
-  String get txPriceInvalid => 'Harga harus berupa angka, tidak boleh negatif.';
+  String get txPriceInvalid => 'Isi harga dengan angka, tidak boleh negatif.';
 
   @override
-  String get txFxInvalid => 'Kurs harus berupa angka lebih dari nol.';
+  String get txFxInvalid => 'Isi kurs dengan angka lebih dari nol.';
 
   @override
   String get txFeeInvalid => 'Isi dengan angka, tidak boleh negatif.';
@@ -1004,7 +824,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get txAmountInvalid =>
-      'Jumlah dividen harus berupa angka lebih dari nol.';
+      'Isi jumlah dividen dengan angka lebih dari nol.';
 
   @override
   String get txDateFuture => 'Tanggal dan jam tidak boleh di masa depan.';
@@ -1280,7 +1100,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareDurationUnderMonth => '< 1 bln';
 
   @override
-  String get homeValueTitle => 'Nilai Portofolio';
+  String get homeValueTitle => 'Nilai portofolio';
 
   @override
   String get hideBalanceTooltip => 'Sembunyikan saldo';
@@ -1316,7 +1136,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get portfolioChartSemanticLabel => 'Grafik nilai portofolio';
 
   @override
-  String get returnsRowTitle => 'Return bulanan & tahunan';
+  String get returnsLinkLabel => 'Lihat return';
 
   @override
   String get returnsPageTitle => 'Return';
@@ -1329,12 +1149,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Return muncul setelah Anda mencatat transaksi pertama.';
 
   @override
-  String get totalPnlTitle => 'Total untung/rugi';
+  String get pnlTotalLabel => 'Total';
 
   @override
-  String totalPnlCapital(String amount) {
-    return 'Modal $amount';
-  }
+  String get pnlCapitalLabel => 'Modal';
 
   @override
   String get pnlUnrealizedLabel => 'Belum terealisasi';
@@ -1344,12 +1162,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pnlDividendsLabel => 'Dividen';
-
-  @override
-  String get totalPnlExpandTooltip => 'Lihat rincian';
-
-  @override
-  String get totalPnlCollapseTooltip => 'Tutup rincian';
 
   @override
   String get dashboardAssetsHeader => 'Aset';
@@ -1362,9 +1174,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Catat pembelian pertama Anda, lalu nilai portofolio muncul di sini.';
 
   @override
-  String assetRowAvgPrice(String price) {
-    return 'Rata-rata $price';
-  }
+  String get assetTableAvgPriceHeader => 'Harga rata-rata';
 
   @override
   String get comparisonCardTitle => 'Dibanding pasar · sejak awal';
@@ -1380,6 +1190,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comparisonBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get comparisonSectionTitle => 'Return kumulatif';
 
   @override
   String get comparisonPageTitle => 'Perbandingan';
@@ -1405,7 +1218,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comparisonDividendNote =>
-      'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 adalah indeks harga.';
+      'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.';
 
   @override
   String get comparisonIncompleteNote =>

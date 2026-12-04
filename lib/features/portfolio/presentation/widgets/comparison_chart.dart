@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/features/market/presentation/chart_math.dart';
 
 const double _height = 200;
 const double _axisWidth = 52;
 const double _insetY = 16;
+const int _dateLabelCount = 4;
 
 /// Satu garis pada [ComparisonChart]; [values] searah dengan sumbu hari,
 /// `null` memutus garis.
@@ -27,9 +29,13 @@ class ComparisonChart extends StatelessWidget {
     required this.lines,
     required this.emptyLabel,
     super.key,
+    this.days = const [],
   });
 
   final List<ChartLine> lines;
+
+  /// Tanggal tiap titik; dipakai untuk label sumbu X (sekitar empat).
+  final List<DateTime> days;
   final String emptyLabel;
 
   @override
@@ -62,7 +68,21 @@ class ComparisonChart extends StatelessWidget {
     double yFraction(double v) =>
         max == min ? 0.5 : 1 - (v - min) / (max - min);
 
-    return SizedBox(
+    final locale = Localizations.localeOf(context);
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(
+      fontSize: 11,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final dateLabels = <String>[
+      if (days.length >= 2)
+        for (var i = 0; i < _dateLabelCount; i++)
+          formatDayMonth(
+            days[((days.length - 1) * i / (_dateLabelCount - 1)).round()],
+            locale,
+          ),
+    ];
+
+    final chart = SizedBox(
       height: _height,
       child: Row(
         children: [
@@ -100,6 +120,21 @@ class ComparisonChart extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (dateLabels.isEmpty) {
+      return chart;
+    }
+    return Column(
+      children: [
+        chart,
+        Padding(
+          padding: const EdgeInsets.only(top: 4, right: _axisWidth),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [for (final l in dateLabels) Text(l, style: labelStyle)],
+          ),
+        ),
+      ],
     );
   }
 }

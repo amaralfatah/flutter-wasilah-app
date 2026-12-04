@@ -18,19 +18,14 @@ import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 
 /// Bagian atas Beranda ala Stockbit: "Nilai Portofolio" dengan tombol mata,
 /// nilai total, perubahan 24 jam, grafik nilai harian yang bisa digeser,
-/// pemilih rentang, dan baris menuju return bulanan & tahunan.
+/// dan pemilih rentang.
 ///
 /// Angka 24 jam tidak ikut berubah saat rentang grafik diganti. Saat grafik
 /// digeser, nilai di atas menunjukkan nilai pada tanggal yang disentuh.
 class PortfolioSummaryCard extends ConsumerStatefulWidget {
-  const PortfolioSummaryCard({
-    required this.summary,
-    super.key,
-    this.onOpenReturns,
-  });
+  const PortfolioSummaryCard({required this.summary, super.key});
 
   final PortfolioSummary summary;
-  final VoidCallback? onOpenReturns;
 
   @override
   ConsumerState<PortfolioSummaryCard> createState() =>
@@ -144,33 +139,6 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
               ),
             ),
           const SizedBox(height: AppSpacing.sm),
-          const Divider(),
-          if (widget.onOpenReturns != null)
-            InkWell(
-              onTap: widget.onOpenReturns,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.md,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.returnsRowTitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

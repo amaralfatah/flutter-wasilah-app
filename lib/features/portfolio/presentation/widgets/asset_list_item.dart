@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
@@ -41,9 +42,7 @@ class AssetListItem extends ConsumerWidget {
     final profitLossPercentage = asset.profitLossPercentage;
     final hide = ref.watch(hideBalanceProvider);
     final isCash = asset.category == AssetCategory.cash;
-    final quantity = isCash ? null : asset.quantity;
     final avgPrice = isCash ? null : asset.avgBuyPrice;
-    final dayChangePercent = _dayChangePercent(ref);
     final profitLossStyle = profitLoss == null
         ? primaryStyle
         : primaryStyle?.copyWith(
@@ -68,34 +67,26 @@ class AssetListItem extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            secondary: Text(
-              asset.name,
-              style: captionStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // Harga rata-rata beli langsung di bawah kode, tanpa awalan.
+            secondary: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                avgPrice == null
+                    ? '-'
+                    : _avgPriceText(avgPrice, asset.effectivePriceCurrency),
+                style: captionStyle,
+                maxLines: 1,
+              ),
             ),
-            tertiary: quantity == null
-                ? null
-                : Text(
-                    hide ? maskedBalance : formatQuantity(quantity),
-                    style: captionStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
           ),
           cost: _Cell.number(
             primary: cost == null
                 ? '-'
                 : (hide ? maskedBalance : formatNumber(cost)),
             secondary: formatPercentage(asset.allocationPercentage),
-            primaryStyle: primaryStyle,
             secondaryStyle: captionStyle,
-            tertiary: avgPrice == null
-                ? null
-                : l10n.assetRowAvgPrice(
-                    formatAvgPrice(avgPrice, asset.effectivePriceCurrency),
-                  ),
-            tertiaryStyle: captionStyle,
+            primaryStyle: primaryStyle,
             toggleBalanceOnTap: cost != null,
           ),
           value: _Cell.number(
@@ -109,12 +100,6 @@ class AssetListItem extends ConsumerWidget {
               ),
               _ => captionStyle,
             },
-            tertiary: dayChangePercent == null
-                ? null
-                : formatSignedPercentage(dayChangePercent),
-            tertiaryStyle: captionStyle?.copyWith(
-              color: profitLossColorOf(context, dayChangePercent ?? 0),
-            ),
             toggleBalanceOnTap: true,
           ),
           profitLoss: _Cell.number(
@@ -153,20 +138,6 @@ class AssetListItem extends ConsumerWidget {
     }
 
     return formatPrice(quoteResult.quote.price, quoteResult.quote.currency);
-  }
-
-  /// Perubahan harga 24 jam dalam persen, dari quote yang sama dengan harga
-  /// kini; `null` bila tidak ada simbol pasar atau acuan penutupan.
-  double? _dayChangePercent(WidgetRef ref) {
-    final marketSymbol = asset.marketSymbol;
-    if (marketSymbol == null) {
-      return null;
-    }
-    return ref
-        .watch(marketQuoteProvider(marketSymbol))
-        .valueOrNull
-        ?.quote
-        .changePercent;
   }
 
   double? _dayChange(WidgetRef ref) {
@@ -228,7 +199,7 @@ class AssetTableHeader extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
 
-    Widget cell(String primary, String secondary, {bool number = true}) {
+    Widget cell(String primary, String? secondary, {bool number = true}) {
       final alignment = number ? Alignment.centerRight : Alignment.centerLeft;
       Widget fit(String text, TextStyle? style) => FittedBox(
         fit: BoxFit.scaleDown,
@@ -241,7 +212,7 @@ class AssetTableHeader extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         primary: fit(primary, primaryStyle),
-        secondary: fit(secondary, secondaryStyle),
+        secondary: secondary == null ? null : fit(secondary, secondaryStyle),
       );
     }
 
@@ -249,7 +220,7 @@ class AssetTableHeader extends StatelessWidget {
       child: _AssetTableRow(
         code: cell(
           l10n.assetTableCodeHeader,
-          l10n.assetTableNameHeader,
+          l10n.assetTableAvgPriceHeader,
           number: false,
         ),
         cost: cell(
@@ -308,7 +279,7 @@ class _AssetTableRow extends StatelessWidget {
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.primary,
-    required this.secondary,
+    this.secondary,
     this.tertiary,
     this.crossAxisAlignment = CrossAxisAlignment.start,
   });
@@ -317,9 +288,9 @@ class _Cell extends StatelessWidget {
   /// terpotong) di layar sempit atau skala teks besar.
   factory _Cell.number({
     required String primary,
-    required String secondary,
     required TextStyle? primaryStyle,
-    required TextStyle? secondaryStyle,
+    String? secondary,
+    TextStyle? secondaryStyle,
     String? tertiary,
     TextStyle? tertiaryStyle,
     bool toggleBalanceOnTap = false,
@@ -337,15 +308,15 @@ class _Cell extends StatelessWidget {
       primary: toggleBalanceOnTap
           ? BalanceVisibilityTap(child: primaryWidget)
           : primaryWidget,
-      secondary: fit(secondary, secondaryStyle),
+      secondary: secondary == null ? null : fit(secondary, secondaryStyle),
       tertiary: tertiary == null ? null : fit(tertiary, tertiaryStyle),
     );
   }
 
   final Widget primary;
-  final Widget secondary;
+  final Widget? secondary;
 
-  /// Baris ketiga opsional (jumlah, harga rata-rata, perubahan 24 jam).
+  /// Baris ketiga opsional (perubahan 24 jam).
   final Widget? tertiary;
   final CrossAxisAlignment crossAxisAlignment;
 
@@ -356,8 +327,10 @@ class _Cell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         primary,
-        const SizedBox(height: AppSpacing.xs),
-        secondary,
+        if (secondary != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          secondary!,
+        ],
         if (tertiary != null) ...[
           const SizedBox(height: AppSpacing.xs),
           tertiary!,
@@ -365,4 +338,21 @@ class _Cell extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Harga rata-rata di bawah kode aset. Rupiah mulai sejuta disingkat
+/// (`Rp15 jt`, `Rp1,3 M`) supaya muat tanpa mengecil; di bawahnya tampil
+/// utuh tanpa sen (`Rp4.086`). Mata uang lain tetap memakai format harga.
+String _avgPriceText(double value, String currency) {
+  if (currency != 'IDR') {
+    return formatAvgPrice(value, currency);
+  }
+  const units = [(1e12, 'T'), (1e9, 'M'), (1e6, 'jt')];
+  for (final (divisor, suffix) in units) {
+    if (value.abs() >= divisor) {
+      final text = NumberFormat('#,##0.##', 'id_ID').format(value / divisor);
+      return 'Rp$text $suffix';
+    }
+  }
+  return 'Rp${NumberFormat('#,##0', 'id_ID').format(value)}';
 }

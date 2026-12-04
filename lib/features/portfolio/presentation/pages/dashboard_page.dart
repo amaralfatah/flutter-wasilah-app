@@ -6,11 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_card.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/dashboard_asset_table.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_pnl_card.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_pnl_metrics.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
@@ -105,54 +105,39 @@ class DashboardPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PortfolioSummaryCard(
-                  summary: summary,
+                PortfolioSummaryCard(summary: summary),
+                const AppSectionBand(),
+                TotalPnlMetrics(
+                  pnl: pnl,
                   onOpenReturns: () => context.push(RouteNames.returns),
                 ),
-                if (pnl != null && pnl.totalBought > 0)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                      0,
-                    ),
-                    child: TotalPnlCard(pnl: pnl),
-                  ),
-                if (comparison != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                      0,
-                    ),
-                    child: ComparisonCard(
-                      rows: comparison,
-                      onTap: () => context.push(RouteNames.compare),
-                    ),
-                  ),
-                if (activeAssets.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xl),
+                if (comparison != null) ...[
                   const AppSectionBand(),
-                  const SizedBox(height: AppSpacing.sm),
+                  ComparisonSummary(
+                    rows: comparison,
+                    onOpen: () => context.push(RouteNames.compare),
+                  ),
+                ],
+                if (activeAssets.isNotEmpty) ...[
+                  const AppSectionBand(),
+                  // Tanpa tautan ini pengguna tak tahu masih ada aset lain
+                  // di tab Portofolio.
+                  if (activeAssets.length > _dashboardAssetLimit)
+                    _AssetsTitleRow(
+                      onViewAll: () => context.go(RouteNames.portfolio),
+                    ),
                   AppListCard(
                     children: [
-                      const DashboardAssetTableHeader(),
+                      // Tabel yang sama dengan tab Portofolio.
+                      const AssetTableHeader(),
                       for (final asset in activeAssets.take(
                         _dashboardAssetLimit,
                       ))
-                        DashboardAssetRow(
+                        AssetListItem(
                           asset: asset,
                           onTap: () => context.push(
                             '${RouteNames.portfolio}/${asset.id}',
                           ),
-                        ),
-                      // Tanpa tautan ini pengguna tak tahu masih ada aset
-                      // lain di tab Portofolio.
-                      if (activeAssets.length > _dashboardAssetLimit)
-                        _ViewAllRow(
-                          onTap: () => context.go(RouteNames.portfolio),
                         ),
                     ],
                   ),
@@ -166,37 +151,55 @@ class DashboardPage extends ConsumerWidget {
   }
 }
 
-/// Baris "Lihat semua ›" di ujung daftar, gaya tautan hijau Stockbit.
-class _ViewAllRow extends StatelessWidget {
-  const _ViewAllRow({required this.onTap});
+/// Judul kecil "Aset" dengan tautan hijau "Lihat semua ›" di atas tabel.
+class _AssetsTitleRow extends StatelessWidget {
+  const _AssetsTitleRow({required this.onViewAll});
 
-  final VoidCallback onTap;
+  final VoidCallback onViewAll;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              context.l10n.viewAllShortLabel,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.dashboardAssetsHeader,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: theme.colorScheme.primary,
+          ),
+          InkWell(
+            onTap: onViewAll,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.viewAllShortLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
