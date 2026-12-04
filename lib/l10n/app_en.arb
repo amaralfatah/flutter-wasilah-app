@@ -544,5 +544,19 @@
   "dashboardAssetsHeader": "Asset",
   "dashboardAddTransactionLabel": "Add transaction",
   "emptyPortfolioHomeMessage": "Record your first purchase and your portfolio value shows up here.",
-  "assetRowAvgPrice": "Avg {price}"
+  "assetRowAvgPrice": "Avg {price}",
+  "comparisonCardTitle": "Vs the market · since start",
+  "comparisonPortfolioLabel": "My portfolio",
+  "comparisonIhsgLabel": "IHSG",
+  "comparisonSp500Label": "S&P 500",
+  "comparisonBitcoinLabel": "Bitcoin",
+  "comparisonPageTitle": "Comparison",
+  "comparisonChartSemanticLabel": "Return chart in percent: portfolio versus the market",
+  "comparisonSummarySemantic": "Return {range}: {summary}",
+  "@comparisonSummarySemantic": {"placeholders": {"range": {"type": "String"}, "summary": {"type": "String"}}},
+  "comparisonNoData": "No data yet",
+  "comparisonEmptyMessage": "The comparison appears after you record your first purchase.",
+  "comparisonChartEmpty": "Not enough data to draw yet.",
+  "comparisonDividendNote": "Dividends are not counted for the benchmarks, because IHSG and S&P 500 are price indices.",
+  "comparisonIncompleteNote": "Some benchmark data only starts after your first purchase, so those figures are estimates."
 }

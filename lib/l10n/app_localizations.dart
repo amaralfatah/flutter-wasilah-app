@@ -2489,6 +2489,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rata-rata {price}'**
   String assetRowAvgPrice(String price);
+
+  /// Judul kartu perbandingan di Beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Dibanding pasar · sejak awal'**
+  String get comparisonCardTitle;
+
+  /// Baris portofolio sendiri di perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Portofolio saya'**
+  String get comparisonPortfolioLabel;
+
+  /// Nama pembanding IHSG
+  ///
+  /// In id, this message translates to:
+  /// **'IHSG'**
+  String get comparisonIhsgLabel;
+
+  /// Nama pembanding S&P 500
+  ///
+  /// In id, this message translates to:
+  /// **'S&P 500'**
+  String get comparisonSp500Label;
+
+  /// Nama pembanding Bitcoin
+  ///
+  /// In id, this message translates to:
+  /// **'Bitcoin'**
+  String get comparisonBitcoinLabel;
+
+  /// Judul halaman perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Perbandingan'**
+  String get comparisonPageTitle;
+
+  /// Label aksesibilitas grafik perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik return dalam persen: portofolio dibanding pasar'**
+  String get comparisonChartSemanticLabel;
+
+  /// Ringkasan return untuk pembaca layar; {range} nama rentang, {summary} daftar nama dan persen
+  ///
+  /// In id, this message translates to:
+  /// **'Return {range}: {summary}'**
+  String comparisonSummarySemantic(String range, String summary);
+
+  /// Nilai pembanding yang datanya belum ada
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data'**
+  String get comparisonNoData;
+
+  /// Pesan kosong halaman perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Perbandingan muncul setelah Anda mencatat pembelian pertama.'**
+  String get comparisonEmptyMessage;
+
+  /// Pesan di grafik perbandingan bila titik kurang
+  ///
+  /// In id, this message translates to:
+  /// **'Datanya belum cukup untuk digambar.'**
+  String get comparisonChartEmpty;
+
+  /// Catatan di halaman perbandingan
+  ///
+  /// In id, this message translates to:
+  /// **'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 adalah indeks harga.'**
+  String get comparisonDividendNote;
+
+  /// Catatan bila data pembanding mulai setelah pembelian pertama
+  ///
+  /// In id, this message translates to:
+  /// **'Sebagian data pembanding baru ada setelah pembelian pertama Anda, jadi angkanya perkiraan.'**
+  String get comparisonIncompleteNote;
 }
 
 class _AppLocalizationsDelegate

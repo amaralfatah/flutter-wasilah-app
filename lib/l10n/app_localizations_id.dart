@@ -1365,4 +1365,49 @@ class AppLocalizationsId extends AppLocalizations {
   String assetRowAvgPrice(String price) {
     return 'Rata-rata $price';
   }
+
+  @override
+  String get comparisonCardTitle => 'Dibanding pasar · sejak awal';
+
+  @override
+  String get comparisonPortfolioLabel => 'Portofolio saya';
+
+  @override
+  String get comparisonIhsgLabel => 'IHSG';
+
+  @override
+  String get comparisonSp500Label => 'S&P 500';
+
+  @override
+  String get comparisonBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get comparisonPageTitle => 'Perbandingan';
+
+  @override
+  String get comparisonChartSemanticLabel =>
+      'Grafik return dalam persen: portofolio dibanding pasar';
+
+  @override
+  String comparisonSummarySemantic(String range, String summary) {
+    return 'Return $range: $summary';
+  }
+
+  @override
+  String get comparisonNoData => 'Belum ada data';
+
+  @override
+  String get comparisonEmptyMessage =>
+      'Perbandingan muncul setelah Anda mencatat pembelian pertama.';
+
+  @override
+  String get comparisonChartEmpty => 'Datanya belum cukup untuk digambar.';
+
+  @override
+  String get comparisonDividendNote =>
+      'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 adalah indeks harga.';
+
+  @override
+  String get comparisonIncompleteNote =>
+      'Sebagian data pembanding baru ada setelah pembelian pertama Anda, jadi angkanya perkiraan.';
 }

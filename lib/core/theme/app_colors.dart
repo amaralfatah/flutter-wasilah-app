@@ -37,6 +37,27 @@ abstract final class AppColors {
     Color(0xFF616161),
   ];
 
+  // Garis pembanding di halaman Perbandingan: IHSG, S&P 500, Bitcoin.
+  // Biru, kuning tua, dan ungu supaya beda dari hijau portofolio dan dari
+  // hijau/merah untung-rugi; kontras cukup di terang dan gelap.
+  static const List<Color> _benchmarkPaletteLight = [
+    Color(0xFF2F6FEB),
+    Color(0xFFC77700),
+    Color(0xFF7C4DFF),
+  ];
+  static const List<Color> _benchmarkPaletteDark = [
+    Color(0xFF5B9BFF),
+    Color(0xFFF5A623),
+    Color(0xFFA78BFA),
+  ];
+
+  static Color benchmarkColorOf(BuildContext context, int index) {
+    final palette = _isDark(context)
+        ? _benchmarkPaletteDark
+        : _benchmarkPaletteLight;
+    return palette[index % palette.length];
+  }
+
   static Color positiveOf(BuildContext context) =>
       _isDark(context) ? _positiveDark : _positiveLight;
 

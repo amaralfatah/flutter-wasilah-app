@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_card.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/dashboard_asset_table.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_pnl_card.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
@@ -90,6 +92,7 @@ class DashboardPage extends ConsumerWidget {
               .where((asset) => asset.currentValue != 0)
               .toList(growable: false);
           final pnl = ref.watch(totalPnlProvider).valueOrNull;
+          final comparison = ref.watch(benchmarkComparisonProvider).valueOrNull;
 
           return RefreshablePageBody(
             onRefresh: refresh,
@@ -115,6 +118,19 @@ class DashboardPage extends ConsumerWidget {
                       0,
                     ),
                     child: TotalPnlCard(pnl: pnl),
+                  ),
+                if (comparison != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.lg,
+                      AppSpacing.xl,
+                      0,
+                    ),
+                    child: ComparisonCard(
+                      rows: comparison,
+                      onTap: () => context.push(RouteNames.compare),
+                    ),
                   ),
                 if (activeAssets.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xl),

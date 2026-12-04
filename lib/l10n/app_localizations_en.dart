@@ -1364,4 +1364,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String assetRowAvgPrice(String price) {
     return 'Avg $price';
   }
+
+  @override
+  String get comparisonCardTitle => 'Vs the market · since start';
+
+  @override
+  String get comparisonPortfolioLabel => 'My portfolio';
+
+  @override
+  String get comparisonIhsgLabel => 'IHSG';
+
+  @override
+  String get comparisonSp500Label => 'S&P 500';
+
+  @override
+  String get comparisonBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get comparisonPageTitle => 'Comparison';
+
+  @override
+  String get comparisonChartSemanticLabel =>
+      'Return chart in percent: portfolio versus the market';
+
+  @override
+  String comparisonSummarySemantic(String range, String summary) {
+    return 'Return $range: $summary';
+  }
+
+  @override
+  String get comparisonNoData => 'No data yet';
+
+  @override
+  String get comparisonEmptyMessage =>
+      'The comparison appears after you record your first purchase.';
+
+  @override
+  String get comparisonChartEmpty => 'Not enough data to draw yet.';
+
+  @override
+  String get comparisonDividendNote =>
+      'Dividends are not counted for the benchmarks, because IHSG and S&P 500 are price indices.';
+
+  @override
+  String get comparisonIncompleteNote =>
+      'Some benchmark data only starts after your first purchase, so those figures are estimates.';
 }

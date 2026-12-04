@@ -13,6 +13,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summa
 import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
@@ -62,6 +63,7 @@ Future<SharedPreferences> _pump(
   TotalPnl? pnl = _pnl,
   DayChange? dayChange = (amount: 1230000, percent: 0.99),
   PortfolioChartData? chart,
+  List<ComparisonRow>? comparison,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
@@ -75,6 +77,10 @@ Future<SharedPreferences> _pump(
       GoRoute(
         path: RouteNames.returns,
         builder: (_, _) => const Scaffold(body: Text('halaman return')),
+      ),
+      GoRoute(
+        path: RouteNames.compare,
+        builder: (_, _) => const Scaffold(body: Text('halaman perbandingan')),
       ),
       GoRoute(
         path: RouteNames.portfolio,
@@ -93,6 +99,7 @@ Future<SharedPreferences> _pump(
           (ref) async => transactions ?? [_anyTx],
         ),
         totalPnlProvider.overrideWith((ref) async => pnl),
+        benchmarkComparisonProvider.overrideWith((ref) async => comparison),
         dayChangeProvider.overrideWithValue(dayChange),
         portfolioChartProvider.overrideWith(
           (ref, range) async => chart ?? _chart,
@@ -146,6 +153,43 @@ void main() {
     expect(find.text('Target alokasi'), findsNothing);
     expect(find.text('Belum ada target alokasi'), findsNothing);
     expect(find.textContaining('Terbaik'), findsNothing);
+  });
+
+  testWidgets('hides the market comparison card without a purchase', (
+    tester,
+  ) async {
+    await _pump(tester, summary: summary);
+    expect(find.textContaining('Dibanding pasar'), findsNothing);
+  });
+
+  testWidgets('shows the market comparison card with four rows', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      summary: summary,
+      comparison: const [
+        ComparisonRow(benchmark: null, percent: 14),
+        ComparisonRow(benchmark: Benchmark.ihsg, percent: 6.2),
+        ComparisonRow(benchmark: Benchmark.sp500, percent: -2.5),
+        ComparisonRow(benchmark: Benchmark.bitcoin, percent: null),
+      ],
+    );
+    expect(find.text('Dibanding pasar · sejak awal'), findsOneWidget);
+    expect(find.text('Portofolio saya'), findsOneWidget);
+    expect(find.text('IHSG'), findsOneWidget);
+    expect(find.text('S&P 500'), findsOneWidget);
+    expect(find.text('Bitcoin'), findsOneWidget);
+    expect(find.text('+14,00%'), findsWidgets);
+    expect(find.text('+6,20%'), findsOneWidget);
+    expect(find.text('-2,50%'), findsOneWidget);
+    // Pembanding tanpa data tampil "-".
+    expect(find.text('-'), findsOneWidget);
+    await tester.ensureVisible(find.text('Dibanding pasar · sejak awal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dibanding pasar · sejak awal'));
+    await tester.pumpAndSettle();
+    expect(find.text('halaman perbandingan'), findsOneWidget);
   });
 
   testWidgets('the app bar has a single share button and the gear', (
