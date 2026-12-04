@@ -173,7 +173,7 @@ class _AssetsTitleRow extends StatelessWidget {
             child: Text(
               l10n.dashboardAssetsHeader,
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

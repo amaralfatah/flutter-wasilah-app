@@ -94,8 +94,8 @@ class _AssetSearchPageState extends ConsumerState<AssetSearchPage> {
               for (final category in _tabs)
                 Tab(
                   text: category == null
-                      ? l10n.assetSearchTabAll
-                      : category.localizedLabel(l10n),
+                      ? l10n.assetSearchTabAll.toUpperCase()
+                      : category.localizedLabel(l10n).toUpperCase(),
                 ),
             ],
           ),
@@ -292,7 +292,7 @@ class _ResultRow extends StatelessWidget {
               Text(
                 _label,
                 style: textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

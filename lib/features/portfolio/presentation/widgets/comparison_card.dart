@@ -37,7 +37,7 @@ class ComparisonSummary extends StatelessWidget {
                 child: Text(
                   l10n.comparisonCardTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

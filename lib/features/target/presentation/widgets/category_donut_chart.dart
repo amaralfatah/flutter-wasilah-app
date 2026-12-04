@@ -107,7 +107,7 @@ class _DonutPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final strokeWidth = size.shortestSide * 0.09;
+    final strokeWidth = size.shortestSide * 0.07;
     final rect = Rect.fromLTWH(
       strokeWidth / 2,
       strokeWidth / 2,

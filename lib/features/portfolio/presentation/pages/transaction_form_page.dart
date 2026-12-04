@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/decimal_input_formatter.dart';
@@ -497,28 +498,60 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   Widget _buildTypeTabs(BuildContext context, Asset? asset) {
     final l10n = context.l10n;
     final isCash = asset?.category == AssetCategory.cash;
-    return SegmentedButton<TxType>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(
-          value: TxType.buy,
-          label: Text(isCash ? l10n.txTypeDeposit : l10n.txTypeBuy),
+    final options = <(TxType, String, Color)>[
+      (
+        TxType.buy,
+        isCash ? l10n.txTypeDeposit : l10n.txTypeBuy,
+        AppColors.positiveOf(context),
+      ),
+      (
+        TxType.sell,
+        isCash ? l10n.txTypeWithdraw : l10n.txTypeSell,
+        AppColors.negativeOf(context),
+      ),
+      if (!isCash)
+        (
+          TxType.dividend,
+          l10n.txTypeDividend,
+          Theme.of(context).colorScheme.primary,
         ),
-        ButtonSegment(
-          value: TxType.sell,
-          label: Text(isCash ? l10n.txTypeWithdraw : l10n.txTypeSell),
-        ),
-        if (!isCash)
-          ButtonSegment(
-            value: TxType.dividend,
-            label: Text(l10n.txTypeDividend),
+    ];
+    final textTheme = Theme.of(context).textTheme;
+    final unselected = Theme.of(context).colorScheme.onSurfaceVariant;
+    // Tab teks dengan garis bawah seperti form order Stockbit: Beli hijau,
+    // Jual merah.
+    return Row(
+      children: [
+        for (final (type, label, color) in options)
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() {
+                _type = type;
+                _formError = null;
+              }),
+              child: Container(
+                height: kMinInteractiveDimension,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: _type == type
+                          ? color
+                          : Theme.of(context).colorScheme.outlineVariant,
+                      width: _type == type ? 2 : 1,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: _type == type ? color : unselected,
+                  ),
+                ),
+              ),
+            ),
           ),
       ],
-      selected: {_type},
-      onSelectionChanged: (selection) => setState(() {
-        _type = selection.first;
-        _formError = null;
-      }),
     );
   }
 
@@ -591,6 +624,23 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     final fx = _fxRate();
 
     return [
+      // Jalan pintas pengisian ditaruh sebelum kolom isian, supaya terlihat
+      // sebelum pengguna mulai mengetik.
+      if (!isCash && !isDividend) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ScreenshotFillButton(
+            purpose: isSell
+                ? ScreenshotPurpose.sale
+                : ScreenshotPurpose.purchase,
+            assetName: asset.name,
+            assetCode: asset.code,
+            marketSymbol: asset.marketSymbol,
+            onRead: (reading) => _applyReading(asset, reading),
+          ),
+        ),
+      ],
       gap,
       if (!isDividend) ...[
         AppTextField(
@@ -726,14 +776,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         maxLines: 2,
         validator: (value) => validateNote(value, l10n),
       ),
-      if (!isCash && !isDividend)
-        ScreenshotFillButton(
-          purpose: isSell ? ScreenshotPurpose.sale : ScreenshotPurpose.purchase,
-          assetName: asset.name,
-          assetCode: asset.code,
-          marketSymbol: asset.marketSymbol,
-          onRead: (reading) => _applyReading(asset, reading),
-        ),
       if (total != null && !isCash) ...[
         gap,
         _buildSummary(context, asset, position, held, total, fx),

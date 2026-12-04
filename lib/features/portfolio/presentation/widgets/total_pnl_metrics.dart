@@ -47,7 +47,7 @@ class TotalPnlMetrics extends ConsumerWidget {
                   child: Text(
                     l10n.dashboardProfitLossLabel,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

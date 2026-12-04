@@ -143,7 +143,7 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
                     Text(
                       l10n.comparisonSectionTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     IconButton(

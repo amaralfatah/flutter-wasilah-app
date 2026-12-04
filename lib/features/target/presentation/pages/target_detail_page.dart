@@ -265,10 +265,7 @@ class _TargetHero extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.lg),
-        AssetCategoryIcon(
-          category: item.category,
-          radius: 26,
-        ),
+        AssetCategoryIcon(category: item.category),
       ],
     );
   }

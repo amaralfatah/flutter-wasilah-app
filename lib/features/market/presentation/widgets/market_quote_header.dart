@@ -158,7 +158,7 @@ class MarketQuoteHeader extends StatelessWidget {
           children: [
             _Tag(
               label: asset.category.localizedLabel(l10n),
-              color: colorScheme.primary,
+              color: colorScheme.onSurfaceVariant,
             ),
             if (isStale)
               _Tag(
@@ -207,7 +207,7 @@ class _Tag extends StatelessWidget {
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        border: Border.all(color: color),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
