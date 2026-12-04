@@ -5,18 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/dashboard_asset_table.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/target_progress_card.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_pnl_card.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/app_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+
+/// Jumlah aset yang tampil di Beranda; sisanya ada di tab Portofolio.
+const _dashboardAssetLimit = 5;
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -24,7 +30,7 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryValue = ref.watch(portfolioSummaryProvider);
-    final targetsValue = ref.watch(allocationTargetProvider);
+    final transactions = ref.watch(allTransactionsProvider);
     final l10n = context.l10n;
 
     final hasActivePositions =
@@ -33,8 +39,16 @@ class DashboardPage extends ConsumerWidget {
         ) ??
         false;
 
+    Future<void> refresh() {
+      ref
+        ..invalidate(holdingQuotesProvider)
+        ..invalidate(marketQuoteFetchProvider);
+      return ref.refresh(portfolioSummaryProvider.future);
+    }
+
     return Scaffold(
       appBar: AppBar(
+        bottom: const MarketPriceProgressBar(),
         title: const Text('Sararia Portfolio'),
         actions: [
           if (hasActivePositions)
@@ -54,129 +68,73 @@ class DashboardPage extends ConsumerWidget {
         value: summaryValue,
         onRetry: () => ref.invalidate(portfolioSummaryProvider),
         data: (summary) {
-          if (summary.positions.isEmpty) {
+          final noTransactions = transactions.valueOrNull?.isEmpty ?? false;
+          if (summary.positions.isEmpty && transactions.isLoading) {
+            return const AppLoading();
+          }
+          if (summary.positions.isEmpty && noTransactions) {
             return RefreshablePageBody(
-              onRefresh: () {
-                ref.invalidate(holdingQuotesProvider);
-                return ref.refresh(portfolioSummaryProvider.future);
-              },
+              onRefresh: refresh,
               child: AppEmptyState(
                 title: l10n.emptyPortfolioTitle,
-                message: l10n.emptyAssetsDashboardMessage,
-                actionLabel: l10n.openAssetListLabel,
-                onAction: () => context.push(RouteNames.masterAssets),
+                message: l10n.emptyPortfolioHomeMessage,
+                actionLabel: l10n.dashboardAddTransactionLabel,
+                onAction: () => context.push(RouteNames.transactionNew),
               ),
             );
           }
 
-          // Aset bernilai 0 sudah nonaktif/diarsipkan (lihat tab Portofolio);
-          // beranda hanya menonjolkan kepemilikan yang masih aktif.
+          // Aset bernilai 0 sudah terjual habis atau diarsipkan; Beranda
+          // hanya menonjolkan kepemilikan yang masih aktif.
           final activeAssets = summary.positions
               .where((asset) => asset.currentValue != 0)
               .toList(growable: false);
+          final pnl = ref.watch(totalPnlProvider).valueOrNull;
 
           return RefreshablePageBody(
-            onRefresh: () {
-              ref.invalidate(holdingQuotesProvider);
-              return ref.refresh(portfolioSummaryProvider.future);
-            },
-            // Horizontal 0: daftar "Aset utama" full-bleed sampai tepi layar.
-            // Konten lain (kartu ringkasan, target) mengatur padding
-            // horizontalnya sendiri lewat Padding di bawah.
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            onRefresh: refresh,
+            // Horizontal 0: grafik dan tabel aset full-bleed sampai tepi
+            // layar; kartu mengatur padding horizontalnya sendiri.
+            padding: const EdgeInsets.only(
+              top: AppSpacing.lg,
+              bottom: AppSpacing.xl,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PortfolioSummaryCard(
-                        summary: summary,
-                        onViewHistory: () => context.go(RouteNames.history),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      targetsValue.maybeWhen(
-                        data: (targets) {
-                          if (targets.isEmpty) {
-                            // Chevron menandai kartu bisa diketuk, sama
-                            // dengan kartu lain yang membuka halaman.
-                            return AppCard(
-                              onTap: () => context.go(RouteNames.target),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          l10n.commonEmptyTargetsTitle,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.titleMedium,
-                                        ),
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          l10n.noTargetsCardMessage,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Icon(
-                                    Icons.chevron_right,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-
-                          return TargetProgressCard(
-                            percentage: summary.targetProgressPercentage,
-                            onTap: () => context.go(RouteNames.target),
-                          );
-                        },
-                        orElse: () => TargetProgressCard(
-                          percentage: summary.targetProgressPercentage,
-                          onTap: () => context.go(RouteNames.target),
-                        ),
-                      ),
-                    ],
-                  ),
+                PortfolioSummaryCard(
+                  summary: summary,
+                  onOpenReturns: () => context.push(RouteNames.returns),
                 ),
+                if (pnl != null && pnl.totalBought > 0)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.lg,
+                      AppSpacing.xl,
+                      0,
+                    ),
+                    child: TotalPnlCard(pnl: pnl),
+                  ),
                 if (activeAssets.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xl),
-                  // Stockbit memisahkan kartu ringkasan dan tabel dengan
-                  // pita jeda tanpa judul; daftar lengkap ada di tab
-                  // Portofolio.
                   const AppSectionBand(),
                   const SizedBox(height: AppSpacing.sm),
                   AppListCard(
                     children: [
-                      const AssetTableHeader(),
-                      ...activeAssets
-                          .take(4)
-                          .map(
-                            (asset) => AssetListItem(
-                              asset: asset,
-                              onTap: () => context.push(
-                                '${RouteNames.portfolio}/${asset.id}',
-                              ),
-                            ),
+                      const DashboardAssetTableHeader(),
+                      for (final asset in activeAssets.take(
+                        _dashboardAssetLimit,
+                      ))
+                        DashboardAssetRow(
+                          asset: asset,
+                          onTap: () => context.push(
+                            '${RouteNames.portfolio}/${asset.id}',
                           ),
-                      // Beranda hanya memuat 4 teratas; tanpa tautan ini
-                      // pengguna tak tahu masih ada holding lain.
-                      if (activeAssets.length > 4)
+                        ),
+                      // Tanpa tautan ini pengguna tak tahu masih ada aset
+                      // lain di tab Portofolio.
+                      if (activeAssets.length > _dashboardAssetLimit)
                         _ViewAllRow(
                           onTap: () => context.go(RouteNames.portfolio),
                         ),

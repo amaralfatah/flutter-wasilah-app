@@ -1248,6 +1248,12 @@ abstract class AppLocalizations {
   /// **'Offline'**
   String get marketOfflineChip;
 
+  /// Label aksesibilitas garis progres saat harga pasar holding sedang diambil dari Yahoo
+  ///
+  /// In id, this message translates to:
+  /// **'Memperbarui harga pasar…'**
+  String get marketUpdatingPrices;
+
   /// Status memuat harga pasar
   ///
   /// In id, this message translates to:
@@ -1577,6 +1583,372 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catatan maksimal {max} karakter.'**
   String noteTooLongMessage(int max);
+
+  /// Judul form transaksi baru; juga label tombol tambah transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah transaksi'**
+  String get txAddTitle;
+
+  /// Judul form ubah transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah transaksi'**
+  String get txEditTitle;
+
+  /// Jenis transaksi: beli
+  ///
+  /// In id, this message translates to:
+  /// **'Beli'**
+  String get txTypeBuy;
+
+  /// Jenis transaksi: jual
+  ///
+  /// In id, this message translates to:
+  /// **'Jual'**
+  String get txTypeSell;
+
+  /// Jenis transaksi: dividen, bunga, atau kupon
+  ///
+  /// In id, this message translates to:
+  /// **'Dividen'**
+  String get txTypeDividend;
+
+  /// Jenis transaksi kas: setor
+  ///
+  /// In id, this message translates to:
+  /// **'Setor'**
+  String get txTypeDeposit;
+
+  /// Jenis transaksi kas: tarik
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik'**
+  String get txTypeWithdraw;
+
+  /// Pilihan di daftar aset form transaksi untuk membuat aset baru
+  ///
+  /// In id, this message translates to:
+  /// **'Buat aset baru'**
+  String get txAssetNew;
+
+  /// Label field jumlah transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah'**
+  String get txQuantityLabel;
+
+  /// Label field jumlah pada transaksi kas
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah uang'**
+  String get txCashAmountLabel;
+
+  /// Satuan lot di ujung field jumlah saham IDX
+  ///
+  /// In id, this message translates to:
+  /// **'lot'**
+  String get txLotSuffix;
+
+  /// Teks bantu jumlah yang dipegang di form jual
+  ///
+  /// In id, this message translates to:
+  /// **'Anda punya {amount}'**
+  String txHeldHelper(String amount);
+
+  /// Pintasan mengisi seluruh jumlah yang dipegang
+  ///
+  /// In id, this message translates to:
+  /// **'Jual semua'**
+  String get txSellAll;
+
+  /// Pintasan mengisi seluruh saldo kas
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik semua'**
+  String get txWithdrawAll;
+
+  /// Label field harga per unit
+  ///
+  /// In id, this message translates to:
+  /// **'Harga per unit'**
+  String get txPriceLabel;
+
+  /// Label field harga per lembar saham
+  ///
+  /// In id, this message translates to:
+  /// **'Harga per lembar'**
+  String get txPricePerShareLabel;
+
+  /// Label field jumlah dividen kotor
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah dividen'**
+  String get txDividendAmountLabel;
+
+  /// Label field kurs
+  ///
+  /// In id, this message translates to:
+  /// **'Kurs ke rupiah'**
+  String get txFxLabel;
+
+  /// Teks bantu field kurs
+  ///
+  /// In id, this message translates to:
+  /// **'1 {currency} sama dengan berapa rupiah'**
+  String txFxHelper(String currency);
+
+  /// Label field biaya transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya (opsional)'**
+  String get txFeeLabel;
+
+  /// Label field pajak dividen
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak (opsional)'**
+  String get txTaxLabel;
+
+  /// Label field tanggal dan jam
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal dan jam'**
+  String get txDateLabel;
+
+  /// Label field catatan transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get txNoteLabel;
+
+  /// Tombol simpan form transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get txSaveButton;
+
+  /// Ringkasan total beli
+  ///
+  /// In id, this message translates to:
+  /// **'Total dibayar'**
+  String get txTotalPaidLabel;
+
+  /// Ringkasan total jual
+  ///
+  /// In id, this message translates to:
+  /// **'Total diterima'**
+  String get txTotalReceivedLabel;
+
+  /// Ringkasan dividen setelah pajak
+  ///
+  /// In id, this message translates to:
+  /// **'Dividen bersih'**
+  String get txNetDividendLabel;
+
+  /// Ringkasan untung dari penjualan
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan untung terealisasi'**
+  String get txEstimatedRealizedLabel;
+
+  /// Padanan rupiah dari total bermata uang asing
+  ///
+  /// In id, this message translates to:
+  /// **'Sekitar {amount}'**
+  String txApproxIdr(String amount);
+
+  /// Judul dialog hapus transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus transaksi?'**
+  String get txDeleteTitle;
+
+  /// Isi dialog hapus transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi ini akan dihapus dan posisi aset dihitung ulang.'**
+  String get txDeleteMessage;
+
+  /// Snackbar setelah transaksi dihapus
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi dihapus'**
+  String get txDeleted;
+
+  /// Aksi snackbar untuk membatalkan hapus
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan'**
+  String get txUndo;
+
+  /// Error jual melebihi jumlah dipegang
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah yang dijual melebihi yang Anda punya pada tanggal itu (tersedia {available}).'**
+  String txErrorOversold(String available);
+
+  /// Error tarik kas melebihi saldo
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo kas Anda pada tanggal itu tidak cukup (tersedia {available}).'**
+  String txErrorOversoldCash(String available);
+
+  /// Error ubah transaksi yang membuat transaksi lain jual berlebih
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan ini membuat penjualan lain melebihi jumlah yang Anda punya. Periksa tanggal dan jumlahnya.'**
+  String get txErrorOversoldOther;
+
+  /// Error hapus transaksi yang membuat jual berlebih
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi ini belum bisa dihapus, karena penjualan sesudahnya akan melebihi jumlah yang Anda punya. Ubah atau hapus penjualan itu dulu.'**
+  String get txErrorDeleteOversold;
+
+  /// Error input transaksi tidak sah dari repository
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi belum bisa disimpan. Periksa lagi isian Anda.'**
+  String get txErrorInvalid;
+
+  /// Error umum simpan transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi belum bisa disimpan. Coba lagi.'**
+  String get txErrorGeneric;
+
+  /// Validasi jumlah kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Isi jumlahnya dulu.'**
+  String get txQuantityRequired;
+
+  /// Validasi jumlah tidak sah
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah harus berupa angka lebih dari nol.'**
+  String get txQuantityInvalid;
+
+  /// Validasi harga kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Isi harganya dulu.'**
+  String get txPriceRequired;
+
+  /// Validasi harga tidak sah
+  ///
+  /// In id, this message translates to:
+  /// **'Harga harus berupa angka, tidak boleh negatif.'**
+  String get txPriceInvalid;
+
+  /// Validasi kurs tidak sah
+  ///
+  /// In id, this message translates to:
+  /// **'Kurs harus berupa angka lebih dari nol.'**
+  String get txFxInvalid;
+
+  /// Validasi biaya atau pajak tidak sah
+  ///
+  /// In id, this message translates to:
+  /// **'Isi dengan angka, tidak boleh negatif.'**
+  String get txFeeInvalid;
+
+  /// Validasi jumlah dividen kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Isi jumlah dividennya dulu.'**
+  String get txAmountRequired;
+
+  /// Validasi jumlah dividen tidak sah
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah dividen harus berupa angka lebih dari nol.'**
+  String get txAmountInvalid;
+
+  /// Validasi tanggal transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal dan jam tidak boleh di masa depan.'**
+  String get txDateFuture;
+
+  /// Judul bagian daftar transaksi di detail aset
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi'**
+  String get txSectionTitle;
+
+  /// Daftar transaksi kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada transaksi untuk aset ini.'**
+  String get txEmptyMessage;
+
+  /// Keterangan pajak di baris dividen
+  ///
+  /// In id, this message translates to:
+  /// **'Pajak {amount}'**
+  String txTaxInline(String amount);
+
+  /// Metrik untung dari penjualan
+  ///
+  /// In id, this message translates to:
+  /// **'Untung terealisasi'**
+  String get realizedPnlLabel;
+
+  /// Metrik total dividen
+  ///
+  /// In id, this message translates to:
+  /// **'Dividen diterima'**
+  String get dividendsReceivedLabel;
+
+  /// Judul dan tombol perbarui harga manual
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui harga'**
+  String get manualPriceTitle;
+
+  /// Label field harga manual
+  ///
+  /// In id, this message translates to:
+  /// **'Harga per unit sekarang'**
+  String get manualPriceLabel;
+
+  /// Label harga manual terakhir
+  ///
+  /// In id, this message translates to:
+  /// **'Harga terakhir'**
+  String get manualPriceLatestLabel;
+
+  /// Tanggal pencatatan harga manual
+  ///
+  /// In id, this message translates to:
+  /// **'Dicatat {date}'**
+  String manualPriceLatestAt(String date);
+
+  /// Penjelasan saat harga manual kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Anda belum mencatat harga. Nilai aset dihitung dari harga transaksi terakhir.'**
+  String get manualPriceNone;
+
+  /// Judul bagian aset yang sudah terjual habis
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah dijual'**
+  String get soldAssetsLabel;
+
+  /// Ringkasan aset terjual habis
+  ///
+  /// In id, this message translates to:
+  /// **'Untung terealisasi {amount}'**
+  String soldAssetSummary(String amount);
+
+  /// Pesan portofolio kosong dengan ajakan catat transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Catat pembelian pertama Anda, lalu portofolio akan terisi.'**
+  String get emptyPortfolioTransactionMessage;
 
   /// Baris setelan menuju daftar master aset
   ///
@@ -1955,6 +2327,168 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'< 1 bln'**
   String get shareDurationUnderMonth;
+
+  /// Judul nilai total di Beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai Portofolio'**
+  String get homeValueTitle;
+
+  /// Tooltip tombol mata saat saldo terlihat
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan saldo'**
+  String get hideBalanceTooltip;
+
+  /// Tooltip tombol mata saat saldo disembunyikan
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan saldo'**
+  String get showBalanceTooltip;
+
+  /// Keterangan perubahan nilai dalam 24 jam di bawah nilai total
+  ///
+  /// In id, this message translates to:
+  /// **'24 jam'**
+  String get dayChangeLabel;
+
+  /// Rentang grafik nilai portofolio: 24 jam
+  ///
+  /// In id, this message translates to:
+  /// **'24H'**
+  String get portfolioRange24H;
+
+  /// Rentang grafik nilai portofolio: 7 hari
+  ///
+  /// In id, this message translates to:
+  /// **'7D'**
+  String get portfolioRange7D;
+
+  /// Rentang grafik nilai portofolio: 30 hari
+  ///
+  /// In id, this message translates to:
+  /// **'30D'**
+  String get portfolioRange30D;
+
+  /// Rentang grafik nilai portofolio: 90 hari
+  ///
+  /// In id, this message translates to:
+  /// **'90D'**
+  String get portfolioRange90D;
+
+  /// Rentang grafik nilai portofolio: 1 tahun
+  ///
+  /// In id, this message translates to:
+  /// **'1Y'**
+  String get portfolioRange1Y;
+
+  /// Rentang grafik nilai portofolio: semua
+  ///
+  /// In id, this message translates to:
+  /// **'ALL'**
+  String get portfolioRangeAll;
+
+  /// Keterangan kecil di bawah grafik bila sebagian harga memakai perkiraan
+  ///
+  /// In id, this message translates to:
+  /// **'Data belum lengkap'**
+  String get chartIncompleteCaption;
+
+  /// Label aksesibilitas grafik nilai portofolio
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik nilai portofolio'**
+  String get portfolioChartSemanticLabel;
+
+  /// Baris di Beranda yang membuka halaman return
+  ///
+  /// In id, this message translates to:
+  /// **'Return bulanan & tahunan'**
+  String get returnsRowTitle;
+
+  /// Judul halaman return bulanan dan tahunan
+  ///
+  /// In id, this message translates to:
+  /// **'Return'**
+  String get returnsPageTitle;
+
+  /// Judul kolom periode di tabel return
+  ///
+  /// In id, this message translates to:
+  /// **'Periode'**
+  String get returnsPeriodHeader;
+
+  /// Pesan kosong halaman return
+  ///
+  /// In id, this message translates to:
+  /// **'Return muncul setelah Anda mencatat transaksi pertama.'**
+  String get returnsEmptyMessage;
+
+  /// Judul kartu total untung/rugi
+  ///
+  /// In id, this message translates to:
+  /// **'Total untung/rugi'**
+  String get totalPnlTitle;
+
+  /// Modal beli di kartu total untung/rugi
+  ///
+  /// In id, this message translates to:
+  /// **'Modal {amount}'**
+  String totalPnlCapital(String amount);
+
+  /// Baris untung/rugi yang belum terealisasi
+  ///
+  /// In id, this message translates to:
+  /// **'Belum terealisasi'**
+  String get pnlUnrealizedLabel;
+
+  /// Baris untung/rugi yang sudah terealisasi
+  ///
+  /// In id, this message translates to:
+  /// **'Terealisasi'**
+  String get pnlRealizedLabel;
+
+  /// Baris dividen
+  ///
+  /// In id, this message translates to:
+  /// **'Dividen'**
+  String get pnlDividendsLabel;
+
+  /// Tooltip membuka rincian untung/rugi
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat rincian'**
+  String get totalPnlExpandTooltip;
+
+  /// Tooltip menutup rincian untung/rugi
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup rincian'**
+  String get totalPnlCollapseTooltip;
+
+  /// Judul kolom aset di tabel Beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Aset'**
+  String get dashboardAssetsHeader;
+
+  /// Tombol di Beranda yang masih kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah transaksi'**
+  String get dashboardAddTransactionLabel;
+
+  /// Pesan Beranda saat belum ada transaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Catat pembelian pertama Anda, lalu nilai portofolio muncul di sini.'**
+  String get emptyPortfolioHomeMessage;
+
+  /// Harga rata-rata beli di baris aset
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata {price}'**
+  String assetRowAvgPrice(String price);
 }
 
 class _AppLocalizationsDelegate

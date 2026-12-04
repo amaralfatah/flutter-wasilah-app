@@ -119,6 +119,42 @@ void main() {
       expect(position.lastUpdatedAt, DateTime(2026, 7));
     });
 
+    test('a trade after the manual price wins over it', () async {
+      final r = await open([_gold]);
+      await r.transactions.addTransaction(
+        _tx('b1', _gold, TxType.buy, DateTime(2026, 5), 10, 1000000),
+      );
+      await r.transactions.addManualPrice(
+        assetId: 'gold',
+        price: 1100000,
+        recordedAt: DateTime(2026, 6),
+      );
+      await r.transactions.addTransaction(
+        _tx('b2', _gold, TxType.buy, DateTime(2026, 7), 10, 1300000),
+      );
+
+      final position = (await r.portfolio.getPositionByAssetId('gold'))!;
+
+      // Beli terakhir (Juli) lebih baru daripada harga manual (Juni).
+      expect(position.currentValue, 20 * 1300000);
+    });
+
+    test('a manual price after the last trade wins over it', () async {
+      final r = await open([_gold]);
+      await r.transactions.addTransaction(
+        _tx('b1', _gold, TxType.buy, DateTime(2026, 5), 10, 1000000),
+      );
+      await r.transactions.addManualPrice(
+        assetId: 'gold',
+        price: 1100000,
+        recordedAt: DateTime(2026, 6),
+      );
+
+      final position = (await r.portfolio.getPositionByAssetId('gold'))!;
+
+      expect(position.currentValue, 11000000);
+    });
+
     test('values IDX shares in lots of 100', () async {
       final r = await open([_bbca]);
       await r.transactions.addTransaction(

@@ -43,7 +43,7 @@ class MasterAssetListPage extends ConsumerWidget {
         data: (assets) {
           Future<void> refresh() {
             // Harga tiap baris ikut diambil ulang, bukan hanya daftar aset.
-            ref.invalidate(marketQuoteProvider);
+            ref.invalidate(marketQuoteFetchProvider);
             return ref.refresh(assetListProvider.future);
           }
 

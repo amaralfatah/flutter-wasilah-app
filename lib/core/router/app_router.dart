@@ -4,13 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/features/backup/presentation/pages/restore_page.dart';
 import 'package:sararia_portfolio/features/market/presentation/pages/market_detail_page.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show TxType;
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/asset_form_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/holding_detail_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/holding_history_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/master_asset_list_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_history_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/returns_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/transaction_form_page.dart';
 import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_detail_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_form_page.dart';
@@ -31,14 +33,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RouteNames.dashboard,
                 builder: (context, state) => const DashboardPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: RouteNames.history,
-                builder: (context, state) => const PortfolioHistoryPage(),
+                routes: [
+                  GoRoute(
+                    path: RouteNames.returnsSegment,
+                    builder: (context, state) => const ReturnsPage(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -69,13 +69,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
         routes: [
           GoRoute(
-            path: RouteNames.portfolioHistorySegment,
-            builder: (context, state) {
-              final assetId = state.pathParameters['id']!;
-              return HoldingHistoryPage(assetId: assetId);
-            },
-          ),
-          GoRoute(
             path: RouteNames.portfolioMarketSegment,
             builder: (context, state) {
               final assetId = state.pathParameters['id']!;
@@ -83,6 +76,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             },
           ),
         ],
+      ),
+
+      // ======================= TRANSAKSI =========================
+      // `/transaction/new` harus didaftarkan sebelum `/transaction/:txId`.
+      GoRoute(
+        path: RouteNames.transactionNew,
+        builder: (context, state) => TransactionFormPage(
+          assetId: state.uri.queryParameters['assetId'],
+          initialType: TxType.values
+              .asNameMap()[state.uri.queryParameters['type']],
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.transactionEdit,
+        builder: (context, state) =>
+            TransactionFormPage(txId: state.pathParameters['txId']),
       ),
 
       // Dibuka dari ikon gerigi di Beranda, bukan tab.
@@ -151,7 +160,6 @@ class _AppShellScaffold extends StatelessWidget {
 
     return [
       destination(Icons.home_outlined, l10n.navDashboardLabel),
-      destination(Icons.show_chart, l10n.historyTitle),
       destination(Icons.pie_chart_outline, l10n.portfolioTitle),
       destination(Icons.track_changes, l10n.targetTitle),
     ];

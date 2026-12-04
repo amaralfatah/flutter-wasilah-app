@@ -5,13 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
+import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
@@ -28,7 +33,8 @@ const _portfolioPagePadding = EdgeInsets.fromLTRB(
   0,
   AppSpacing.xl,
   0,
-  AppSpacing.xxxl,
+  // Ruang di bawah supaya tombol Tambah transaksi tidak menutup baris terakhir.
+  88,
 );
 
 /// Daftar holding portofolio: aset yang punya transaksi dan masih
@@ -45,7 +51,9 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
   AssetCategory? _selectedCategory;
 
   Future<void> _refresh() {
-    ref.invalidate(holdingQuotesProvider);
+    ref
+      ..invalidate(holdingQuotesProvider)
+      ..invalidate(marketQuoteFetchProvider);
     return ref.refresh(positionListProvider.future);
   }
 
@@ -59,6 +67,9 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         ? ref.watch(fxRateToIdrProvider('USD')).valueOrNull
         : null;
     final l10n = context.l10n;
+    final soldAssets =
+        ref.watch(soldPositionListProvider).valueOrNull ??
+        const <PortfolioPosition>[];
 
     final hasActivePositions =
         assetsValue.valueOrNull?.any((position) => position.currentValue > 0) ??
@@ -66,6 +77,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
 
     return Scaffold(
       appBar: AppBar(
+        bottom: const MarketPriceProgressBar(),
         title: Text(l10n.portfolioTitle),
         actions: [
           if (hasActivePositions)
@@ -81,11 +93,17 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
             ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () =>
+            unawaited(context.push(RouteNames.transactionNewPath())),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.txAddTitle),
+      ),
       body: AsyncValueView(
         value: assetsValue,
         onRetry: () => ref.invalidate(positionListProvider),
         data: (assets) {
-          if (assets.isEmpty) {
+          if (assets.isEmpty && soldAssets.isEmpty) {
             return RefreshablePageBody(
               onRefresh: _refresh,
               padding: _portfolioPagePadding,
@@ -110,19 +128,13 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                     .where((asset) => asset.category == _selectedCategory)
                     .toList(growable: false);
 
-          // Holding bernilai 0 (sudah dijual/habis) dipisah supaya tidak
-          // menyesaki list aktif, tapi datanya tetap tersimpan.
           // Holding di bawah 1 USD ikut disembunyikan bila setelannya aktif.
           final activeAssets = filteredAssets
               .where(
                 (asset) =>
-                    asset.currentValue != 0 &&
-                    (smallHoldingThreshold == null ||
-                        asset.currentValue.abs() >= smallHoldingThreshold),
+                    smallHoldingThreshold == null ||
+                    asset.currentValue.abs() >= smallHoldingThreshold,
               )
-              .toList(growable: false);
-          final archivedAssets = filteredAssets
-              .where((asset) => asset.currentValue == 0)
               .toList(growable: false);
 
           return RefreshablePageBody(
@@ -177,15 +189,15 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       ),
                     ],
                   ),
-                if (archivedAssets.isNotEmpty) ...[
+                if (soldAssets.isNotEmpty) ...[
                   if (activeAssets.isNotEmpty) const AppSectionBand(),
-                  _ArchivedAssetsSection(
-                    assets: archivedAssets,
+                  _SoldAssetsSection(
+                    assets: soldAssets,
                     onTapAsset: (asset) =>
                         context.push('${RouteNames.portfolio}/${asset.id}'),
                   ),
                 ],
-                if (activeAssets.isEmpty && archivedAssets.isEmpty)
+                if (activeAssets.isEmpty && soldAssets.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,
@@ -204,13 +216,11 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
   }
 }
 
-/// Bagian "Aset nonaktif" bisa dibuka/tutup: aset bernilai 0 bukan hal yang
-/// perlu dilihat tiap buka tab, tapi tetap bisa dicari saat dibutuhkan.
-class _ArchivedAssetsSection extends StatelessWidget {
-  const _ArchivedAssetsSection({
-    required this.assets,
-    required this.onTapAsset,
-  });
+/// Bagian "Sudah dijual" yang bisa dibuka/tutup: aset yang sudah terjual
+/// habis bukan hal yang perlu dilihat tiap buka tab, tapi riwayat dan untung
+/// terealisasinya tetap bisa dibuka saat dibutuhkan.
+class _SoldAssetsSection extends StatelessWidget {
+  const _SoldAssetsSection({required this.assets, required this.onTapAsset});
 
   final List<PortfolioPosition> assets;
   final ValueChanged<PortfolioPosition> onTapAsset;
@@ -221,10 +231,9 @@ class _ArchivedAssetsSection extends StatelessWidget {
     final mutedColor = colorScheme.onSurfaceVariant;
     final l10n = context.l10n;
 
-    // Sengaja tanpa Card/elevasi: dulu section ini sama menonjolnya dengan
-    // daftar aset aktif, padahal isinya cuma arsip yang jarang dilihat.
-    // Full-bleed (halaman sudah tanpa padding horizontal) supaya konsisten
-    // dengan daftar aktif.
+    // Sengaja tanpa Card/elevasi dan tertutup secara bawaan, supaya tidak
+    // menyaingi daftar aset yang masih dipegang. Full-bleed (halaman sudah
+    // tanpa padding horizontal) supaya konsisten dengan daftar aktif.
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTileTheme(
@@ -234,7 +243,7 @@ class _ArchivedAssetsSection extends StatelessWidget {
         ),
         child: ExpansionTile(
           title: Text(
-            l10n.inactiveAssetsLabel,
+            l10n.soldAssetsLabel,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: mutedColor),
@@ -244,13 +253,11 @@ class _ArchivedAssetsSection extends StatelessWidget {
           children: [
             AppListCard(
               children: [
-                const AssetTableHeader(),
-                ...assets.map(
-                  (asset) => AssetListItem(
+                for (final asset in assets)
+                  _SoldAssetTile(
                     asset: asset,
                     onTap: () => onTapAsset(asset),
                   ),
-                ),
               ],
             ),
           ],
@@ -260,7 +267,70 @@ class _ArchivedAssetsSection extends StatelessWidget {
   }
 }
 
-/// Portofolio kosong: arahkan ke daftar aset, tempat membuat aset baru.
+class _SoldAssetTile extends StatelessWidget {
+  const _SoldAssetTile({required this.asset, required this.onTap});
+
+  final PortfolioPosition asset;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final realized = asset.holding.realizedPnl;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            AssetCategoryIcon(
+              category: asset.category,
+              marketSymbol: asset.marketSymbol,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    asset.code,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    asset.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Text(
+              context.l10n.soldAssetSummary(formatSignedCurrency(realized)),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: profitLossColorOf(context, realized),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Portofolio kosong: arahkan ke form transaksi, tempat memilih atau
+/// membuat aset.
 class _EmptyPortfolio extends StatelessWidget {
   const _EmptyPortfolio();
 
@@ -270,9 +340,11 @@ class _EmptyPortfolio extends StatelessWidget {
 
     return AppEmptyState(
       title: l10n.emptyPortfolioTitle,
-      message: l10n.emptyPortfolioMessage,
-      actionLabel: l10n.openAssetListLabel,
-      onAction: () => context.push(RouteNames.masterAssets),
+      message: l10n.emptyPortfolioTransactionMessage,
+      actionLabel: l10n.txAddTitle,
+      onAction: () => unawaited(
+        context.push(RouteNames.transactionNewPath()),
+      ),
     );
   }
 }

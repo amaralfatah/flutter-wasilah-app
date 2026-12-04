@@ -131,6 +131,25 @@ void main() {
     expect(s.map((p) => p.incomplete), [true, false, false, false]);
   });
 
+  test('latest of manual price and last trade wins per day', () {
+    final s = _run(
+      txs: {
+        'a': [
+          _tx('1', TxType.buy, DateTime(2025, 3), qty: 2, price: 100),
+          _tx('2', TxType.buy, DateTime(2025, 3, 4), qty: 2, price: 200),
+        ],
+      },
+      manual: {
+        'a': [ManualPrice(DateTime(2025, 3, 2, 8), 150, 'IDR')],
+      },
+      from: DateTime(2025, 3),
+      to: DateTime(2025, 3, 4),
+    );
+    // 1 Mar: harga beli; 2-3 Mar: harga manual lebih baru; 4 Mar: beli
+    // kedua (200) lebih baru daripada harga manual, jadi 4 unit x 200.
+    expect(s.map((p) => p.valueIdr), [200, 300, 300, 800]);
+  });
+
   test('no market data falls back to tx price and is incomplete', () {
     final s = _run(
       txs: {

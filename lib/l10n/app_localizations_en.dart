@@ -670,6 +670,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketOfflineChip => 'Offline';
 
   @override
+  String get marketUpdatingPrices => 'Updating market prices…';
+
+  @override
   String get marketLoading => 'Loading price…';
 
   @override
@@ -844,6 +847,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String noteTooLongMessage(int max) {
     return 'Note can be at most $max characters.';
   }
+
+  @override
+  String get txAddTitle => 'Add transaction';
+
+  @override
+  String get txEditTitle => 'Edit transaction';
+
+  @override
+  String get txTypeBuy => 'Buy';
+
+  @override
+  String get txTypeSell => 'Sell';
+
+  @override
+  String get txTypeDividend => 'Dividend';
+
+  @override
+  String get txTypeDeposit => 'Deposit';
+
+  @override
+  String get txTypeWithdraw => 'Withdraw';
+
+  @override
+  String get txAssetNew => 'Create new asset';
+
+  @override
+  String get txQuantityLabel => 'Quantity';
+
+  @override
+  String get txCashAmountLabel => 'Amount';
+
+  @override
+  String get txLotSuffix => 'lot';
+
+  @override
+  String txHeldHelper(String amount) {
+    return 'You hold $amount';
+  }
+
+  @override
+  String get txSellAll => 'Sell all';
+
+  @override
+  String get txWithdrawAll => 'Withdraw all';
+
+  @override
+  String get txPriceLabel => 'Price per unit';
+
+  @override
+  String get txPricePerShareLabel => 'Price per share';
+
+  @override
+  String get txDividendAmountLabel => 'Dividend amount';
+
+  @override
+  String get txFxLabel => 'Rate to rupiah';
+
+  @override
+  String txFxHelper(String currency) {
+    return 'How many rupiah 1 $currency is worth';
+  }
+
+  @override
+  String get txFeeLabel => 'Fee (optional)';
+
+  @override
+  String get txTaxLabel => 'Tax (optional)';
+
+  @override
+  String get txDateLabel => 'Date and time';
+
+  @override
+  String get txNoteLabel => 'Note (optional)';
+
+  @override
+  String get txSaveButton => 'Save';
+
+  @override
+  String get txTotalPaidLabel => 'Total paid';
+
+  @override
+  String get txTotalReceivedLabel => 'Total received';
+
+  @override
+  String get txNetDividendLabel => 'Net dividend';
+
+  @override
+  String get txEstimatedRealizedLabel => 'Estimated realized profit';
+
+  @override
+  String txApproxIdr(String amount) {
+    return 'About $amount';
+  }
+
+  @override
+  String get txDeleteTitle => 'Delete transaction?';
+
+  @override
+  String get txDeleteMessage =>
+      'This transaction will be deleted and the asset position recalculated.';
+
+  @override
+  String get txDeleted => 'Transaction deleted';
+
+  @override
+  String get txUndo => 'Undo';
+
+  @override
+  String txErrorOversold(String available) {
+    return 'The amount you are selling is more than you held on that date ($available available).';
+  }
+
+  @override
+  String txErrorOversoldCash(String available) {
+    return 'Your cash balance on that date is not enough ($available available).';
+  }
+
+  @override
+  String get txErrorOversoldOther =>
+      'This change makes another sale larger than what you held. Check the dates and amounts.';
+
+  @override
+  String get txErrorDeleteOversold =>
+      'This transaction cannot be deleted yet, because a later sale would be larger than what you held. Change or delete that sale first.';
+
+  @override
+  String get txErrorInvalid =>
+      'The transaction could not be saved. Please check your entries.';
+
+  @override
+  String get txErrorGeneric =>
+      'The transaction could not be saved. Please try again.';
+
+  @override
+  String get txQuantityRequired => 'Enter the quantity.';
+
+  @override
+  String get txQuantityInvalid => 'The quantity must be a number above zero.';
+
+  @override
+  String get txPriceRequired => 'Enter the price.';
+
+  @override
+  String get txPriceInvalid =>
+      'The price must be a number and cannot be negative.';
+
+  @override
+  String get txFxInvalid => 'The rate must be a number above zero.';
+
+  @override
+  String get txFeeInvalid => 'Enter a number that is not negative.';
+
+  @override
+  String get txAmountRequired => 'Enter the dividend amount.';
+
+  @override
+  String get txAmountInvalid => 'The dividend must be a number above zero.';
+
+  @override
+  String get txDateFuture => 'The date and time cannot be in the future.';
+
+  @override
+  String get txSectionTitle => 'Transactions';
+
+  @override
+  String get txEmptyMessage => 'No transactions for this asset yet.';
+
+  @override
+  String txTaxInline(String amount) {
+    return 'Tax $amount';
+  }
+
+  @override
+  String get realizedPnlLabel => 'Realized profit';
+
+  @override
+  String get dividendsReceivedLabel => 'Dividends received';
+
+  @override
+  String get manualPriceTitle => 'Update price';
+
+  @override
+  String get manualPriceLabel => 'Current price per unit';
+
+  @override
+  String get manualPriceLatestLabel => 'Latest price';
+
+  @override
+  String manualPriceLatestAt(String date) {
+    return 'Recorded $date';
+  }
+
+  @override
+  String get manualPriceNone =>
+      'You have not recorded a price yet. The asset value uses the last transaction price.';
+
+  @override
+  String get soldAssetsLabel => 'Sold';
+
+  @override
+  String soldAssetSummary(String amount) {
+    return 'Realized profit $amount';
+  }
+
+  @override
+  String get emptyPortfolioTransactionMessage =>
+      'Record your first purchase and your portfolio will fill up.';
 
   @override
   String get settingsAssetsLabel => 'Asset list';
@@ -1067,4 +1277,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareDurationUnderMonth => '< 1m';
+
+  @override
+  String get homeValueTitle => 'Portfolio value';
+
+  @override
+  String get hideBalanceTooltip => 'Hide balance';
+
+  @override
+  String get showBalanceTooltip => 'Show balance';
+
+  @override
+  String get dayChangeLabel => '24h';
+
+  @override
+  String get portfolioRange24H => '24H';
+
+  @override
+  String get portfolioRange7D => '7D';
+
+  @override
+  String get portfolioRange30D => '30D';
+
+  @override
+  String get portfolioRange90D => '90D';
+
+  @override
+  String get portfolioRange1Y => '1Y';
+
+  @override
+  String get portfolioRangeAll => 'ALL';
+
+  @override
+  String get chartIncompleteCaption => 'Data incomplete';
+
+  @override
+  String get portfolioChartSemanticLabel => 'Portfolio value chart';
+
+  @override
+  String get returnsRowTitle => 'Monthly & yearly returns';
+
+  @override
+  String get returnsPageTitle => 'Returns';
+
+  @override
+  String get returnsPeriodHeader => 'Period';
+
+  @override
+  String get returnsEmptyMessage =>
+      'Returns appear after you record your first transaction.';
+
+  @override
+  String get totalPnlTitle => 'Total profit/loss';
+
+  @override
+  String totalPnlCapital(String amount) {
+    return 'Cost $amount';
+  }
+
+  @override
+  String get pnlUnrealizedLabel => 'Unrealized';
+
+  @override
+  String get pnlRealizedLabel => 'Realized';
+
+  @override
+  String get pnlDividendsLabel => 'Dividends';
+
+  @override
+  String get totalPnlExpandTooltip => 'Show breakdown';
+
+  @override
+  String get totalPnlCollapseTooltip => 'Hide breakdown';
+
+  @override
+  String get dashboardAssetsHeader => 'Asset';
+
+  @override
+  String get dashboardAddTransactionLabel => 'Add transaction';
+
+  @override
+  String get emptyPortfolioHomeMessage =>
+      'Record your first purchase and your portfolio value shows up here.';
+
+  @override
+  String assetRowAvgPrice(String price) {
+    return 'Avg $price';
+  }
 }

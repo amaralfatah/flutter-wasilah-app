@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/sold_position.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +20,7 @@ Future<void> _pumpPage(
   WidgetTester tester, {
   bool hideSmallHoldings = false,
   double usdRate = 16000,
+  List<PortfolioPosition> sold = const [],
 }) async {
   SharedPreferences.setMockInitialValues({
     'hide_small_holdings': hideSmallHoldings,
@@ -25,9 +31,12 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
-        fxRateToIdrProvider.overrideWith((ref, currency) async => usdRate),
+        fxRateToIdrProvider.overrideWith(
+          (ref, currency) => Stream.value(usdRate),
+        ),
         portfolioRepositoryProvider.overrideWithValue(repository),
         assetRepositoryProvider.overrideWithValue(repository),
+        soldPositionListProvider.overrideWith((ref) async => sold),
       ],
       child: const MaterialApp(
         locale: Locale('id'),
@@ -40,13 +49,53 @@ Future<void> _pumpPage(
 }
 
 void main() {
-  testWidgets('has no record-value button or add button', (tester) async {
+  testWidgets('has an add-transaction button and no record-value button', (
+    tester,
+  ) async {
     await _pumpPage(tester);
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Catat nilai pasar'), findsNothing);
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(
+      find.widgetWithText(FloatingActionButton, 'Tambah transaksi'),
+      findsOneWidget,
+    );
     expect(find.textContaining('belum dicatat bulan ini'), findsNothing);
+    expect(find.text('Sudah dijual'), findsNothing);
+  });
+
+  testWidgets('lists fully sold assets in a collapsed section', (tester) async {
+    const btc = Asset(
+      id: 'old',
+      name: 'Litecoin',
+      code: 'LTC',
+      category: AssetCategory.crypto,
+    );
+    Tx tx(String id, TxType type, int day, double price) => Tx(
+      id: id,
+      assetId: 'old',
+      type: type,
+      quantity: 1,
+      pricePerUnit: price,
+      amount: price,
+      occurredAt: DateTime(2026, 5, day),
+      createdAt: DateTime(2026, 5, day),
+    );
+    final sold = soldPositionOf(btc, [
+      tx('b', TxType.buy, 1, 100000),
+      tx('s', TxType.sell, 2, 130000),
+    ])!;
+    await _pumpPage(tester, sold: [sold]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sudah dijual'), findsOneWidget);
+    expect(find.text('LTC'), findsNothing);
+
+    await tester.tap(find.text('Sudah dijual'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LTC'), findsOneWidget);
+    expect(find.text('Untung terealisasi +Rp30.000'), findsOneWidget);
   });
 
   group('hide holdings under 1 USD', () {

@@ -31,31 +31,53 @@ final marketRepositoryProvider = Provider<MarketRepository>((ref) {
   );
 });
 
-/// Harga terkini + seri chart 1D. `autoDispose`: membuka ulang halaman
-/// pasar memicu fetch baru; tidak ada polling/timer.
-final AutoDisposeFutureProviderFamily<QuoteResult, String> marketQuoteProvider =
-    FutureProvider.autoDispose.family<QuoteResult, String>((
-      ref,
-      symbol,
-    ) async {
-      final repository = ref.watch(marketRepositoryProvider);
-      return repository.getQuote(symbol);
+/// Harga terkini + seri chart 1D langsung dari Yahoo, tanpa cache dulu.
+/// `autoDispose`: membuka ulang halaman pasar memicu fetch baru; tidak ada
+/// polling/timer. Untuk mengambil ulang harga, `ref.invalidate` provider
+/// ini: [marketQuoteProvider] dan [fxRateToIdrProvider] ikut diperbarui.
+final AutoDisposeFutureProviderFamily<QuoteResult, String>
+marketQuoteFetchProvider = FutureProvider.autoDispose
+    .family<QuoteResult, String>((ref, symbol) {
+      return ref.watch(marketRepositoryProvider).getQuote(symbol);
     });
+
+/// Quote tersimpan (bila ada, `isStale: true`) lalu hasil
+/// [marketQuoteFetchProvider], supaya harga langsung tampil saat aplikasi
+/// dibuka dan tidak menunggu Yahoo.
+Stream<QuoteResult> _cachedThenFetched(Ref ref, String symbol) async* {
+  final cached = await ref
+      .read(marketRepositoryProvider)
+      .getCachedQuote(symbol);
+  if (cached != null) {
+    yield (quote: cached, oneDaySeries: null, isStale: true);
+  }
+  yield await ref.watch(marketQuoteFetchProvider(symbol).future);
+}
+
+/// Harga terkini + seri chart 1D: cache dulu, lalu hasil fetch Yahoo (lihat
+/// [marketQuoteFetchProvider]). Selama yang tampil masih cache, `isStale`
+/// true dan `oneDaySeries` null.
+final AutoDisposeStreamProviderFamily<QuoteResult, String> marketQuoteProvider =
+    StreamProvider.autoDispose.family<QuoteResult, String>(
+      _cachedThenFetched,
+    );
 
 /// Kurs 1 unit `currency` dalam IDR, lewat simbol forex Yahoo
 /// (`USDIDR=X`, `EURIDR=X`, dst). `IDR` mengembalikan 1 tanpa fetch.
-/// Memakai [marketQuoteProvider] sehingga kurs ikut ter-cache & tahan
-/// offline seperti quote lain.
-final AutoDisposeFutureProviderFamily<double, String> fxRateToIdrProvider =
-    FutureProvider.autoDispose.family<double, String>((ref, currency) async {
+/// Seperti [marketQuoteProvider]: kurs tersimpan dulu, lalu kurs baru.
+final AutoDisposeStreamProviderFamily<double, String> fxRateToIdrProvider =
+    StreamProvider.autoDispose.family<double, String>((ref, currency) async* {
       final normalized = currency.trim().toUpperCase();
       if (normalized.isEmpty || normalized == 'IDR') {
-        return 1;
+        yield 1;
+        return;
       }
-      final result = await ref.watch(
-        marketQuoteProvider('${normalized}IDR=X').future,
-      );
-      return result.quote.price;
+      await for (final result in _cachedThenFetched(
+        ref,
+        '${normalized}IDR=X',
+      )) {
+        yield result.quote.price;
+      }
     });
 
 /// Hasil pencarian saham & kripto untuk `query`. Tidak di-cache ke
@@ -84,7 +106,7 @@ final AutoDisposeFutureProviderFamily<File?, String> assetLogoProvider =
 typedef ChartArgs = ({String symbol, ChartRange range});
 
 /// Chart untuk range apa pun. Untuk [ChartRange.oneDay], seri diambil dari
-/// [marketQuoteProvider] (satu request menghasilkan quote + chart 1D)
+/// [marketQuoteFetchProvider] (satu request menghasilkan quote + chart 1D)
 /// alih-alih fetch ulang; bila quote sedang stale (offline), seri 1D tidak
 /// tersedia dan provider ini melempar [MarketDataUnavailableException].
 final AutoDisposeFutureProviderFamily<PriceSeries, ChartArgs>
@@ -94,7 +116,7 @@ priceChartProvider = FutureProvider.autoDispose.family<PriceSeries, ChartArgs>((
 ) async {
   if (args.range == ChartRange.oneDay) {
     final quoteResult = await ref.watch(
-      marketQuoteProvider(args.symbol).future,
+      marketQuoteFetchProvider(args.symbol).future,
     );
     final series = quoteResult.oneDaySeries;
     if (series == null) {

@@ -1,248 +1,332 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
+import 'package:sararia_portfolio/core/theme/app_theme.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:sararia_portfolio/features/portfolio/data/repository/portfolio_repository.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/mock_portfolio_repository.dart';
+PortfolioPosition _position(
+  String id,
+  String code,
+  double value, {
+  double cost = 0,
+  AssetCategory category = AssetCategory.stock,
+}) => PortfolioPosition(
+  asset: Asset(id: id, name: 'Nama $code', code: code, category: category),
+  holding: Holding(
+    assetId: id,
+    currentValue: value,
+    lastUpdatedAt: DateTime(2026, 12),
+    totalCost: cost,
+    quantity: 1,
+  ),
+  allocationPercentage: 10,
+);
 
-void main() {
-  testWidgets('dashboard shows total portfolio summary', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
-    final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
+PortfolioSummary _summary(List<PortfolioPosition> positions) =>
+    PortfolioSummary.fromPositions(positions, const []);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(preferences),
-          portfolioRepositoryProvider.overrideWithValue(repository),
-          assetRepositoryProvider.overrideWithValue(repository),
-        ],
-        child: const MaterialApp(
-          locale: Locale('id'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: DashboardPage(),
-        ),
+const _pnl = TotalPnl(
+  unrealized: 11200000,
+  realized: 2750000,
+  dividends: 1500000,
+  totalBought: 110000000,
+);
+
+final _chart = PortfolioChartData(
+  points: [
+    for (var i = 0; i < 5; i++)
+      PricePoint(time: DateTime(2026, 12, 1 + i), close: 1000000.0 + i * 1000),
+  ],
+  incomplete: false,
+);
+
+Future<SharedPreferences> _pump(
+  WidgetTester tester, {
+  required PortfolioSummary summary,
+  List<Tx>? transactions,
+  TotalPnl? pnl = _pnl,
+  DayChange? dayChange = (amount: 1230000, percent: 0.99),
+  PortfolioChartData? chart,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const DashboardPage()),
+      GoRoute(
+        path: RouteNames.transactionNew,
+        builder: (_, _) => const Scaffold(body: Text('form transaksi')),
       ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Total Ekuitas'), findsOneWidget);
-    expect(find.text('55.000.000'), findsOneWidget);
-    expect(find.text('Kas'), findsOneWidget);
-    expect(find.text('6.600.000'), findsOneWidget);
-    expect(find.text('Bulan Ini'), findsNothing);
-    // Dashboard sengaja tanpa FAB: update nilai dicapai lewat tab Aset.
-    expect(find.byType(FloatingActionButton), findsNothing);
-  });
-
-  testWidgets(
-    'tapping numbers masks balances, keeps percentages, and persists',
-    (tester) async {
-      final semanticsHandle = tester.ensureSemantics();
-      try {
-        SharedPreferences.setMockInitialValues({});
-        final preferences = await SharedPreferences.getInstance();
-        final repository = MockPortfolioRepository(
-          simulatedDelay: Duration.zero,
-        );
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              sharedPreferencesProvider.overrideWithValue(preferences),
-              portfolioRepositoryProvider.overrideWithValue(repository),
-              assetRepositoryProvider.overrideWithValue(repository),
-            ],
-            child: const MaterialApp(
-              locale: Locale('id'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: DashboardPage(),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byIcon(Icons.visibility_outlined), findsNothing);
-        expect(find.byIcon(Icons.visibility_off_outlined), findsNothing);
-
-        await tester.tap(find.text('55.000.000'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('55.000.000'), findsNothing);
-        expect(find.text('6.600.000'), findsNothing);
-        expect(find.text(maskedBalance), findsWidgets);
-        // Persentase alokasi tetap terbaca saat nominal disembunyikan.
-        expect(find.textContaining('%'), findsWidgets);
-        expect(preferences.getBool('hide_balance'), isTrue);
-
-        final summarySemantics = tester.getSemantics(
-          find.byType(PortfolioSummaryCard),
-        );
-        expect(summarySemantics.label, contains('disembunyikan'));
-        expect(summarySemantics.label, isNot(contains('55.000.000')));
-
-        await tester.tap(find.text(maskedBalance).first);
-        await tester.pumpAndSettle();
-
-        expect(find.text('55.000.000'), findsOneWidget);
-        expect(preferences.getBool('hide_balance'), isFalse);
-      } finally {
-        semanticsHandle.dispose();
-      }
-    },
+      GoRoute(
+        path: RouteNames.returns,
+        builder: (_, _) => const Scaffold(body: Text('halaman return')),
+      ),
+      GoRoute(
+        path: RouteNames.portfolio,
+        builder: (_, _) => const Scaffold(body: Text('tab portofolio')),
+      ),
+    ],
   );
+  addTearDown(router.dispose);
 
-  testWidgets('dashboard hides the update action while there are no assets', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
-    final repository = _DashboardNoTargetRepository(
-      summary: PortfolioSummary(
-        totalValue: 0,
-        monthlyChangePercentage: 0,
-        targetProgressPercentage: 0,
-        positions: const [],
-        lastUpdatedAt: DateTime(2026, 7, 16),
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+        portfolioSummaryProvider.overrideWith((ref) async => summary),
+        allTransactionsProvider.overrideWith(
+          (ref) async => transactions ?? [_anyTx],
+        ),
+        totalPnlProvider.overrideWith((ref) async => pnl),
+        dayChangeProvider.overrideWithValue(dayChange),
+        portfolioChartProvider.overrideWith(
+          (ref, range) async => chart ?? _chart,
+        ),
+        marketPricesUpdatingProvider.overrideWithValue(false),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
       ),
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(preferences),
-          portfolioRepositoryProvider.overrideWithValue(repository),
-        ],
-        child: const MaterialApp(
-          locale: Locale('id'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: DashboardPage(),
-        ),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Portofolio masih kosong'), findsOneWidget);
-    expect(find.text('Catat nilai'), findsNothing);
-  });
-
-  testWidgets(
-    'dashboard shows target setup prompt when allocation targets are empty',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final preferences = await SharedPreferences.getInstance();
-      final assets = [
-        PortfolioPosition(
-          asset: const Asset(
-            id: 'bbri',
-            name: 'Bank Rakyat Indonesia',
-            code: 'BBRI',
-            category: AssetCategory.stock,
-          ),
-          holding: Holding(
-            assetId: 'bbri',
-            currentValue: 12000000,
-            lastUpdatedAt: DateTime(2026, 7, 16),
-          ),
-          allocationPercentage: 100,
-        ),
-      ];
-      final repository = _DashboardNoTargetRepository(
-        summary: PortfolioSummary(
-          totalValue: 12000000,
-          monthlyChangePercentage: 2.5,
-          targetProgressPercentage: 0,
-          positions: assets,
-          lastUpdatedAt: DateTime(2026, 7, 16),
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(preferences),
-            portfolioRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: const MaterialApp(
-            locale: Locale('id'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: DashboardPage(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.text('Belum ada target alokasi'), findsOneWidget);
-      expect(find.text('0%'), findsNothing);
-    },
+    ),
   );
+  await tester.pumpAndSettle();
+  return preferences;
 }
 
-class _DashboardNoTargetRepository implements PortfolioRepository {
-  const _DashboardNoTargetRepository({required this.summary});
+final _anyTx = Tx(
+  id: 't',
+  assetId: 'a',
+  type: TxType.buy,
+  quantity: 1,
+  pricePerUnit: 1,
+  amount: 1,
+  occurredAt: DateTime(2026),
+  createdAt: DateTime(2026),
+);
 
-  final PortfolioSummary summary;
+void main() {
+  final summary = _summary([
+    _position('a', 'BBCA', 45200000, cost: 40000000),
+    _position('b', 'BBRI', 9800000, cost: 10000000),
+  ]);
 
-  @override
-  Stream<void> get changes => const Stream.empty();
+  testWidgets('shows value, 24h change, ranges and the returns row', (
+    tester,
+  ) async {
+    await _pump(tester, summary: summary);
 
-  @override
-  Future<List<AllocationTarget>> getAllocationTargets() async => const [];
+    expect(find.text('Nilai Portofolio'), findsOneWidget);
+    expect(find.text('Rp55.000.000'), findsOneWidget);
+    expect(find.text('+Rp1.230.000 (+0,99%)'), findsOneWidget);
+    expect(find.text('24 jam'), findsOneWidget);
+    for (final label in ['24H', '7D', '30D', '90D', '1Y', 'ALL']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('Return bulanan & tahunan'), findsOneWidget);
+    // Kartu target dan terbaik/terburuk sudah tidak ada di Beranda.
+    expect(find.text('Target alokasi'), findsNothing);
+    expect(find.text('Belum ada target alokasi'), findsNothing);
+    expect(find.textContaining('Terbaik'), findsNothing);
+  });
 
-  @override
-  Future<List<PortfolioPosition>> getPositions() async => summary.positions;
+  testWidgets('the app bar has a single share button and the gear', (
+    tester,
+  ) async {
+    await _pump(tester, summary: summary);
 
-  @override
-  Future<PortfolioPosition?> getPositionByAssetId(String assetId) async =>
-      summary.positions.where((position) => position.id == assetId).firstOrNull;
+    expect(find.byTooltip('Bagikan'), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+  });
 
-  @override
-  Future<PortfolioSummary> getPortfolioSummary() async => summary;
+  testWidgets('the returns row opens the returns page', (tester) async {
+    await _pump(tester, summary: summary);
 
-  @override
-  Future<List<PortfolioSnapshot>> getPortfolioHistory() async => const [];
+    await tester.tap(find.text('Return bulanan & tahunan'));
+    await tester.pumpAndSettle();
 
-  @override
-  Future<List<AssetSnapshot>> getAssetHistory(String assetId) async => const [];
+    expect(find.text('halaman return'), findsOneWidget);
+  });
 
-  @override
-  Future<void> deleteAllocationTarget(String targetId) {
-    throw UnimplementedError();
-  }
+  testWidgets('eye button hides balances, keeps percentages, and persists', (
+    tester,
+  ) async {
+    final preferences = await _pump(tester, summary: summary);
 
-  @override
-  Future<void> saveAllocationTarget(AllocationTarget target) {
-    throw UnimplementedError();
-  }
+    await tester.tap(find.byTooltip('Sembunyikan saldo'));
+    await tester.pumpAndSettle();
 
-  @override
-  Future<void> recordMonthlySnapshot({
-    required double totalValue,
-    required double? totalCost,
-    DateTime? now,
-  }) {
-    throw UnimplementedError();
-  }
+    expect(find.text('Rp55.000.000'), findsNothing);
+    expect(find.text(maskedBalance), findsWidgets);
+    expect(find.textContaining('+0,99%'), findsOneWidget);
+    expect(preferences.getBool('hide_balance'), isTrue);
+
+    await tester.tap(find.byTooltip('Tampilkan saldo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rp55.000.000'), findsOneWidget);
+    expect(preferences.getBool('hide_balance'), isFalse);
+  });
+
+  testWidgets('hides the incomplete-data caption when data is complete', (
+    tester,
+  ) async {
+    await _pump(tester, summary: summary);
+    expect(find.text('Data belum lengkap'), findsNothing);
+  });
+
+  testWidgets('shows a caption when the chart data is incomplete', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      summary: summary,
+      chart: PortfolioChartData(points: _chart.points, incomplete: true),
+    );
+    expect(find.text('Data belum lengkap'), findsOneWidget);
+  });
+
+  group('total profit/loss card', () {
+    testWidgets('is collapsed by default and expands to the breakdown', (
+      tester,
+    ) async {
+      await _pump(tester, summary: summary);
+
+      expect(find.text('Total untung/rugi'), findsOneWidget);
+      expect(find.text('+Rp15.450.000'), findsOneWidget);
+      expect(find.text('Modal Rp110.000.000'), findsOneWidget);
+      expect(find.text('+14,05%'), findsOneWidget);
+      expect(find.text('Belum terealisasi'), findsNothing);
+      expect(find.byIcon(Icons.expand_more), findsOneWidget);
+
+      await tester.tap(find.text('Total untung/rugi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Belum terealisasi'), findsOneWidget);
+      expect(find.text('+Rp11.200.000'), findsOneWidget);
+      expect(find.text('Terealisasi'), findsOneWidget);
+      expect(find.text('+Rp2.750.000'), findsOneWidget);
+      expect(find.text('Dividen'), findsOneWidget);
+      expect(find.text('+Rp1.500.000'), findsOneWidget);
+
+      await tester.tap(find.text('Total untung/rugi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Belum terealisasi'), findsNothing);
+    });
+
+    testWidgets('hides zero rows and the arrow when one row is left', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        summary: summary,
+        pnl: const TotalPnl(
+          unrealized: 5000000,
+          realized: 0,
+          dividends: 0,
+          totalBought: 50000000,
+        ),
+      );
+
+      expect(find.text('+Rp5.000.000'), findsOneWidget);
+      expect(find.byIcon(Icons.expand_more), findsNothing);
+
+      await tester.tap(find.text('Total untung/rugi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Belum terealisasi'), findsNothing);
+    });
+
+    testWidgets('hides zero rows when expanded', (tester) async {
+      await _pump(
+        tester,
+        summary: summary,
+        pnl: const TotalPnl(
+          unrealized: 5000000,
+          realized: 1000000,
+          dividends: 0,
+          totalBought: 50000000,
+        ),
+      );
+
+      await tester.tap(find.text('Total untung/rugi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Belum terealisasi'), findsOneWidget);
+      expect(find.text('Terealisasi'), findsOneWidget);
+      expect(find.text('Dividen'), findsNothing);
+    });
+  });
+
+  testWidgets('lists the top assets and links to the Portofolio tab', (
+    tester,
+  ) async {
+    final many = _summary([
+      for (var i = 0; i < 7; i++)
+        _position('id$i', 'KODE$i', 1000000.0 * (10 - i), cost: 1000000),
+    ]);
+    await _pump(tester, summary: many);
+
+    await tester.scrollUntilVisible(
+      find.text('Lihat semua'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Aset'), findsOneWidget);
+    expect(find.text('KODE0'), findsOneWidget);
+    expect(find.text('KODE6'), findsNothing);
+
+    await tester.tap(find.text('Lihat semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('tab portofolio'), findsOneWidget);
+  });
+
+  testWidgets('empty state offers to add the first transaction', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      summary: _summary(const []),
+      transactions: const [],
+      pnl: null,
+      dayChange: null,
+    );
+
+    expect(find.text('Portofolio masih kosong'), findsOneWidget);
+    expect(find.text('Nilai Portofolio'), findsNothing);
+
+    await tester.tap(find.text('Tambah transaksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('form transaksi'), findsOneWidget);
+  });
+
+  testWidgets('keeps showing totals once everything has been sold', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      summary: _summary(const []),
+      transactions: [_anyTx],
+    );
+
+    expect(find.text('Nilai Portofolio'), findsOneWidget);
+    expect(find.text('Total untung/rugi'), findsOneWidget);
+  });
 }

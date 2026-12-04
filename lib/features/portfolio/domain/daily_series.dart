@@ -35,7 +35,8 @@ class _AssetCursor {
 /// keduanya termasuk.
 ///
 /// Jumlah = posisi di akhir hari itu. Harga: close pasar <= hari, lalu
-/// harga manual terakhir <= hari, lalu harga transaksi terakhir <= hari.
+/// yang lebih baru antara harga manual terakhir <= hari dan harga beli/jual
+/// terakhir <= hari (harga manual menang bila waktunya sama).
 /// Kurs: close fx <= hari, lalu kurs transaksi terakhir (1 untuk IDR).
 /// `incomplete` bila ada aset yang dipegang dinilai dengan cadangan.
 List<DailyPoint> dailyValueSeries({
@@ -121,7 +122,12 @@ List<DailyPoint> dailyValueSeries({
       double? priceFx; // kurs bila harga sudah dalam IDR atau dari transaksi
       if (c.marketIdx > 0) {
         price = c.market[c.marketIdx - 1].close;
-      } else if (c.manualIdx > 0) {
+      } else if (c.manualIdx > 0 &&
+          (last == null ||
+              !c.manual[c.manualIdx - 1].recordedAt.isBefore(
+                last.occurredAt,
+              ))) {
+        // Harga manual dipakai hanya bila lebih baru dari beli/jual terakhir.
         final m = c.manual[c.manualIdx - 1];
         price = m.price;
         if (m.currency.trim().toUpperCase() == 'IDR') {

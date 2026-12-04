@@ -5,6 +5,7 @@ import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/drift_transaction_repository.dart';
 import 'package:sararia_portfolio/features/portfolio/data/repository/transaction_repository.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   return DriftTransactionRepository(ref.watch(appDatabaseProvider));
@@ -16,6 +17,25 @@ final StreamProviderFamily<List<Tx>, String> assetTransactionsProvider =
       return ref
           .watch(transactionRepositoryProvider)
           .watchTransactions(assetId: assetId);
+    });
+
+/// Satu transaksi menurut id; `null` bila tidak ada.
+final FutureProviderFamily<Tx?, String> transactionDetailProvider =
+    FutureProvider.family<Tx?, String>((ref, txId) async {
+      ref.watch(portfolioChangesProvider);
+      final all = await ref
+          .watch(transactionRepositoryProvider)
+          .listTransactions();
+      return all.where((tx) => tx.id == txId).firstOrNull;
+    });
+
+/// Harga manual terbaru satu aset; `null` bila belum pernah dicatat.
+final StreamProviderFamily<ManualPrice?, String> latestManualPriceProvider =
+    StreamProvider.family<ManualPrice?, String>((ref, assetId) {
+      return ref
+          .watch(transactionRepositoryProvider)
+          .watchManualPrices(assetId)
+          .map((prices) => prices.firstOrNull);
     });
 
 final transactionControllerProvider =
@@ -44,6 +64,20 @@ class TransactionController extends AsyncNotifier<void> {
   });
 
   Future<void> restore(Tx tx) => _run(() => _repo.restoreTransaction(tx));
+
+  Future<void> addManualPrice({
+    required String assetId,
+    required double price,
+    required DateTime recordedAt,
+    String currency = 'IDR',
+  }) => _run(
+    () => _repo.addManualPrice(
+      assetId: assetId,
+      price: price,
+      recordedAt: recordedAt,
+      currency: currency,
+    ),
+  );
 
   Future<T> _run<T>(Future<T> Function() action) async {
     state = const AsyncLoading();

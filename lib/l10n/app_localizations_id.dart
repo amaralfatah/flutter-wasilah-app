@@ -671,6 +671,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get marketOfflineChip => 'Offline';
 
   @override
+  String get marketUpdatingPrices => 'Memperbarui harga pasar…';
+
+  @override
   String get marketLoading => 'Memuat harga…';
 
   @override
@@ -846,6 +849,212 @@ class AppLocalizationsId extends AppLocalizations {
   String noteTooLongMessage(int max) {
     return 'Catatan maksimal $max karakter.';
   }
+
+  @override
+  String get txAddTitle => 'Tambah transaksi';
+
+  @override
+  String get txEditTitle => 'Ubah transaksi';
+
+  @override
+  String get txTypeBuy => 'Beli';
+
+  @override
+  String get txTypeSell => 'Jual';
+
+  @override
+  String get txTypeDividend => 'Dividen';
+
+  @override
+  String get txTypeDeposit => 'Setor';
+
+  @override
+  String get txTypeWithdraw => 'Tarik';
+
+  @override
+  String get txAssetNew => 'Buat aset baru';
+
+  @override
+  String get txQuantityLabel => 'Jumlah';
+
+  @override
+  String get txCashAmountLabel => 'Jumlah uang';
+
+  @override
+  String get txLotSuffix => 'lot';
+
+  @override
+  String txHeldHelper(String amount) {
+    return 'Anda punya $amount';
+  }
+
+  @override
+  String get txSellAll => 'Jual semua';
+
+  @override
+  String get txWithdrawAll => 'Tarik semua';
+
+  @override
+  String get txPriceLabel => 'Harga per unit';
+
+  @override
+  String get txPricePerShareLabel => 'Harga per lembar';
+
+  @override
+  String get txDividendAmountLabel => 'Jumlah dividen';
+
+  @override
+  String get txFxLabel => 'Kurs ke rupiah';
+
+  @override
+  String txFxHelper(String currency) {
+    return '1 $currency sama dengan berapa rupiah';
+  }
+
+  @override
+  String get txFeeLabel => 'Biaya (opsional)';
+
+  @override
+  String get txTaxLabel => 'Pajak (opsional)';
+
+  @override
+  String get txDateLabel => 'Tanggal dan jam';
+
+  @override
+  String get txNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get txSaveButton => 'Simpan';
+
+  @override
+  String get txTotalPaidLabel => 'Total dibayar';
+
+  @override
+  String get txTotalReceivedLabel => 'Total diterima';
+
+  @override
+  String get txNetDividendLabel => 'Dividen bersih';
+
+  @override
+  String get txEstimatedRealizedLabel => 'Perkiraan untung terealisasi';
+
+  @override
+  String txApproxIdr(String amount) {
+    return 'Sekitar $amount';
+  }
+
+  @override
+  String get txDeleteTitle => 'Hapus transaksi?';
+
+  @override
+  String get txDeleteMessage =>
+      'Transaksi ini akan dihapus dan posisi aset dihitung ulang.';
+
+  @override
+  String get txDeleted => 'Transaksi dihapus';
+
+  @override
+  String get txUndo => 'Urungkan';
+
+  @override
+  String txErrorOversold(String available) {
+    return 'Jumlah yang dijual melebihi yang Anda punya pada tanggal itu (tersedia $available).';
+  }
+
+  @override
+  String txErrorOversoldCash(String available) {
+    return 'Saldo kas Anda pada tanggal itu tidak cukup (tersedia $available).';
+  }
+
+  @override
+  String get txErrorOversoldOther =>
+      'Perubahan ini membuat penjualan lain melebihi jumlah yang Anda punya. Periksa tanggal dan jumlahnya.';
+
+  @override
+  String get txErrorDeleteOversold =>
+      'Transaksi ini belum bisa dihapus, karena penjualan sesudahnya akan melebihi jumlah yang Anda punya. Ubah atau hapus penjualan itu dulu.';
+
+  @override
+  String get txErrorInvalid =>
+      'Transaksi belum bisa disimpan. Periksa lagi isian Anda.';
+
+  @override
+  String get txErrorGeneric => 'Transaksi belum bisa disimpan. Coba lagi.';
+
+  @override
+  String get txQuantityRequired => 'Isi jumlahnya dulu.';
+
+  @override
+  String get txQuantityInvalid => 'Jumlah harus berupa angka lebih dari nol.';
+
+  @override
+  String get txPriceRequired => 'Isi harganya dulu.';
+
+  @override
+  String get txPriceInvalid => 'Harga harus berupa angka, tidak boleh negatif.';
+
+  @override
+  String get txFxInvalid => 'Kurs harus berupa angka lebih dari nol.';
+
+  @override
+  String get txFeeInvalid => 'Isi dengan angka, tidak boleh negatif.';
+
+  @override
+  String get txAmountRequired => 'Isi jumlah dividennya dulu.';
+
+  @override
+  String get txAmountInvalid =>
+      'Jumlah dividen harus berupa angka lebih dari nol.';
+
+  @override
+  String get txDateFuture => 'Tanggal dan jam tidak boleh di masa depan.';
+
+  @override
+  String get txSectionTitle => 'Transaksi';
+
+  @override
+  String get txEmptyMessage => 'Belum ada transaksi untuk aset ini.';
+
+  @override
+  String txTaxInline(String amount) {
+    return 'Pajak $amount';
+  }
+
+  @override
+  String get realizedPnlLabel => 'Untung terealisasi';
+
+  @override
+  String get dividendsReceivedLabel => 'Dividen diterima';
+
+  @override
+  String get manualPriceTitle => 'Perbarui harga';
+
+  @override
+  String get manualPriceLabel => 'Harga per unit sekarang';
+
+  @override
+  String get manualPriceLatestLabel => 'Harga terakhir';
+
+  @override
+  String manualPriceLatestAt(String date) {
+    return 'Dicatat $date';
+  }
+
+  @override
+  String get manualPriceNone =>
+      'Anda belum mencatat harga. Nilai aset dihitung dari harga transaksi terakhir.';
+
+  @override
+  String get soldAssetsLabel => 'Sudah dijual';
+
+  @override
+  String soldAssetSummary(String amount) {
+    return 'Untung terealisasi $amount';
+  }
+
+  @override
+  String get emptyPortfolioTransactionMessage =>
+      'Catat pembelian pertama Anda, lalu portofolio akan terisi.';
 
   @override
   String get settingsAssetsLabel => 'Daftar aset';
@@ -1069,4 +1278,91 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shareDurationUnderMonth => '< 1 bln';
+
+  @override
+  String get homeValueTitle => 'Nilai Portofolio';
+
+  @override
+  String get hideBalanceTooltip => 'Sembunyikan saldo';
+
+  @override
+  String get showBalanceTooltip => 'Tampilkan saldo';
+
+  @override
+  String get dayChangeLabel => '24 jam';
+
+  @override
+  String get portfolioRange24H => '24H';
+
+  @override
+  String get portfolioRange7D => '7D';
+
+  @override
+  String get portfolioRange30D => '30D';
+
+  @override
+  String get portfolioRange90D => '90D';
+
+  @override
+  String get portfolioRange1Y => '1Y';
+
+  @override
+  String get portfolioRangeAll => 'ALL';
+
+  @override
+  String get chartIncompleteCaption => 'Data belum lengkap';
+
+  @override
+  String get portfolioChartSemanticLabel => 'Grafik nilai portofolio';
+
+  @override
+  String get returnsRowTitle => 'Return bulanan & tahunan';
+
+  @override
+  String get returnsPageTitle => 'Return';
+
+  @override
+  String get returnsPeriodHeader => 'Periode';
+
+  @override
+  String get returnsEmptyMessage =>
+      'Return muncul setelah Anda mencatat transaksi pertama.';
+
+  @override
+  String get totalPnlTitle => 'Total untung/rugi';
+
+  @override
+  String totalPnlCapital(String amount) {
+    return 'Modal $amount';
+  }
+
+  @override
+  String get pnlUnrealizedLabel => 'Belum terealisasi';
+
+  @override
+  String get pnlRealizedLabel => 'Terealisasi';
+
+  @override
+  String get pnlDividendsLabel => 'Dividen';
+
+  @override
+  String get totalPnlExpandTooltip => 'Lihat rincian';
+
+  @override
+  String get totalPnlCollapseTooltip => 'Tutup rincian';
+
+  @override
+  String get dashboardAssetsHeader => 'Aset';
+
+  @override
+  String get dashboardAddTransactionLabel => 'Tambah transaksi';
+
+  @override
+  String get emptyPortfolioHomeMessage =>
+      'Catat pembelian pertama Anda, lalu nilai portofolio muncul di sini.';
+
+  @override
+  String assetRowAvgPrice(String price) {
+    return 'Rata-rata $price';
+  }
 }

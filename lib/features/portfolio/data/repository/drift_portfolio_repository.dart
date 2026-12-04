@@ -46,8 +46,8 @@ class DriftPortfolioRepository implements PortfolioRepository {
   /// terjual habis keluar dari daftar, transaksinya tetap tersimpan.
   ///
   /// Nilai: kas = saldo; aset lain = jumlah x faktor lot x harga. Harga
-  /// diambil dari harga manual terbaru, atau harga transaksi terakhir bila
-  /// belum ada. Harga pasar menimpanya kemudian lewat `applyMarketPrices`.
+  /// diambil dari yang lebih baru antara harga manual terbaru dan harga
+  /// beli/jual terakhir. Harga pasar menimpanya kemudian lewat `applyMarketPrices`.
   @override
   Future<List<PortfolioPosition>> getPositions() async {
     final assetRows = await _database.customSelect('''
@@ -174,7 +174,11 @@ class DriftPortfolioRepository implements PortfolioRepository {
         ..sort(compareTx);
       priceCurrency = trades.lastOrNull?.priceCurrency ?? 'IDR';
       final units = position.quantity * lot;
-      if (manual != null) {
+      // Yang paling baru menang: harga manual hanya dipakai bila dicatat
+      // sesudah (atau pada saat) beli/jual terakhir.
+      final lastTradeAt = trades.lastOrNull?.occurredAt;
+      if (manual != null &&
+          (lastTradeAt == null || !manual.recordedAt.isBefore(lastTradeAt))) {
         final manualCurrency = manual.currency.trim().toUpperCase();
         final fx = manualCurrency == 'IDR' ? 1 : (position.lastFxRate ?? 1);
         value = units * manual.price * fx;

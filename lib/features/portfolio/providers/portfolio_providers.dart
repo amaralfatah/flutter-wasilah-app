@@ -93,7 +93,7 @@ final holdingQuotesProvider = StreamProvider<HoldingQuotes>((
     ),
   );
   if (symbolsKey.isEmpty) {
-    yield (quotes: const {}, freshSymbols: const {});
+    yield (quotes: const {}, freshSymbols: const {}, isFetching: false);
     return;
   }
   final symbols = symbolsKey.split(' ');
@@ -140,7 +140,11 @@ final holdingQuotesProvider = StreamProvider<HoldingQuotes>((
   final cached = <String, MarketQuote>{};
   await addCached(cached, symbols);
   await addCached(cached, fxSymbolsOf(cached));
-  yield (quotes: Map.unmodifiable(cached), freshSymbols: const {});
+  yield (
+    quotes: Map.unmodifiable(cached),
+    freshSymbols: const {},
+    isFetching: true,
+  );
 
   final fresh = {...cached};
   await addFresh(fresh, symbols);
@@ -148,15 +152,25 @@ final holdingQuotesProvider = StreamProvider<HoldingQuotes>((
   yield (
     quotes: Map.unmodifiable(fresh),
     freshSymbols: Set.unmodifiable(freshSymbols),
+    isFetching: false,
   );
 });
 
 /// Quote per simbol dari [holdingQuotesProvider]. `freshSymbols` berisi
 /// simbol yang harganya baru di-fetch; sisanya dari cache (bisa berminggu-
-/// minggu saat offline).
+/// minggu saat offline). `isFetching` true selama harga baru masih
+/// diambil dari Yahoo dan yang tampil masih cache.
 typedef HoldingQuotes = ({
   Map<String, MarketQuote> quotes,
   Set<String> freshSymbols,
+  bool isFetching,
+});
+
+/// True selama harga pasar holding sedang diambil dari Yahoo: saat aplikasi
+/// dibuka dan setelah tarik-untuk-refresh. Dipakai untuk indikator progres.
+final marketPricesUpdatingProvider = Provider<bool>((ref) {
+  final value = ref.watch(holdingQuotesProvider);
+  return value.isLoading || (value.valueOrNull?.isFetching ?? false);
 });
 
 /// Posisi portofolio; nilai saham, kripto, dan ETF yang punya simbol pasar

@@ -146,5 +146,52 @@ void main() {
         expect(rowTapped, isTrue);
       },
     );
+
+    testWidgets('shows quantity and average buy price; masks quantity', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final position = PortfolioPosition(
+        asset: const Asset(
+          id: 'a',
+          name: 'Bitcoin',
+          code: 'BTC',
+          category: AssetCategory.crypto,
+        ),
+        holding: Holding(
+          assetId: 'a',
+          currentValue: 2500000,
+          lastUpdatedAt: DateTime(2026, 7, 17),
+          totalCost: 2000000,
+          quantity: 0.5,
+          avgBuyPrice: 4000000,
+        ),
+        allocationPercentage: 12.5,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: const Locale('id'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: AppListCard(children: [AssetListItem(asset: position)]),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('0,5'), findsOneWidget);
+      expect(find.textContaining('Rata-rata Rp4'), findsOneWidget);
+
+      await tester.tap(find.text('2.500.000'));
+      await tester.pumpAndSettle();
+      expect(find.text('0,5'), findsNothing);
+    });
   });
 }

@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/router/app_router.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_transaction_repository.dart';
 import '../../helpers/mock_portfolio_repository.dart';
 
 void main() {
@@ -46,6 +48,9 @@ Future<void> _pumpShell(WidgetTester tester, {required double width}) async {
       sharedPreferencesProvider.overrideWithValue(preferences),
       portfolioRepositoryProvider.overrideWithValue(repository),
       assetRepositoryProvider.overrideWithValue(repository),
+      transactionRepositoryProvider.overrideWithValue(
+        FakeTransactionRepository(),
+      ),
     ],
   );
   addTearDown(container.dispose);

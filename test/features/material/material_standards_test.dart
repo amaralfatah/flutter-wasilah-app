@@ -5,9 +5,9 @@ import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_history_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_detail_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_form_page.dart';
@@ -17,6 +17,7 @@ import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
 import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
 
+import '../../helpers/fake_transaction_repository.dart';
 import '../../helpers/mock_portfolio_repository.dart';
 
 void main() {
@@ -26,21 +27,6 @@ void main() {
     await tester.pumpWidget(
       _buildApp(
         child: const DashboardPage(),
-        repository: MockPortfolioRepository(simulatedDelay: Duration.zero),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(find.byType(RefreshIndicator), findsOneWidget);
-  });
-
-  testWidgets('history uses pull-to-refresh for top-level content', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _buildApp(
-        child: const PortfolioHistoryPage(),
         repository: MockPortfolioRepository(simulatedDelay: Duration.zero),
       ),
     );
@@ -183,6 +169,9 @@ Widget _buildApp({
     overrides: [
       portfolioRepositoryProvider.overrideWithValue(repository),
       assetRepositoryProvider.overrideWithValue(repository),
+      transactionRepositoryProvider.overrideWithValue(
+        FakeTransactionRepository(),
+      ),
       preferencesServiceProvider.overrideWithValue(_FakePreferencesService()),
     ],
     child: MaterialApp(

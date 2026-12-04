@@ -32,9 +32,14 @@ class HoldingMetricsList extends ConsumerWidget {
     final l10n = context.l10n;
     final position = this.position;
     final isCash = position.asset.category == AssetCategory.cash;
+    // Sudah terjual habis: hanya untung terealisasi dan dividen yang berarti.
+    final isSold = (position.quantity ?? 1) <= 0;
+    final realized = position.holding.realizedPnl;
+    final dividends = position.holding.dividends;
     final quote = switch (position.asset.marketSymbol) {
-      final symbol? => ref.watch(marketQuoteProvider(symbol)).valueOrNull,
-      null => null,
+      final symbol? when !isSold =>
+        ref.watch(marketQuoteProvider(symbol)).valueOrNull,
+      _ => null,
     }?.quote;
     final totalCost = position.totalCost;
     final profitLoss = position.profitLoss;
@@ -96,13 +101,13 @@ class HoldingMetricsList extends ConsumerWidget {
                   .read(displayCurrencyProvider(position.id).notifier)
                   .select(currency),
             ),
-          if (position.quantity case final quantity?)
+          if (position.quantity case final quantity? when !isSold)
             _MetricRow(
               label: l10n.quantityLabel,
               value: hide ? maskedBalance : formatQuantity(quantity),
               toggleBalanceOnTap: true,
             ),
-          if (position.avgBuyPrice case final avgBuyPrice?)
+          if (position.avgBuyPrice case final avgBuyPrice? when !isSold)
             _MetricRow(
               label: l10n.avgBuyPriceLabel,
               value: switch (convertPrice(avgBuyPrice, storedCurrency)) {
@@ -127,18 +132,22 @@ class HoldingMetricsList extends ConsumerWidget {
             ),
           // Kas tak untung/rugi (modal = nilai), jadi modal & untung/rugi
           // hanya mengulang nilai.
-          if (totalCost != null && !isCash)
+          if (totalCost != null && !isCash && !isSold)
             _MetricRow(
               label: l10n.totalCostLabel,
               value: money(totalCost),
               toggleBalanceOnTap: true,
             ),
-          _MetricRow(
-            label: l10n.commonCurrentValueLabel,
-            value: money(position.currentValue),
-            toggleBalanceOnTap: true,
-          ),
-          if (profitLoss != null && totalCost != null && !isCash) ...[
+          if (!isSold)
+            _MetricRow(
+              label: l10n.commonCurrentValueLabel,
+              value: money(position.currentValue),
+              toggleBalanceOnTap: true,
+            ),
+          if (profitLoss != null &&
+              totalCost != null &&
+              !isCash &&
+              !isSold) ...[
             _MetricRow(
               label: profitLossLabel(context, profitLoss),
               value: money(profitLoss, signed: true),
@@ -152,6 +161,20 @@ class HoldingMetricsList extends ConsumerWidget {
                 valueColor: profitColor,
               ),
           ],
+          if (realized != 0)
+            _MetricRow(
+              label: l10n.realizedPnlLabel,
+              value: money(realized, signed: true),
+              valueColor: profitLossColorOf(context, realized),
+              toggleBalanceOnTap: true,
+            ),
+          if (dividends != 0)
+            _MetricRow(
+              label: l10n.dividendsReceivedLabel,
+              value: money(dividends, signed: true),
+              valueColor: profitLossColorOf(context, dividends),
+              toggleBalanceOnTap: true,
+            ),
           _MetricRow(
             label: l10n.lastUpdatedLabel,
             value: formatShortDate(

@@ -1,15 +1,31 @@
 abstract final class RouteNames {
   static const String dashboard = '/dashboard';
-  static const String history = '/history';
+  // Return bulanan & tahunan, dibuka dari Beranda (bukan tab).
+  static const String returnsSegment = 'returns';
+  static const String returns = '/dashboard/returns';
 
-  // Portofolio (holding): posisi, modal, histori per aset.
+  // Portofolio (holding): posisi, modal, transaksi per aset.
   static const String portfolio = '/portfolio';
   static const String portfolioMarketSegment = 'market';
-  static const String portfolioHistorySegment = 'history';
 
   // Master aset: identitas aset, dikelola dari Pengaturan.
   static const String masterAssets = '/settings/assets';
   static const String masterAssetCreate = '/settings/assets/new';
+
+  // Form transaksi (beli/jual/dividen), layar penuh di luar tab.
+  // `transactionNew` menerima query `assetId` dan `type` (buy/sell/dividend).
+  static const String transactionNew = '/transaction/new';
+  static const String transactionEdit = '/transaction/:txId';
+
+  /// Alamat form transaksi baru, opsional dengan aset dan jenis awal.
+  static String transactionNewPath({String? assetId, String? type}) => Uri(
+    path: transactionNew,
+    queryParameters: {'assetId': ?assetId, 'type': ?type},
+  ).toString();
+
+  /// Alamat form ubah untuk transaksi [txId].
+  static String transactionEditPath(String txId) =>
+      transactionEdit.replaceFirst(':txId', Uri.encodeComponent(txId));
 
   static const String target = '/target';
   static const String targetCreate = '/target/new';

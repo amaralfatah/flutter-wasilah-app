@@ -122,7 +122,7 @@ class _MarketDetailBody extends ConsumerWidget {
     return RefreshablePageBody(
       onRefresh: () async {
         ref
-          ..invalidate(marketQuoteProvider(symbol))
+          ..invalidate(marketQuoteFetchProvider(symbol))
           ..invalidate(priceChartProvider);
       },
       // Padding samping 16dp dan atas tipis, seperti Stockbit.

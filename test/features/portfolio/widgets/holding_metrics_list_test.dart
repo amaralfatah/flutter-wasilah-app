@@ -43,10 +43,10 @@ Future<SharedPreferences> _pump(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         fxRateToIdrProvider.overrideWith(
-          (ref, currency) => currency == 'IDR' ? 1 : 16000,
+          (ref, currency) => Stream.value(currency == 'IDR' ? 1 : 16000),
         ),
         marketQuoteProvider.overrideWith(
-          (ref, symbol) => (
+          (ref, symbol) => Stream.value((
             quote: MarketQuote(
               symbol: symbol,
               currency: 'USD',
@@ -56,7 +56,7 @@ Future<SharedPreferences> _pump(
             ),
             oneDaySeries: null,
             isStale: false,
-          ),
+          )),
         ),
       ],
       child: MaterialApp(
