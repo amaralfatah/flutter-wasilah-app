@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:sararia_portfolio/core/database/app_database.dart';
 import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
+import 'package:sararia_portfolio/features/market/data/fx_spike_filter.dart';
 import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
@@ -45,7 +46,8 @@ class MarketRepository {
   /// yang diambil dari Yahoo; lima hari terakhir diambil ulang paling
   /// sering sekali per 6 jam. Titik hari ini tidak disimpan: pemanggil
   /// memakai quote langsung. Gagal fetch (offline dll.) mengembalikan isi
-  /// cache tanpa melempar.
+  /// cache tanpa melempar. Untuk simbol kurs, penutupan yang melenceng
+  /// dibuang dulu ([withoutFxSpikes]); cache tetap menyimpan data mentah.
   Future<List<DayPrice>> getDailyCloses(
     String symbol, {
     required DateTime from,
@@ -78,10 +80,11 @@ class MarketRepository {
             ],
           )
           .get();
-      return [
+      final closes = [
         for (final r in rows)
           DayPrice(r.read<int>('day'), r.read<double>('close')),
       ];
+      return isFxSymbol(symbol) ? withoutFxSpikes(closes) : closes;
     } on Object {
       return const [];
     }
