@@ -197,4 +197,62 @@ void main() {
     expect(find.textContaining('belum bisa dihapus'), findsOneWidget);
     expect(find.text('BELI BTC'), findsOneWidget);
   });
+
+  group('history currency symbol', () {
+    Future<void> pumpHistory(WidgetTester tester, List<Tx> txs) async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+          ],
+          child: MaterialApp(
+            locale: const Locale('id'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TransactionHistory(
+                  transactions: txs,
+                  asset: _btc,
+                  onTapTransaction: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('rupiah rows get Rp when mixed with USD', (tester) async {
+      await pumpHistory(tester, [
+        _tx('a', TxType.buy, DateTime(2026, 5), price: 1500000),
+        Tx(
+          id: 'b',
+          assetId: 'btc',
+          type: TxType.buy,
+          quantity: 1,
+          pricePerUnit: 100,
+          priceCurrency: 'USD',
+          fxRateToIdr: 16000,
+          amount: 100,
+          occurredAt: DateTime(2026, 6),
+          createdAt: DateTime(2026, 6),
+        ),
+      ]);
+
+      expect(find.text('Rp1.500.000'), findsNWidgets(2));
+    });
+
+    testWidgets('rupiah-only history stays without Rp', (tester) async {
+      await pumpHistory(tester, [
+        _tx('a', TxType.buy, DateTime(2026, 5), price: 1500000),
+      ]);
+
+      expect(find.text('1.500.000'), findsNWidgets(2));
+      expect(find.textContaining('Rp'), findsNothing);
+    });
+  });
 }

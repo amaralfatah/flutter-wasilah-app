@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
 /// Versi skema saat ini. Dipisah dari [AppDatabase.schemaVersion] supaya bisa
 /// dibaca (mis. untuk validasi file backup) tanpa membuka koneksi database.
-const int appDatabaseSchemaVersion = 13;
+const int appDatabaseSchemaVersion = 14;
 
 /// Versi skema tertua yang masih bisa di-upgrade (dan di-restore dari
 /// backup).
@@ -95,6 +95,7 @@ class AppDatabase extends GeneratedDatabase {
       ''');
       await _createIndexesV11();
       await _createTablesV12();
+      await _addColumnsV14();
     },
     // Satu transaksi: migrasi yang gagal di tengah jalan tidak meninggalkan
     // skema setengah jadi yang akan dicoba ulang dari awal.
@@ -143,6 +144,9 @@ class AppDatabase extends GeneratedDatabase {
         // Transaksi menjadi satu-satunya sumber data; `holdings` sudah
         // disalin ke transaksi di langkah v12.
         await customStatement('DROP TABLE IF EXISTS holdings;');
+      }
+      if (from < 14) {
+        await _addColumnsV14();
       }
     }),
     beforeOpen: (details) async {
@@ -354,6 +358,16 @@ class AppDatabase extends GeneratedDatabase {
         );
       }
     }
+  }
+
+  /// Pasangan kas: tarik/setor kas yang dibuat otomatis untuk beli/jual
+  /// "Bayar dari kas" menyimpan id transaksi asalnya.
+  Future<void> _addColumnsV14() async {
+    await _addColumnIfMissing('transactions', 'funds_tx_id', 'TEXT');
+    await customStatement('''
+      CREATE INDEX IF NOT EXISTS transactions_funds_idx
+      ON transactions (funds_tx_id);
+    ''');
   }
 
   Future<void> _addColumnIfMissing(

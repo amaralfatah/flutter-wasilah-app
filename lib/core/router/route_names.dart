@@ -10,6 +10,8 @@ abstract final class RouteNames {
   // Portofolio (holding): posisi, modal, transaksi per aset.
   static const String portfolio = '/portfolio';
   static const String portfolioMarketSegment = 'market';
+  // Aset yang sudah terjual habis; didaftarkan sebelum `/portfolio/:id`.
+  static const String soldAssets = '/portfolio/sold';
 
   // Master aset: identitas aset, dikelola dari Pengaturan.
   static const String masterAssets = '/settings/assets';
@@ -34,4 +36,5 @@ abstract final class RouteNames {
   static const String targetCreate = '/target/new';
   static const String settings = '/settings';
   static const String backupRestore = '/settings/backup/restore';
+  static const String rebuildHistory = '/settings/rebuild-history';
 }

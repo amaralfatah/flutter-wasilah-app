@@ -27,6 +27,17 @@ abstract interface class PreferencesService {
 
   Future<void> writeLocale(Locale? locale);
 
+  /// Akun kas terakhir untuk "Bayar dari kas"; `null` bila terakhir tidak
+  /// dipakai.
+  String? readTradeCashAssetId();
+
+  Future<void> writeTradeCashAssetId(String? assetId);
+
+  /// Form beli/jual aset [assetId] diisi dengan total, bukan harga per unit.
+  bool readTradeByTotal(String assetId);
+
+  Future<void> writeTradeByTotal(String assetId, {required bool enabled});
+
   /// Mata uang tampilan detail aset [assetId]; `null` berarti bawaan.
   String? readDisplayCurrency(String assetId);
 
@@ -55,6 +66,24 @@ class SharedPreferencesService implements PreferencesService {
   static const _backupAccountEmailKey = 'backup_account_email';
   static const _localeKey = 'locale';
   static const _displayCurrencyKeyPrefix = 'display_currency_';
+  static const _tradeCashAssetKey = 'trade_cash_asset_id';
+  static const _tradeByTotalKeyPrefix = 'trade_by_total_';
+
+  @override
+  bool readTradeByTotal(String assetId) =>
+      _preferences.getBool('$_tradeByTotalKeyPrefix$assetId') ?? false;
+
+  @override
+  Future<void> writeTradeByTotal(String assetId, {required bool enabled}) =>
+      _preferences.setBool('$_tradeByTotalKeyPrefix$assetId', enabled);
+
+  @override
+  String? readTradeCashAssetId() => _preferences.getString(_tradeCashAssetKey);
+
+  @override
+  Future<void> writeTradeCashAssetId(String? assetId) => assetId == null
+      ? _preferences.remove(_tradeCashAssetKey)
+      : _preferences.setString(_tradeCashAssetKey, assetId);
   static const _hideSmallHoldingsKey = 'hide_small_holdings';
   static const _hideBalanceKey = 'hide_balance';
 

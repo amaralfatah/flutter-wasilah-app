@@ -176,12 +176,25 @@ double _txTotal(Tx tx) => switch (tx.type) {
 bool _hasPrice(Tx tx, Asset asset) =>
     asset.category != AssetCategory.cash && tx.type != TxType.dividend;
 
+/// Harga atau total dalam mata uang transaksi. Rupiah biasanya tanpa
+/// simbol supaya tabel ringkas; [showRupiah] menambahkan `Rp` bila riwayat
+/// mencampur rupiah dengan mata uang lain, agar tidak tertukar dengan `$`.
+String _money(double value, String currency, {required bool showRupiah}) {
+  final text = formatPrice(value, currency);
+  return showRupiah && currency == 'IDR' ? 'Rp$text' : text;
+}
+
+/// `true` bila [txs] memakai lebih dari satu mata uang.
+bool _mixesCurrencies(Iterable<Tx> txs) =>
+    txs.map((tx) => tx.priceCurrency.trim().toUpperCase()).toSet().length > 1;
+
 /// Teks lima sel satu transaksi: aksi, tanggal, jumlah, harga, total.
 List<String> _rowTexts(
   BuildContext context,
   Tx tx,
   Asset asset, {
   required bool hide,
+  bool showRupiah = false,
 }) {
   final isCash = asset.category == AssetCategory.cash;
   final hasPrice = _hasPrice(tx, asset);
@@ -200,13 +213,13 @@ List<String> _rowTexts(
     else if (hide)
       maskedBalance
     else
-      formatPrice(tx.pricePerUnit, tx.priceCurrency),
+      _money(tx.pricePerUnit, tx.priceCurrency, showRupiah: showRupiah),
     if (hide)
       maskedBalance
     else if (isCash)
       formatNumber(tx.quantity)
     else
-      formatPrice(_txTotal(tx), tx.priceCurrency),
+      _money(_txTotal(tx), tx.priceCurrency, showRupiah: showRupiah),
   ];
 }
 
@@ -220,12 +233,16 @@ class TransactionTile extends ConsumerWidget {
     required this.asset,
     required this.onTap,
     this.columnWidths,
+    this.showRupiah = false,
     super.key,
   });
 
   final Tx tx;
   final Asset asset;
   final VoidCallback onTap;
+
+  /// Lihat [_money]; diisi [TransactionHistory] bila mata uangnya campuran.
+  final bool showRupiah;
 
   /// Lebar kolom bersama dari [TransactionHistory]; tanpa ini dibagi rata.
   final List<double>? columnWidths;
@@ -244,7 +261,7 @@ class TransactionTile extends ConsumerWidget {
     final hasPrice = _hasPrice(tx, asset);
     final typeName = transactionTypeLabel(l10n, tx.type, isCash: isCash);
     final [actionText, dateText, quantityText, priceText, totalText] =
-        _rowTexts(context, tx, asset, hide: hide);
+        _rowTexts(context, tx, asset, hide: hide, showRupiah: showRupiah);
 
     final bodyStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurface,
@@ -328,6 +345,7 @@ class TransactionHistory extends ConsumerWidget {
     );
     final sorted = [...transactions]
       ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    final showRupiah = _mixesCurrencies(sorted);
     final headers = [
       for (final title in [
         l10n.txTableActionHeader,
@@ -345,7 +363,14 @@ class TransactionHistory extends ConsumerWidget {
           context,
           [
             headers,
-            for (final tx in sorted) _rowTexts(context, tx, asset, hide: hide),
+            for (final tx in sorted)
+              _rowTexts(
+                context,
+                tx,
+                asset,
+                hide: hide,
+                showRupiah: showRupiah,
+              ),
           ],
           style,
           constraints.maxWidth,
@@ -369,6 +394,7 @@ class TransactionHistory extends ConsumerWidget {
                 tx: tx,
                 asset: asset,
                 columnWidths: widths,
+                showRupiah: showRupiah,
                 onTap: () => onTapTransaction(tx),
               ),
           ],

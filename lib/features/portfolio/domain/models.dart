@@ -37,6 +37,7 @@ class Tx {
     this.fxRateToIdr = 1,
     this.fee = 0,
     this.note,
+    this.fundsTxId,
   });
 
   final String id;
@@ -60,9 +61,14 @@ class Tx {
   final String? note;
   final DateTime createdAt;
 
+  /// Untuk tarik/setor kas yang dibuat otomatis dari beli/jual "Bayar dari
+  /// kas": id transaksi beli/jual itu. `null` untuk transaksi biasa.
+  final String? fundsTxId;
+
   @override
   bool operator ==(Object other) =>
       other is Tx &&
+      other.fundsTxId == fundsTxId &&
       other.id == id &&
       other.assetId == assetId &&
       other.type == type &&
@@ -90,6 +96,7 @@ class Tx {
     occurredAt,
     note,
     createdAt,
+    fundsTxId,
   );
 
   @override
@@ -149,6 +156,7 @@ class Position {
     required this.lastFxRate,
     required this.lastTxPrice,
     required this.issues,
+    this.priceCurrency = 'IDR',
   });
 
   static const empty = Position(
@@ -168,8 +176,12 @@ class Position {
   /// Jumlah dipegang, dalam satuan aset (lot untuk saham IDX).
   final double quantity;
 
-  /// Harga rata-rata per lembar/unit dalam mata uang harga. 0 bila habis.
+  /// Harga rata-rata per lembar/unit dalam [priceCurrency]. 0 bila habis.
   final double avgPrice;
+
+  /// Mata uang [avgPrice]: mata uang harga pasar bila diketahui, selain itu
+  /// mata uang beli/jual terakhir; IDR untuk kas atau tanpa transaksi.
+  final String priceCurrency;
 
   /// Modal tersisa dalam IDR (kurs saat transaksi).
   final double costBasisIdr;
@@ -183,7 +195,7 @@ class Position {
   final double totalSoldIdr;
   final DateTime? firstBuyAt;
 
-  /// Kurs transaksi terakhir (urutan replay).
+  /// Kurs beli/jual terakhir (urutan replay), pasangan [lastTxPrice].
   final double? lastFxRate;
 
   /// Harga per unit pada beli/jual terakhir.
@@ -220,6 +232,20 @@ class DayPrice {
   final double close;
 }
 
+/// Harga penutupan terakhir pada atau sebelum hari itu, paling lama sepekan
+/// ke belakang (akhir pekan dan libur bursa).
+double? closeOn(List<DayPrice> closes, DateTime day) {
+  final key = dayKeyOf(day);
+  final floor = dayKeyOf(day.subtract(const Duration(days: 7)));
+  DayPrice? best;
+  for (final c in closes) {
+    if (c.day <= key && c.day >= floor) {
+      best = c;
+    }
+  }
+  return best?.close;
+}
+
 /// Harga yang dicatat sendiri untuk aset tanpa harga pasar.
 class ManualPrice {
   const ManualPrice(this.recordedAt, this.price, this.currency, {this.id});
@@ -240,6 +266,9 @@ class DailyPoint {
   /// `true` bila ada aset yang dinilai dengan harga/kurs cadangan.
   final bool incomplete;
 }
+
+/// Id tarik/setor kas pasangan beli/jual [tradeId] ("Bayar dari kas").
+String cashLegIdOf(String tradeId) => '${tradeId}_cash';
 
 /// Tanggal lokal [d] sebagai yyyymmdd.
 int dayKeyOf(DateTime d) {

@@ -8,6 +8,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_posit
 import 'package:sararia_portfolio/features/portfolio/data/sold_position.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/sold_assets_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
@@ -64,7 +65,9 @@ void main() {
     expect(find.text('Sudah dijual'), findsNothing);
   });
 
-  testWidgets('lists fully sold assets in a collapsed section', (tester) async {
+  testWidgets('fully sold assets collapse into one row with their own page', (
+    tester,
+  ) async {
     const btc = Asset(
       id: 'old',
       name: 'Litecoin',
@@ -89,13 +92,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sudah dijual'), findsOneWidget);
+    expect(find.text('1 aset'), findsOneWidget);
+    expect(find.text('Terealisasi +Rp30.000'), findsOneWidget);
     expect(find.text('LTC'), findsNothing);
 
-    await tester.tap(find.text('Sudah dijual'));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          soldPositionListProvider.overrideWith((ref) async => [sold]),
+        ],
+        child: const MaterialApp(
+          locale: Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SoldAssetsPage(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('LTC'), findsOneWidget);
-    expect(find.text('Untung terealisasi +Rp30.000'), findsOneWidget);
+    expect(find.text('Terealisasi +Rp30.000'), findsOneWidget);
   });
 
   group('hide holdings under 1 USD', () {

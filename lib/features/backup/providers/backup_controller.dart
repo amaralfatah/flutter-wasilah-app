@@ -282,6 +282,17 @@ class BackupController extends Notifier<BackupState> {
     );
   }
 
+  Future<bool> _hasNoPortfolioData() async {
+    final row = await ref
+        .read(appDatabaseProvider)
+        .customSelect(
+          'SELECT (SELECT COUNT(*) FROM assets) '
+          '+ (SELECT COUNT(*) FROM transactions) AS n',
+        )
+        .getSingle();
+    return row.read<int>('n') == 0;
+  }
+
   Future<void> maybeAutoBackup() async {
     if (!state.isConnected || !state.autoBackupEnabled || state.isBusy) {
       return;
@@ -295,6 +306,11 @@ class BackupController extends Notifier<BackupState> {
       retryCooldown: _autoBackupRetryCooldown,
     );
     if (!due) {
+      return;
+    }
+    // Pasang baru yang belum direstore: jangan unggah database kosong yang
+    // lama-lama menggeser backup asli keluar dari Drive.
+    if (state.lastBackupAt == null && await _hasNoPortfolioData()) {
       return;
     }
     _lastAutoBackupAttemptAt = now;

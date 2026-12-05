@@ -62,84 +62,79 @@ class ComparisonRow {
   final Benchmark? benchmark;
   final double? percent;
 
-  /// Data pembanding baru dimulai setelah pembelian pertama.
+  /// Data pembanding baru dimulai setelah hari pertama grafik.
   final bool incomplete;
 }
 
-/// Simulasi tiap pembanding dari transaksi pertama sampai hari ini; `null`
-/// bila belum ada Beli non-kas. Nilai peta `null` bila data pembanding
-/// tidak ada.
-final benchmarkSimsProvider = FutureProvider<Map<Benchmark, BenchmarkSim?>?>((
-  ref,
-) async {
-  final txs = await ref.watch(allTransactionsProvider.future);
-  final assets = await ref.watch(assetListProvider.future);
-  final now = ref.watch(nowProvider);
-  final market = ref.read(marketRepositoryProvider);
+/// Penutupan harian tiap pembanding (dan kurs USD) dari hari transaksi
+/// pertama sampai hari ini; `null` bila belum ada Beli non-kas. Nilai peta
+/// `null` bila data pembanding tidak bisa diambil.
+final benchmarkClosesProvider =
+    FutureProvider<
+      ({Map<Benchmark, List<DayPrice>?> closes, List<DayPrice>? usd})?
+    >((ref) async {
+      final txs = await ref.watch(allTransactionsProvider.future);
+      final assets = await ref.watch(assetListProvider.future);
+      final now = ref.watch(nowProvider);
+      final market = ref.read(marketRepositoryProvider);
 
-  final cashIds = {
-    for (final asset in assets)
-      if (asset.category == AssetCategory.cash) asset.id,
-  };
-  final trades = txs.where(
-    (tx) => tx.type == TxType.buy && !cashIds.contains(tx.assetId),
-  );
-  if (trades.isEmpty) {
-    return null;
-  }
-  final first = trades
-      .map((tx) => tx.occurredAt)
-      .reduce((a, b) => a.isBefore(b) ? a : b);
-  final from = DateTime(first.year, first.month, first.day);
+      final cashIds = {
+        for (final asset in assets)
+          if (asset.category == AssetCategory.cash) asset.id,
+      };
+      if (!txs.any(
+        (tx) => tx.type == TxType.buy && !cashIds.contains(tx.assetId),
+      )) {
+        return null;
+      }
+      final first = txs
+          .map((tx) => tx.occurredAt)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      // Beberapa hari lebih awal supaya hari pertama punya penutupan.
+      final from = DateTime(first.year, first.month, first.day - 7);
 
-  Future<List<DayPrice>?> closes(String symbol) async {
-    try {
-      return await market.getDailyCloses(symbol, from: from);
-    } on Object {
-      return null;
-    }
-  }
+      // Riwayat close hanya sampai kemarin; harga terkini ditambahkan sebagai
+      // titik hari ini supaya pembanding sejajar dengan nilai portofolio yang
+      // sudah memakai harga hari ini.
+      Future<List<DayPrice>?> closes(String symbol) async {
+        List<DayPrice> history;
+        try {
+          history = await market.getDailyCloses(symbol, from: from);
+        } on Object {
+          return null;
+        }
+        try {
+          final quote = (await market.getQuote(symbol)).quote;
+          final today = dayKeyOf(now);
+          if (history.isEmpty || history.last.day < today) {
+            return [...history, DayPrice(today, quote.price)];
+          }
+        } on Object {
+          // Tanpa harga terkini: pakai close terakhir.
+        }
+        return history;
+      }
 
-  final fx = await closes(fxSymbolOf('USD'));
-  final entries = await Future.wait([
-    for (final benchmark in Benchmark.values)
-      closes(benchmark.symbol).then(
-        (list) => MapEntry(
-          benchmark,
-          simulateBenchmark(
-            txs: txs,
-            cashAssetIds: cashIds,
-            closes: list,
-            fxCloses: benchmark.usd ? (fx ?? const []) : null,
-            to: now,
-          ),
-        ),
-      ),
-  ]);
-  return Map.fromEntries(entries);
-});
+      final usd = await closes(fxSymbolOf('USD'));
+      final lists = await Future.wait([
+        for (final benchmark in Benchmark.values) closes(benchmark.symbol),
+      ]);
+      return (
+        closes: {
+          for (final (i, benchmark) in Benchmark.values.indexed)
+            benchmark: lists[i],
+        },
+        usd: usd,
+      );
+    });
 
-/// Return sejak awal: Portofolio saya, IHSG, S&P 500, Bitcoin. `null`
-/// sampai ada Beli non-kas. Angka portofolio diambil dari [totalPnlProvider]
-/// supaya sama dengan Total untung/rugi di Beranda.
-final benchmarkComparisonProvider = FutureProvider<List<ComparisonRow>?>((
-  ref,
-) async {
-  final sims = await ref.watch(benchmarkSimsProvider.future);
-  if (sims == null) {
-    return null;
-  }
-  final pnl = await ref.watch(totalPnlProvider.future);
-  return [
-    ComparisonRow(benchmark: null, percent: pnl?.percent),
-    for (final benchmark in Benchmark.values)
-      ComparisonRow(
-        benchmark: benchmark,
-        percent: sims[benchmark]?.sinceInceptionPercent,
-        incomplete: sims[benchmark]?.incomplete ?? false,
-      ),
-  ];
-});
+/// Return sejak awal (time-weighted): Portofolio saya, IHSG, S&P 500,
+/// Bitcoin; sama dengan tabel Perbandingan rentang All. `null` sampai ada
+/// Beli non-kas.
+final benchmarkComparisonProvider = FutureProvider<List<ComparisonRow>?>(
+  (ref) async =>
+      (await ref.watch(benchmarkChartProvider(CompareRange.all).future))?.rows,
+);
 
 /// Titik harian portofolio (nilai, modal bersih, modal beli) dari hari
 /// transaksi pertama; `null` bila belum ada transaksi. Dipakai Perbandingan
@@ -209,10 +204,10 @@ extension PortfolioChartRangeCompare on PortfolioChartRange {
 }
 
 /// Return portofolio untuk satu rentang Beranda, dengan seri yang sama dengan
-/// "Portofolio saya" di Perbandingan, jadi persennya identik. Untung/rugi
-/// disesuaikan arus modal (beli, jual, setoran kas tidak dianggap untung).
-/// All memakai [totalPnlProvider] seperti tabel Perbandingan. `null` bila
-/// belum ada transaksi.
+/// "Portofolio saya" di Perbandingan, jadi persennya identik di semua tempat.
+/// Untung/rugi disesuaikan arus modal (beli, jual, setoran kas tidak dianggap
+/// untung); All memakai jumlah [totalPnlProvider] seperti Total untung/rugi.
+/// `null` bila belum ada transaksi.
 final FutureProviderFamily<RangeReturn?, PortfolioChartRange>
 portfolioRangeReturnProvider =
     FutureProvider.family<RangeReturn?, PortfolioChartRange>((
@@ -224,21 +219,16 @@ portfolioRangeReturnProvider =
         return null;
       }
       final now = ref.watch(nowProvider);
-      final series = returnSeries(
+      final series = twrSeries(
         bench,
         startDay: range.compareRange.startOf(now),
       );
-      if (range == PortfolioChartRange.all) {
-        final pnl = await ref.watch(totalPnlProvider.future);
-        return RangeReturn(
-          amount: pnl?.total,
-          percent: pnl?.percent,
-          series: series,
-        );
-      }
       final last = series.isEmpty ? null : series.last;
+      final pnl = range == PortfolioChartRange.all
+          ? await ref.watch(totalPnlProvider.future)
+          : null;
       return RangeReturn(
-        amount: last?.amount,
+        amount: pnl == null ? last?.amount : pnl.total,
         percent: last?.percent,
         series: series,
       );
@@ -262,60 +252,55 @@ class BenchmarkChartData {
   final List<ComparisonRow> rows;
 }
 
-/// Seri return untuk portofolio dan pembanding. ALL = sejak awal; rentang
-/// lain dihitung `periodReturn` dari awal rentang. `null` bila belum ada
-/// Beli non-kas.
+/// Seri return untuk portofolio (time-weighted) dan pembanding (harga
+/// indeks), dari awal rentang; All dari hari transaksi pertama. `null` bila
+/// belum ada Beli non-kas.
 final FutureProviderFamily<BenchmarkChartData?, CompareRange>
 benchmarkChartProvider =
     FutureProvider.family<BenchmarkChartData?, CompareRange>((
       ref,
       range,
     ) async {
-      final sims = await ref.watch(benchmarkSimsProvider.future);
-      if (sims == null) {
+      final market = await ref.watch(benchmarkClosesProvider.future);
+      if (market == null) {
         return null;
       }
-      final comparison = await ref.watch(benchmarkComparisonProvider.future);
-      final now = ref.watch(nowProvider);
-      if (await ref.watch(portfolioBenchPointsProvider.future) == null) {
-        return null;
-      }
-
-      final startDay = range.startOf(now);
-
       final bench = await ref.watch(portfolioBenchPointsProvider.future);
-      final portfolio = returnSeries(bench ?? const [], startDay: startDay);
+      if (bench == null) {
+        return null;
+      }
+      final startDay = range.startOf(ref.watch(nowProvider));
+      final portfolio = twrSeries(bench, startDay: startDay);
+      final days = [for (final point in portfolio) point.day];
 
       final lines = <Benchmark, List<double?>>{};
+      final incomplete = <Benchmark, bool>{};
       for (final benchmark in Benchmark.values) {
-        final sim = sims[benchmark];
-        final byDay = {
-          if (sim != null)
-            for (final point in returnSeries(sim.points, startDay: startDay))
-              dayKeyOf(point.day): point.percent,
-        };
-        lines[benchmark] = [
-          for (final point in portfolio) byDay[dayKeyOf(point.day)],
-        ];
+        final closes = market.closes[benchmark];
+        final result = indexReturns(
+          days,
+          closes ?? const [],
+          fxCloses: benchmark.usd ? (market.usd ?? const []) : null,
+        );
+        lines[benchmark] = result.percents;
+        incomplete[benchmark] = closes != null && result.incomplete;
       }
       final portfolioLine = [for (final point in portfolio) point.percent];
 
       double? lastOf(List<double?> values) =>
           values.lastWhere((v) => v != null, orElse: () => null);
 
-      final rows = range == CompareRange.all
-          ? comparison!
-          : [
-              ComparisonRow(benchmark: null, percent: lastOf(portfolioLine)),
-              for (final benchmark in Benchmark.values)
-                ComparisonRow(
-                  benchmark: benchmark,
-                  percent: lastOf(lines[benchmark]!),
-                  incomplete: sims[benchmark]?.incomplete ?? false,
-                ),
-            ];
+      final rows = [
+        ComparisonRow(benchmark: null, percent: lastOf(portfolioLine)),
+        for (final benchmark in Benchmark.values)
+          ComparisonRow(
+            benchmark: benchmark,
+            percent: lastOf(lines[benchmark]!),
+            incomplete: incomplete[benchmark]!,
+          ),
+      ];
       return BenchmarkChartData(
-        days: [for (final point in portfolio) point.day],
+        days: days,
         portfolio: portfolioLine,
         benchmarks: lines,
         rows: rows,

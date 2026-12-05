@@ -102,7 +102,7 @@ void main() {
       final version = await database
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 13);
+      expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
       expect(names, isNot(contains('holdings')));
       final count = await database
           .customSelect('SELECT COUNT(*) AS c FROM transactions')
@@ -242,7 +242,7 @@ void main() {
         final version = await database
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(version.read<int>('user_version'), 13);
+        expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
       },
     );
 
@@ -283,7 +283,7 @@ void main() {
 
       expect(await _count(database, 'transactions'), 6);
       expect(minSupportedSchemaVersion, lessThanOrEqualTo(11));
-      expect(appDatabaseSchemaVersion, 13);
+      expect(appDatabaseSchemaVersion, 14);
     });
   });
 }

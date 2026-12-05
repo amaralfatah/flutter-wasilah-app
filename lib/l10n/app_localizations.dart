@@ -1687,8 +1687,14 @@ abstract class AppLocalizations {
   /// Ringkasan aset terjual habis
   ///
   /// In id, this message translates to:
-  /// **'Untung terealisasi {amount}'**
+  /// **'Terealisasi {amount}'**
   String soldAssetSummary(String amount);
+
+  /// Jumlah aset yang sudah terjual habis
+  ///
+  /// In id, this message translates to:
+  /// **'{count} aset'**
+  String soldAssetsCount(int count);
 
   /// Pesan portofolio kosong dengan ajakan catat transaksi
   ///
@@ -2260,6 +2266,12 @@ abstract class AppLocalizations {
   /// **'Datanya belum cukup untuk digambar.'**
   String get comparisonChartEmpty;
 
+  /// No description provided for @comparisonMethodNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Beranda dan kartu share memakai persen yang sama.'**
+  String get comparisonMethodNote;
+
   /// Catatan di halaman perbandingan
   ///
   /// In id, this message translates to:
@@ -2272,11 +2284,215 @@ abstract class AppLocalizations {
   /// **'Tentang angka ini'**
   String get comparisonInfoTooltip;
 
-  /// Catatan bila data pembanding mulai setelah pembelian pertama
+  /// Catatan bila data pembanding mulai setelah catatan pertama
   ///
   /// In id, this message translates to:
-  /// **'Sebagian data pembanding baru ada setelah pembelian pertama Anda, jadi angkanya perkiraan.'**
+  /// **'Sebagian data pembanding baru ada setelah catatan pertama Anda, jadi angkanya perkiraan.'**
   String get comparisonIncompleteNote;
+
+  /// rebuildTitle
+  ///
+  /// In id, this message translates to:
+  /// **'Susun ulang riwayat'**
+  String get rebuildTitle;
+
+  /// rebuildSettingsSubtitle
+  ///
+  /// In id, this message translates to:
+  /// **'Dari catatan bulanan sebelum ada transaksi'**
+  String get rebuildSettingsSubtitle;
+
+  /// rebuildIntro
+  ///
+  /// In id, this message translates to:
+  /// **'Saat aplikasi beralih ke catatan transaksi, setiap aset hanya mendapat satu transaksi Saldo awal. Aplikasi bisa menyusun riwayatnya lagi dari catatan bulanan Anda. Transaksi yang Anda catat sendiri tidak diubah.'**
+  String get rebuildIntro;
+
+  /// rebuildTxCount
+  ///
+  /// In id, this message translates to:
+  /// **'{count} transaksi dari {records} catatan bulanan'**
+  String rebuildTxCount(int count, int records);
+
+  /// rebuildBecomesFund
+  ///
+  /// In id, this message translates to:
+  /// **'Nilainya tumbuh setiap bulan, jadi aset ini dipindah ke kategori Reksa Dana supaya imbal hasilnya terhitung.'**
+  String get rebuildBecomesFund;
+
+  /// rebuildProblemsHeader
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu Anda periksa'**
+  String get rebuildProblemsHeader;
+
+  /// rebuildProblemMissingCost
+  ///
+  /// In id, this message translates to:
+  /// **'Modal di catatan lama kosong. Isi modalnya di transaksi Saldo awal.'**
+  String get rebuildProblemMissingCost;
+
+  /// rebuildProblemMissingPrices
+  ///
+  /// In id, this message translates to:
+  /// **'Harga penutupan pada tanggal catatan belum tersedia. Buka lagi halaman ini saat online.'**
+  String get rebuildProblemMissingPrices;
+
+  /// rebuildProblemInconsistent
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan lama tidak cocok dengan jumlah yang Anda pegang, jadi riwayatnya tidak disusun otomatis.'**
+  String get rebuildProblemInconsistent;
+
+  /// rebuildProblemUnsupportedCurrency
+  ///
+  /// In id, this message translates to:
+  /// **'Aset berharga manual dalam mata uang asing belum bisa disusun otomatis.'**
+  String get rebuildProblemUnsupportedCurrency;
+
+  /// rebuildEditOpening
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Saldo awal'**
+  String get rebuildEditOpening;
+
+  /// rebuildApply
+  ///
+  /// In id, this message translates to:
+  /// **'Susun ulang {count} aset'**
+  String rebuildApply(int count);
+
+  /// rebuildConfirmTitle
+  ///
+  /// In id, this message translates to:
+  /// **'Susun ulang riwayat?'**
+  String get rebuildConfirmTitle;
+
+  /// rebuildConfirmMessage
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi Saldo awal akan diganti dengan transaksi per bulan. Pastikan backup terbaru sudah ada, supaya Anda bisa kembali bila hasilnya tidak sesuai.'**
+  String get rebuildConfirmMessage;
+
+  /// rebuildConfirmLabel
+  ///
+  /// In id, this message translates to:
+  /// **'Susun ulang'**
+  String get rebuildConfirmLabel;
+
+  /// rebuildDone
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat sudah disusun ulang.'**
+  String get rebuildDone;
+
+  /// rebuildEmptyTitle
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang perlu disusun ulang'**
+  String get rebuildEmptyTitle;
+
+  /// rebuildEmptyMessage
+  ///
+  /// In id, this message translates to:
+  /// **'Semua aset sudah memakai riwayat transaksi.'**
+  String get rebuildEmptyMessage;
+
+  /// txFundFromCash
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar dari kas'**
+  String get txFundFromCash;
+
+  /// txSettleToCash
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan hasilnya ke kas'**
+  String get txSettleToCash;
+
+  /// Tarik kas yang masuk ke akun kas lain, tercatat berpasangan
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan ke kas lain'**
+  String get txTransferToCash;
+
+  /// txCashAccountLabel
+  ///
+  /// In id, this message translates to:
+  /// **'Akun kas'**
+  String get txCashAccountLabel;
+
+  /// txCashBalance
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo {balance}'**
+  String txCashBalance(String balance);
+
+  /// txNoCashAccount
+  ///
+  /// In id, this message translates to:
+  /// **'Anda belum punya aset kas. Tambahkan dulu di Daftar aset.'**
+  String get txNoCashAccount;
+
+  /// txCashLegBuy
+  ///
+  /// In id, this message translates to:
+  /// **'Beli {code}'**
+  String txCashLegBuy(String code);
+
+  /// txCashLegSell
+  ///
+  /// In id, this message translates to:
+  /// **'Jual {code}'**
+  String txCashLegSell(String code);
+
+  /// txErrorCashShort
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo kas tidak cukup untuk ini (tersedia {available}). Kurangi jumlahnya atau matikan Bayar dari kas.'**
+  String txErrorCashShort(String available);
+
+  /// txCashLegEditHint
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi ini tercatat otomatis dari pembelian atau penjualan. Ubah transaksi asalnya.'**
+  String get txCashLegEditHint;
+
+  /// txEnterTotalPaid
+  ///
+  /// In id, this message translates to:
+  /// **'Isi total yang dibayar'**
+  String get txEnterTotalPaid;
+
+  /// txEnterTotalReceived
+  ///
+  /// In id, this message translates to:
+  /// **'Isi total yang diterima'**
+  String get txEnterTotalReceived;
+
+  /// txEnterPrice
+  ///
+  /// In id, this message translates to:
+  /// **'Isi harga per unit'**
+  String get txEnterPrice;
+
+  /// txTotalRequired
+  ///
+  /// In id, this message translates to:
+  /// **'Isi totalnya dulu.'**
+  String get txTotalRequired;
+
+  /// txTotalInvalid
+  ///
+  /// In id, this message translates to:
+  /// **'Total harus lebih dari biaya.'**
+  String get txTotalInvalid;
+
+  /// manualPriceSaveFailed
+  ///
+  /// In id, this message translates to:
+  /// **'Harga belum bisa disimpan. Coba lagi.'**
+  String get manualPriceSaveFailed;
 }
 
 class _AppLocalizationsDelegate

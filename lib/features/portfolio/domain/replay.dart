@@ -22,13 +22,29 @@ int compareTx(Tx a, Tx b) {
 
 /// Pembukuan rata-rata bertahap; dipakai replay dan seri harian.
 class Ledger {
-  Ledger({this.lotFactor = 1, this.isCash = false});
+  Ledger({this.lotFactor = 1, this.isCash = false, this.preferredCurrency});
 
   final double lotFactor;
   final bool isCash;
 
+  /// Mata uang harga pasar aset (mis. USD untuk BTC). Harga rata-rata
+  /// dinyatakan dalam ini bila kursnya diketahui dari transaksi; bila tidak,
+  /// dalam mata uang beli/jual terakhir.
+  final String? preferredCurrency;
+
   double quantity = 0;
-  double _costNative = 0;
+
+  /// Modal tersisa per mata uang transaksi, dalam mata uang itu dan dalam IDR.
+  /// Dipisah supaya transaksi IDR dan USD pada aset yang sama tidak
+  /// dijumlahkan mentah.
+  final Map<String, double> _costNative = {};
+  final Map<String, double> _costIdrBy = {};
+
+  /// Kurs terakhir tiap mata uang transaksi beli/jual.
+  final Map<String, double> _fxBy = {};
+
+  /// Mata uang beli/jual terakhir; harga rata-rata dinyatakan dalam ini.
+  String? _priceCurrency;
   double _costIdr = 0;
   double _realized = 0;
   double _dividends = 0;
@@ -40,7 +56,6 @@ class Ledger {
   final List<TxIssue> _issues = [];
 
   void apply(Tx tx) {
-    _lastFx = tx.fxRateToIdr;
     switch (tx.type) {
       case TxType.buy:
         _buy(tx);
@@ -61,9 +76,12 @@ class Ledger {
     }
     final costNative = tx.amount + tx.fee;
     final costIdr = costNative * tx.fxRateToIdr;
+    final currency = tx.priceCurrency;
     quantity += tx.quantity;
-    _costNative += costNative;
+    _costNative[currency] = (_costNative[currency] ?? 0) + costNative;
+    _costIdrBy[currency] = (_costIdrBy[currency] ?? 0) + costIdr;
     _costIdr += costIdr;
+    _trackCurrency(tx);
     _bought += costIdr;
     _firstBuy ??= tx.occurredAt;
     _lastPrice = tx.pricePerUnit;
@@ -101,24 +119,59 @@ class Ledger {
     _realized += proceeds - soldCost;
     _sold += proceeds;
     _lastPrice = tx.pricePerUnit;
+    _trackCurrency(tx);
     quantity -= sold;
     if (quantity <= positionDust) {
       quantity = 0;
       _costIdr = 0;
-      _costNative = 0;
+      _costNative.clear();
+      _costIdrBy.clear();
     } else {
       _costIdr -= soldCost;
-      _costNative -= _costNative * share;
+      _costNative.updateAll((_, v) => v - v * share);
+      _costIdrBy.updateAll((_, v) => v - v * share);
     }
+  }
+
+  void _trackCurrency(Tx tx) {
+    // Kurs ikut harga beli/jual terakhir; dividen (bisa dalam rupiah) tidak
+    // boleh menimpanya.
+    _lastFx = tx.fxRateToIdr;
+    _priceCurrency = tx.priceCurrency;
+    _fxBy[tx.priceCurrency] = tx.fxRateToIdr;
+  }
+
+  /// Modal tersisa dalam [currency]. Bagian yang dibeli dengan mata uang lain
+  /// dikonversi dari nilai IDR-nya dengan kurs terakhir [currency].
+  double _costIn(String currency) {
+    final fx = currency == 'IDR' ? 1.0 : (_fxBy[currency] ?? 0);
+    final own = _costNative[currency] ?? 0;
+    final otherIdr = _costIdr - (_costIdrBy[currency] ?? 0);
+    if (otherIdr.abs() <= positionDust || fx <= 0) {
+      return own;
+    }
+    return own + otherIdr / fx;
+  }
+
+  String get _avgCurrency {
+    final preferred = preferredCurrency?.trim().toUpperCase();
+    if (preferred != null &&
+        preferred.isNotEmpty &&
+        (preferred == 'IDR' || _fxBy.containsKey(preferred))) {
+      return preferred;
+    }
+    return _priceCurrency ?? 'IDR';
   }
 
   Position get position {
     final qty = quantity <= positionDust ? 0.0 : quantity;
+    final currency = isCash ? 'IDR' : _avgCurrency;
     return Position(
       quantity: qty,
       avgPrice: isCash
           ? (qty > 0 ? 1 : 0)
-          : (qty > 0 ? _costNative / (qty * lotFactor) : 0),
+          : (qty > 0 ? _costIn(currency) / (qty * lotFactor) : 0),
+      priceCurrency: currency,
       costBasisIdr: qty > 0 ? _costIdr : 0,
       realizedIdr: _realized,
       dividendsIdr: _dividends,
@@ -138,12 +191,19 @@ class Ledger {
 /// Jual yang melebihi jumlah dipegang dipotong sebesar yang dipegang dan
 /// dicatat di `issues`. Kas ([isCash]): harga tetap 1, tanpa untung/rugi,
 /// dividen diabaikan.
+///
+/// [preferredCurrency]: lihat [Ledger.preferredCurrency].
 Position replay(
   List<Tx> txs, {
   double lotFactor = 1,
   bool isCash = false,
+  String? preferredCurrency,
 }) {
-  final ledger = Ledger(lotFactor: lotFactor, isCash: isCash);
+  final ledger = Ledger(
+    lotFactor: lotFactor,
+    isCash: isCash,
+    preferredCurrency: preferredCurrency,
+  );
   ([...txs]..sort(compareTx)).forEach(ledger.apply);
   return ledger.position;
 }

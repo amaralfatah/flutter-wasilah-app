@@ -17,7 +17,8 @@ class DriftTransactionRepository implements TransactionRepository {
 
   static const _columns =
       'id, asset_id, type, quantity, price_per_unit, price_currency, '
-      'fx_rate_to_idr, fee, amount, occurred_at, note, created_at';
+      'fx_rate_to_idr, fee, amount, occurred_at, note, created_at, '
+      'funds_tx_id';
 
   @override
   Stream<List<Tx>> watchTransactions({String? assetId}) =>
@@ -39,46 +40,58 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<void> addTransaction(Tx tx) => _database.writePortfolio(() async {
-    final asset = await _requireAsset(tx.assetId);
-    final normalized = _normalize(tx, asset);
-    final existing = await _assetTxs(tx.assetId);
-    if (existing.any((t) => t.id == tx.id)) {
-      throw const InvalidTransactionException();
-    }
-    _ensureValid([...existing, normalized], asset);
-    await _insert(normalized);
-  });
+  Future<void> addTransaction(Tx tx, {String? cashAssetId}) =>
+      _database.writePortfolio(() async {
+        final asset = await _requireAsset(tx.assetId);
+        final normalized = _normalize(tx, asset);
+        final existing = await _assetTxs(tx.assetId);
+        if (existing.any((t) => t.id == tx.id)) {
+          throw const InvalidTransactionException();
+        }
+        _ensureValid([...existing, normalized], asset);
+        await _insert(normalized);
+        if (cashAssetId != null) {
+          await _addCashLeg(normalized, cashAssetId);
+        }
+      });
 
   @override
   Future<void> restoreTransaction(Tx tx) => addTransaction(tx);
 
   @override
-  Future<void> updateTransaction(Tx tx) => _database.writePortfolio(() async {
-    final old = await _findTx(tx.id);
-    if (old == null) throw const InvalidTransactionException();
+  Future<void> updateTransaction(Tx tx, {String? cashAssetId}) =>
+      _database.writePortfolio(() async {
+        final old = await _findTx(tx.id);
+        if (old == null) throw const InvalidTransactionException();
 
-    final asset = await _requireAsset(tx.assetId);
-    final normalized = _normalize(tx, asset);
+        final asset = await _requireAsset(tx.assetId);
+        final normalized = _normalize(tx, asset);
 
-    if (old.assetId != tx.assetId) {
-      final oldAsset = await _requireAsset(old.assetId);
-      final oldTxs = (await _assetTxs(
-        old.assetId,
-      )).where((t) => t.id != tx.id).toList();
-      _ensureValid(oldTxs, oldAsset);
-    }
+        if (old.assetId != tx.assetId) {
+          final oldAsset = await _requireAsset(old.assetId);
+          final oldTxs = (await _assetTxs(
+            old.assetId,
+          )).where((t) => t.id != tx.id).toList();
+          _ensureValid(oldTxs, oldAsset);
+        }
 
-    final others = (await _assetTxs(
-      tx.assetId,
-    )).where((t) => t.id != tx.id).toList();
-    _ensureValid([...others, normalized], asset);
+        final others = (await _assetTxs(
+          tx.assetId,
+        )).where((t) => t.id != tx.id).toList();
+        _ensureValid([...others, normalized], asset);
 
-    await _database.customStatement('DELETE FROM transactions WHERE id = ?', [
-      tx.id,
-    ]);
-    await _insert(normalized);
-  });
+        await _database.customStatement(
+          'DELETE FROM transactions WHERE id = ?',
+          [
+            tx.id,
+          ],
+        );
+        await _insert(normalized);
+        await _removeCashLegs(tx.id);
+        if (cashAssetId != null) {
+          await _addCashLeg(normalized, cashAssetId);
+        }
+      });
 
   @override
   Future<void> deleteTransaction(String id) =>
@@ -94,6 +107,7 @@ class DriftTransactionRepository implements TransactionRepository {
           'DELETE FROM transactions WHERE id = ?',
           [id],
         );
+        await _removeCashLegs(id);
       });
 
   @override
@@ -191,6 +205,67 @@ class DriftTransactionRepository implements TransactionRepository {
     return controller.stream;
   }
 
+  /// Tarik kas sebesar total beli, atau setor kas sebesar hasil jual, ke
+  /// [cashAssetId]. Saldo kas yang kurang ditolak seperti jual berlebih.
+  Future<void> _addCashLeg(Tx trade, String cashAssetId) async {
+    if (trade.type == TxType.dividend || trade.assetId == cashAssetId) {
+      throw const InvalidTransactionException();
+    }
+    final cash = await _requireAsset(cashAssetId);
+    if (!cash.isCash) {
+      throw const InvalidTransactionException();
+    }
+    final isBuy = trade.type == TxType.buy;
+    // Rupiah disimpan bulat.
+    final idr =
+        ((isBuy ? trade.amount + trade.fee : trade.amount - trade.fee) *
+                trade.fxRateToIdr)
+            .roundToDouble();
+    if (idr <= 0) {
+      return;
+    }
+    final leg = Tx(
+      id: cashLegIdOf(trade.id),
+      assetId: cashAssetId,
+      type: isBuy ? TxType.sell : TxType.buy,
+      quantity: idr,
+      pricePerUnit: 1,
+      amount: idr,
+      occurredAt: trade.occurredAt,
+      createdAt: trade.createdAt,
+      fundsTxId: trade.id,
+    );
+    final existing = (await _assetTxs(
+      cashAssetId,
+    )).where((t) => t.id != leg.id).toList();
+    _ensureValid([...existing, leg], cash);
+    await _insert(leg);
+  }
+
+  /// Menghapus pasangan kas [tradeId]; ditolak bila saldo kas sesudahnya
+  /// jadi kurang (mis. setoran hasil jual yang sudah dipakai).
+  Future<void> _removeCashLegs(String tradeId) async {
+    final rows = await _database
+        .customSelect(
+          'SELECT id, asset_id FROM transactions WHERE funds_tx_id = ?',
+          variables: [Variable.withString(tradeId)],
+        )
+        .get();
+    for (final row in rows) {
+      final legId = row.read<String>('id');
+      final cashAssetId = row.read<String>('asset_id');
+      final cash = await _requireAsset(cashAssetId);
+      final remaining = (await _assetTxs(
+        cashAssetId,
+      )).where((t) => t.id != legId).toList();
+      _ensureValid(remaining, cash);
+      await _database.customStatement(
+        'DELETE FROM transactions WHERE id = ?',
+        [legId],
+      );
+    }
+  }
+
   Future<({double lotFactor, bool isCash})> _requireAsset(
     String assetId,
   ) async {
@@ -280,6 +355,7 @@ class DriftTransactionRepository implements TransactionRepository {
     fxRateToIdr: fx ?? t.fxRateToIdr,
     fee: fee ?? t.fee,
     note: t.note,
+    fundsTxId: t.fundsTxId,
   );
 
   Future<List<Tx>> _assetTxs(String assetId) async {
@@ -304,7 +380,7 @@ class DriftTransactionRepository implements TransactionRepository {
 
   Future<void> _insert(Tx t) => _database.customStatement(
     'INSERT INTO transactions ($_columns) '
-    'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       t.id,
       t.assetId,
@@ -318,6 +394,7 @@ class DriftTransactionRepository implements TransactionRepository {
       _sec(t.occurredAt),
       t.note,
       _sec(t.createdAt),
+      t.fundsTxId,
     ],
   );
 
@@ -334,6 +411,7 @@ class DriftTransactionRepository implements TransactionRepository {
     occurredAt: _date(r.read<int>('occurred_at')),
     note: r.readNullable<String>('note'),
     createdAt: _date(r.read<int>('created_at')),
+    fundsTxId: r.readNullable<String>('funds_tx_id'),
   );
 }
 

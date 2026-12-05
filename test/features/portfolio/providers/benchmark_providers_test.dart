@@ -128,13 +128,15 @@ void main() {
     );
   });
 
-  test('portfolio row equals the total P/L percent of Beranda', () async {
+  test('portfolio row is the time-weighted return of the ALL chart', () async {
     final container = build();
     final rows = (await container.read(benchmarkComparisonProvider.future))!;
-    final pnl = (await container.read(totalPnlProvider.future))!;
+    final chart = (await container.read(
+      benchmarkChartProvider(CompareRange.all).future,
+    ))!;
     expect(rows.length, 4);
     expect(rows.first.benchmark, isNull);
-    expect(rows.first.percent, pnl.percent);
+    expect(rows.first.percent, chart.portfolio.last);
     expect(rows.map((r) => r.benchmark), [null, ...Benchmark.values]);
   });
 
@@ -222,14 +224,14 @@ void main() {
       },
     );
 
-    test('all uses total P/L', () async {
+    test('all uses the total P/L amount', () async {
       final container = build();
       final result = (await container.read(
         portfolioRangeReturnProvider(PortfolioChartRange.all).future,
       ))!;
       final pnl = (await container.read(totalPnlProvider.future))!;
       expect(result.amount, pnl.total);
-      expect(result.percent, pnl.percent);
+      expect(result.percent, result.series.last.percent);
     });
 
     test('is null before any transaction', () async {

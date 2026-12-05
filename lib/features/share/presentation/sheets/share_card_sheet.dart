@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/data/share_image_exporter.dart';
@@ -389,11 +391,13 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
 
     switch (_kind) {
       case ShareCardKind.performance:
-        final history =
-            ref.watch(portfolioHistoryProvider).valueOrNull ?? const [];
+        final allTime = ref
+            .watch(portfolioRangeReturnProvider(PortfolioChartRange.all))
+            .valueOrNull;
         final data = buildPerformanceShareData(
           summary: summary,
-          history: history,
+          returns: allTime?.series ?? const [],
+          profitLoss: allTime?.amount,
           now: now,
         );
         return PerformanceShareCard(

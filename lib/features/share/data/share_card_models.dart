@@ -4,9 +4,8 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/value_snapshot.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 
 enum ShareCardKind {
   performance,
@@ -202,35 +201,6 @@ List<double> largestRemainderPercentages(
   return [for (final value in floored) value / factor];
 }
 
-/// Deret kurva return sederhana (dalam persen) portofolio dari histori
-/// snapshot: `(nilai - modal) / modal * 100`. Snapshot tanpa modal (atau
-/// modal <= 0) dilewati. Titik live [liveReturnPct] ditambahkan di ujung bila
-/// berbeda dari titik terakhir, sehingga ujung kurva sama dengan angka utama
-/// di kartu. Kurang dari 2 titik jatuh ke `[0, liveReturnPct]`.
-List<double> buildPortfolioReturnSeries(
-  List<ValueSnapshot> history, {
-  required double liveReturnPct,
-}) {
-  final sorted = [...history]
-    ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-
-  final points = <double>[];
-  for (final snapshot in sorted) {
-    final cost = snapshot.totalCost;
-    if (cost != null && cost > 0) {
-      points.add(((snapshot.totalValue - cost) / cost) * 100);
-    }
-  }
-
-  if (points.isNotEmpty && (points.last - liveReturnPct).abs() > 0.05) {
-    points.add(liveReturnPct);
-  }
-  if (points.length < 2) {
-    return [0, liveReturnPct];
-  }
-  return points;
-}
-
 /// Deret kurva return (dalam persen) untuk satu aset dari histori snapshot-nya.
 List<double> buildHoldingReturnSeries(
   List<AssetSnapshot> history, {
@@ -271,37 +241,26 @@ List<double> buildHoldingReturnSeries(
   return points;
 }
 
+/// Kartu performa memakai angka yang sama dengan Beranda (All time) dan
+/// Perbandingan: return time-weighted [returns] (urut lama ke baru) dan
+/// untung/rugi total [profitLoss].
 PerformanceShareData buildPerformanceShareData({
   required PortfolioSummary summary,
-  required List<PortfolioSnapshot> history,
+  required List<ReturnPoint> returns,
+  required double? profitLoss,
   required DateTime now,
 }) {
-  // Sama persis dengan kartu ringkasan Beranda: aset aktif, nilai total,
-  // dan return dihitung lewat fungsi yang sama (bukan TWR).
   final active = activePositionsOf(summary.positions);
   final totalValue = summary.totalValue;
-  final portfolioReturn = totalPortfolioReturn(active);
-  final returnPct = portfolioReturn?.percentage ?? 0.0;
-  final profitLoss = portfolioReturn?.amount;
+  final percents = [
+    for (final point in returns)
+      if (point.percent != null) point.percent!,
+  ];
+  final returnPct = percents.isEmpty ? 0.0 : percents.last;
   // Modal yang ditampilkan: tanpa kas, seperti di Beranda.
   final totalCost = investedCapitalOf(active);
-
-  final series = buildPortfolioReturnSeries(history, liveReturnPct: returnPct);
-
-  DateTime? startedAt;
-  if (history.isNotEmpty) {
-    startedAt = history
-        .map((item) => item.recordedAt)
-        .reduce((a, b) => a.isBefore(b) ? a : b);
-  } else if (active.isNotEmpty) {
-    final validDates = active
-        .map((position) => position.lastUpdatedAt)
-        .where((date) => date.millisecondsSinceEpoch > 0)
-        .toList(growable: false);
-    if (validDates.isNotEmpty) {
-      startedAt = validDates.reduce((a, b) => a.isBefore(b) ? a : b);
-    }
-  }
+  final series = percents.length < 2 ? [0.0, returnPct] : percents;
+  final startedAt = returns.isEmpty ? null : returns.first.day;
 
   // Aset non-kas dengan persentase return tertinggi.
   PortfolioPosition? topGainer;

@@ -1,6 +1,7 @@
 import 'package:sararia_portfolio/core/errors/app_exceptions.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/price_input.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 
@@ -32,6 +33,9 @@ String transactionErrorMessage(
       return l10n.txErrorDeleteOversold;
     }
     final issue = error.issues.first;
+    if (txId != null && issue.txId == cashLegIdOf(txId)) {
+      return l10n.txErrorCashShort(formatCurrency(issue.available));
+    }
     if (txId != null && issue.txId != txId) {
       return l10n.txErrorOversoldOther;
     }

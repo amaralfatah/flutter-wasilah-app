@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
@@ -16,6 +17,8 @@ import 'package:sararia_portfolio/features/portfolio/providers/portfolio_provide
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/memory_transaction_repository.dart';
 
@@ -123,9 +126,12 @@ Future<(GoRouter, MemoryTransactionRepository)> _pump(
   );
   addTearDown(router.dispose);
 
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
         transactionRepositoryProvider.overrideWithValue(repository),
         assetListProvider.overrideWith((ref) async => _assets),
         portfolioChangesProvider.overrideWith(
@@ -197,6 +203,52 @@ void main() {
     expect(saved.quantity, 2);
     expect(saved.pricePerUnit, 150000);
     expect(saved.amount, 300000);
+  });
+
+  testWidgets('total paid mode derives the price per share', (tester) async {
+    final (router, repository) = await _pump(tester);
+    await _open(
+      tester,
+      router,
+      RouteNames.transactionNewPath(assetId: 'bbca', type: 'buy'),
+    );
+    await tester.enterText(_field(0), '2');
+    await tester.tap(find.text('Isi total yang dibayar'));
+    await tester.pump();
+    await tester.enterText(_field(1), '1850000');
+    await tester.pump();
+    expect(find.text('Rp9.250'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    final saved = repository.txs.single;
+    expect(saved.quantity, 2);
+    expect(saved.pricePerUnit, 9250);
+    expect(saved.amount, 1850000);
+  });
+
+  testWidgets('pay from cash sends the cash account', (tester) async {
+    final (router, repository) = await _pump(tester);
+    await _open(
+      tester,
+      router,
+      RouteNames.transactionNewPath(assetId: 'btc', type: 'buy'),
+    );
+    await tester.enterText(_field(0), '2');
+    await tester.enterText(_field(1), '150000');
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Bayar dari kas'));
+    await tester.pump();
+    await tester.tap(find.text('Bayar dari kas'));
+    await tester.pump();
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(repository.txs.single.assetId, 'btc');
+    expect(repository.lastCashAssetId, 'kas');
   });
 
   testWidgets('selling more than held shows a plain message', (tester) async {

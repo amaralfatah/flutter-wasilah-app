@@ -57,6 +57,8 @@ class _ComparisonPageState extends ConsumerState<ComparisonPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(l10n.comparisonMethodNote, style: style),
+                const SizedBox(height: AppSpacing.md),
                 Text(l10n.comparisonDividendNote, style: style),
                 if (incomplete) ...[
                   const SizedBox(height: AppSpacing.md),

@@ -48,8 +48,31 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+      // Database berisi data: pasang baru yang kosong sengaja tidak dibackup.
+      await container
+          .read(appDatabaseProvider)
+          .customStatement(
+            'INSERT INTO assets (id, name, code, category) '
+            "VALUES ('a', 'A', 'A', 'stock')",
+          );
       return (container, reporter);
     }
+
+    test('a fresh empty install is not backed up', () async {
+      var attempts = 0;
+      final (container, _) = await createContainer(() {
+        attempts++;
+        throw Exception('should not run');
+      });
+      await container
+          .read(appDatabaseProvider)
+          .customStatement('DELETE FROM assets');
+
+      await container.read(backupControllerProvider.notifier).maybeAutoBackup();
+
+      expect(attempts, 0);
+      expect(container.read(backupControllerProvider).error, isNull);
+    });
 
     test('an unexpected failure is reported and shown', () async {
       final (container, reporter) = await createContainer(

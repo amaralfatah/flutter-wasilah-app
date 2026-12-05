@@ -887,7 +887,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String soldAssetSummary(String amount) {
-    return 'Untung terealisasi $amount';
+    return 'Terealisasi $amount';
+  }
+
+  @override
+  String soldAssetsCount(int count) {
+    return '$count aset';
   }
 
   @override
@@ -1217,6 +1222,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get comparisonChartEmpty => 'Datanya belum cukup untuk digambar.';
 
   @override
+  String get comparisonMethodNote =>
+      'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Beranda dan kartu share memakai persen yang sama.';
+
+  @override
   String get comparisonDividendNote =>
       'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.';
 
@@ -1225,5 +1234,130 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comparisonIncompleteNote =>
-      'Sebagian data pembanding baru ada setelah pembelian pertama Anda, jadi angkanya perkiraan.';
+      'Sebagian data pembanding baru ada setelah catatan pertama Anda, jadi angkanya perkiraan.';
+
+  @override
+  String get rebuildTitle => 'Susun ulang riwayat';
+
+  @override
+  String get rebuildSettingsSubtitle =>
+      'Dari catatan bulanan sebelum ada transaksi';
+
+  @override
+  String get rebuildIntro =>
+      'Saat aplikasi beralih ke catatan transaksi, setiap aset hanya mendapat satu transaksi Saldo awal. Aplikasi bisa menyusun riwayatnya lagi dari catatan bulanan Anda. Transaksi yang Anda catat sendiri tidak diubah.';
+
+  @override
+  String rebuildTxCount(int count, int records) {
+    return '$count transaksi dari $records catatan bulanan';
+  }
+
+  @override
+  String get rebuildBecomesFund =>
+      'Nilainya tumbuh setiap bulan, jadi aset ini dipindah ke kategori Reksa Dana supaya imbal hasilnya terhitung.';
+
+  @override
+  String get rebuildProblemsHeader => 'Perlu Anda periksa';
+
+  @override
+  String get rebuildProblemMissingCost =>
+      'Modal di catatan lama kosong. Isi modalnya di transaksi Saldo awal.';
+
+  @override
+  String get rebuildProblemMissingPrices =>
+      'Harga penutupan pada tanggal catatan belum tersedia. Buka lagi halaman ini saat online.';
+
+  @override
+  String get rebuildProblemInconsistent =>
+      'Catatan lama tidak cocok dengan jumlah yang Anda pegang, jadi riwayatnya tidak disusun otomatis.';
+
+  @override
+  String get rebuildProblemUnsupportedCurrency =>
+      'Aset berharga manual dalam mata uang asing belum bisa disusun otomatis.';
+
+  @override
+  String get rebuildEditOpening => 'Ubah Saldo awal';
+
+  @override
+  String rebuildApply(int count) {
+    return 'Susun ulang $count aset';
+  }
+
+  @override
+  String get rebuildConfirmTitle => 'Susun ulang riwayat?';
+
+  @override
+  String get rebuildConfirmMessage =>
+      'Transaksi Saldo awal akan diganti dengan transaksi per bulan. Pastikan backup terbaru sudah ada, supaya Anda bisa kembali bila hasilnya tidak sesuai.';
+
+  @override
+  String get rebuildConfirmLabel => 'Susun ulang';
+
+  @override
+  String get rebuildDone => 'Riwayat sudah disusun ulang.';
+
+  @override
+  String get rebuildEmptyTitle => 'Tidak ada yang perlu disusun ulang';
+
+  @override
+  String get rebuildEmptyMessage =>
+      'Semua aset sudah memakai riwayat transaksi.';
+
+  @override
+  String get txFundFromCash => 'Bayar dari kas';
+
+  @override
+  String get txSettleToCash => 'Masukkan hasilnya ke kas';
+
+  @override
+  String get txTransferToCash => 'Pindahkan ke kas lain';
+
+  @override
+  String get txCashAccountLabel => 'Akun kas';
+
+  @override
+  String txCashBalance(String balance) {
+    return 'Saldo $balance';
+  }
+
+  @override
+  String get txNoCashAccount =>
+      'Anda belum punya aset kas. Tambahkan dulu di Daftar aset.';
+
+  @override
+  String txCashLegBuy(String code) {
+    return 'Beli $code';
+  }
+
+  @override
+  String txCashLegSell(String code) {
+    return 'Jual $code';
+  }
+
+  @override
+  String txErrorCashShort(String available) {
+    return 'Saldo kas tidak cukup untuk ini (tersedia $available). Kurangi jumlahnya atau matikan Bayar dari kas.';
+  }
+
+  @override
+  String get txCashLegEditHint =>
+      'Transaksi ini tercatat otomatis dari pembelian atau penjualan. Ubah transaksi asalnya.';
+
+  @override
+  String get txEnterTotalPaid => 'Isi total yang dibayar';
+
+  @override
+  String get txEnterTotalReceived => 'Isi total yang diterima';
+
+  @override
+  String get txEnterPrice => 'Isi harga per unit';
+
+  @override
+  String get txTotalRequired => 'Isi totalnya dulu.';
+
+  @override
+  String get txTotalInvalid => 'Total harus lebih dari biaya.';
+
+  @override
+  String get manualPriceSaveFailed => 'Harga belum bisa disimpan. Coba lagi.';
 }

@@ -300,7 +300,8 @@ void main() {
         div(10, at: d(2), tax: 3, fx: 16500),
       ]);
       expect(p.dividendsIdr, 7 * 16500);
-      expect(p.lastFxRate, 16500);
+      // Kurs pasangan harga beli terakhir, bukan kurs dividen.
+      expect(p.lastFxRate, 16000);
     });
 
     test('dividends do not touch quantity, cost or lastTxPrice', () {
@@ -308,6 +309,71 @@ void main() {
       expect(p.quantity, 1);
       expect(p.costBasisIdr, 100);
       expect(p.lastTxPrice, 100);
+    });
+  });
+
+  group('mixed currencies', () {
+    test('IDR buy on USD asset: avg in last trade currency (IDR)', () {
+      final p = replay([
+        buy(1, 100, at: d(1), fx: 16000, currency: 'USD'),
+        buy(1, 1700000, at: d(2)),
+      ]);
+      expect(p.priceCurrency, 'IDR');
+      expect(p.costBasisIdr, 3300000);
+      expect(p.avgPrice, closeTo(1650000, 1e-6));
+    });
+
+    test('USD buy after IDR buy: IDR part converted at last USD rate', () {
+      final p = replay([
+        buy(1, 1700000, at: d(1)),
+        buy(1, 100, at: d(2), fx: 17000, currency: 'USD'),
+      ]);
+      expect(p.priceCurrency, 'USD');
+      expect(p.avgPrice, closeTo(100, 1e-9));
+    });
+
+    test('sell keeps mixed avg unchanged', () {
+      final p = replay([
+        buy(1, 100, at: d(1), fx: 16000, currency: 'USD'),
+        buy(1, 1700000, at: d(2)),
+        tx(
+          TxType.sell,
+          qty: 1,
+          price: 120,
+          fx: 16000,
+          currency: 'USD',
+          at: d(3),
+        ),
+      ]);
+      expect(p.priceCurrency, 'USD');
+      expect(p.avgPrice, closeTo(3300000 / 2 / 16000, 1e-9));
+    });
+
+    test('preferred USD keeps avg in USD after an IDR buy', () {
+      final p = replay(
+        [
+          buy(1, 100, at: d(1), fx: 16000, currency: 'USD'),
+          buy(1, 1700000, at: d(2)),
+        ],
+        preferredCurrency: 'USD',
+      );
+      expect(p.priceCurrency, 'USD');
+      expect(p.avgPrice, closeTo((100 + 1700000 / 16000) / 2, 1e-9));
+    });
+
+    test('preferred currency without known rate falls back', () {
+      final p = replay([buy(1, 1700000, at: d(1))], preferredCurrency: 'USD');
+      expect(p.priceCurrency, 'IDR');
+      expect(p.avgPrice, 1700000);
+    });
+
+    test('single currency USD unchanged', () {
+      final p = replay([
+        buy(1, 100, at: d(1), fx: 16000, currency: 'USD'),
+        buy(1, 200, at: d(2), fx: 17000, currency: 'USD'),
+      ]);
+      expect(p.priceCurrency, 'USD');
+      expect(p.avgPrice, 150);
     });
   });
 

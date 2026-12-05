@@ -79,7 +79,7 @@ class _ManualPriceSheetState extends ConsumerState<ManualPriceSheet> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = context.l10n.txErrorGeneric;
+          _error = context.l10n.manualPriceSaveFailed;
         });
       }
     }

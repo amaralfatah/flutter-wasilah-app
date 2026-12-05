@@ -254,7 +254,12 @@ List<DailyPoint> composeValueHistory({
   final firstKey = firstDay == null ? null : dayKeyOf(firstDay);
   final old =
       snapshots
-          .where((s) => firstKey == null || dayKeyOf(s.recordedAt) < firstKey)
+          .where(
+            // Catatan kosong (nilai 0) tidak membawa informasi.
+            (s) =>
+                s.totalValue > 0 &&
+                (firstKey == null || dayKeyOf(s.recordedAt) < firstKey),
+          )
           .toList()
         ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
   final result = [

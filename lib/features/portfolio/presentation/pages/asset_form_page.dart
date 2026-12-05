@@ -11,6 +11,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/asset_management_controller.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
@@ -265,6 +266,18 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
 
   Future<void> _deleteAsset(Asset asset) async {
     final l10n = context.l10n;
+    // Aset bertransaksi tidak bisa dihapus: beri tahu sebelum minta
+    // konfirmasi, bukan sesudahnya.
+    final txs = await ref
+        .read(transactionRepositoryProvider)
+        .listTransactions(assetId: asset.id);
+    if (!mounted) {
+      return;
+    }
+    if (txs.isNotEmpty) {
+      _showError(const AssetHasHoldingException());
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.deleteAssetTitle,

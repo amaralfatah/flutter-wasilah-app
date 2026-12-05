@@ -29,6 +29,16 @@ final FutureProviderFamily<Tx?, String> transactionDetailProvider =
       return all.where((tx) => tx.id == txId).firstOrNull;
     });
 
+/// Pasangan kas satu transaksi ("Bayar dari kas"); `null` bila tidak ada.
+final FutureProviderFamily<Tx?, String> cashLegProvider =
+    FutureProvider.family<Tx?, String>((ref, txId) async {
+      ref.watch(portfolioChangesProvider);
+      final all = await ref
+          .watch(transactionRepositoryProvider)
+          .listTransactions();
+      return all.where((tx) => tx.fundsTxId == txId).firstOrNull;
+    });
+
 /// Harga manual terbaru satu aset; `null` bila belum pernah dicatat.
 final StreamProviderFamily<ManualPrice?, String> latestManualPriceProvider =
     StreamProvider.family<ManualPrice?, String>((ref, assetId) {
@@ -49,21 +59,31 @@ class TransactionController extends AsyncNotifier<void> {
 
   TransactionRepository get _repo => ref.read(transactionRepositoryProvider);
 
-  Future<void> add(Tx tx) => _run(() => _repo.addTransaction(tx));
+  /// [cashAssetId]: lihat [TransactionRepository.addTransaction].
+  Future<void> add(Tx tx, {String? cashAssetId}) =>
+      _run(() => _repo.addTransaction(tx, cashAssetId: cashAssetId));
 
-  Future<void> edit(Tx tx) => _run(() => _repo.updateTransaction(tx));
+  Future<void> edit(Tx tx, {String? cashAssetId}) =>
+      _run(() => _repo.updateTransaction(tx, cashAssetId: cashAssetId));
 
-  /// Menghapus dan mengembalikan transaksinya, supaya UI bisa menawarkan
-  /// urungkan lewat [restore]. `null` bila transaksi tidak ada.
-  Future<Tx?> delete(String id) => _run(() async {
+  /// Menghapus dan mengembalikan transaksinya beserta pasangan kasnya,
+  /// supaya UI bisa menawarkan urungkan lewat [restore]. `null` bila
+  /// transaksi tidak ada.
+  Future<List<Tx>?> delete(String id) => _run(() async {
     final all = await _repo.listTransactions();
     final tx = all.where((t) => t.id == id).firstOrNull;
     if (tx == null) return null;
+    final legs = all.where((t) => t.fundsTxId == id);
     await _repo.deleteTransaction(id);
-    return tx;
+    return [tx, ...legs];
   });
 
-  Future<void> restore(Tx tx) => _run(() => _repo.restoreTransaction(tx));
+  /// Transaksi asal dimasukkan lebih dulu, lalu pasangan kasnya.
+  Future<void> restore(List<Tx> txs) => _run(() async {
+    for (final tx in txs) {
+      await _repo.restoreTransaction(tx);
+    }
+  });
 
   Future<void> addManualPrice({
     required String assetId,

@@ -34,10 +34,12 @@ class FakeTransactionRepository implements TransactionRepository {
       Stream.fromFuture(manualPrices(assetId));
 
   @override
-  Future<void> addTransaction(Tx tx) => throw UnimplementedError();
+  Future<void> addTransaction(Tx tx, {String? cashAssetId}) =>
+      throw UnimplementedError();
 
   @override
-  Future<void> updateTransaction(Tx tx) => throw UnimplementedError();
+  Future<void> updateTransaction(Tx tx, {String? cashAssetId}) =>
+      throw UnimplementedError();
 
   @override
   Future<void> deleteTransaction(String id) => throw UnimplementedError();

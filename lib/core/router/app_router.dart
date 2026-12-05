@@ -12,7 +12,9 @@ import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboar
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/holding_detail_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/master_asset_list_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/rebuild_history_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/returns_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/pages/sold_assets_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/transaction_form_page.dart';
 import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_detail_page.dart';
@@ -66,6 +68,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // ======================= PORTOFOLIO ========================
+      GoRoute(
+        path: RouteNames.soldAssets,
+        builder: (context, state) => const SoldAssetsPage(),
+      ),
       GoRoute(
         path: '${RouteNames.portfolio}/:id',
         builder: (context, state) {
@@ -130,6 +136,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.backupRestore,
         builder: (context, state) => const RestorePage(),
+      ),
+      GoRoute(
+        path: RouteNames.rebuildHistory,
+        builder: (context, state) => const RebuildHistoryPage(),
       ),
       GoRoute(
         path: '${RouteNames.target}/:id',

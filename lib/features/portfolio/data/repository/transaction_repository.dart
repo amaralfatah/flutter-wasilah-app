@@ -10,12 +10,16 @@ abstract interface class TransactionRepository {
 
   Future<List<Tx>> listTransactions({String? assetId});
 
-  Future<void> addTransaction(Tx tx);
+  /// [cashAssetId]: beli dibayar dari (atau hasil jual masuk ke) aset kas
+  /// itu, dicatat sebagai tarik/setor kas berpasangan ([cashLegIdOf]).
+  Future<void> addTransaction(Tx tx, {String? cashAssetId});
 
   /// Mengganti transaksi ber-id sama. Boleh memindahkan ke aset lain; kedua
-  /// linimasa divalidasi.
-  Future<void> updateTransaction(Tx tx);
+  /// linimasa divalidasi. Pasangan kas lama diganti sesuai [cashAssetId]
+  /// (`null` melepasnya).
+  Future<void> updateTransaction(Tx tx, {String? cashAssetId});
 
+  /// Ikut menghapus pasangan kasnya.
   Future<void> deleteTransaction(String id);
 
   /// Memasukkan kembali transaksi yang baru dihapus (urungkan).

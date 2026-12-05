@@ -885,7 +885,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String soldAssetSummary(String amount) {
-    return 'Realized profit $amount';
+    return 'Realized $amount';
+  }
+
+  @override
+  String soldAssetsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assets',
+      one: '1 asset',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1215,6 +1226,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comparisonChartEmpty => 'Not enough data to draw yet.';
 
   @override
+  String get comparisonMethodNote =>
+      'These percentages only follow price changes, so buying, selling, and deposits do not change them. Home and the share card use the same percentage.';
+
+  @override
   String get comparisonDividendNote =>
       'Dividends are not counted for the benchmarks, because IHSG and S&P 500 only track prices.';
 
@@ -1223,5 +1238,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonIncompleteNote =>
-      'Some benchmark data only starts after your first purchase, so those figures are estimates.';
+      'Some benchmark data only starts after your first record, so those figures are estimates.';
+
+  @override
+  String get rebuildTitle => 'Rebuild history';
+
+  @override
+  String get rebuildSettingsSubtitle =>
+      'From the monthly records kept before transactions';
+
+  @override
+  String get rebuildIntro =>
+      'When the app moved to transactions, each asset got a single Opening balance. The app can rebuild its history from your monthly records. Transactions you entered yourself stay as they are.';
+
+  @override
+  String rebuildTxCount(int count, int records) {
+    return '$count transactions from $records monthly records';
+  }
+
+  @override
+  String get rebuildBecomesFund =>
+      'Its value grew month to month, so it moves to Mutual Funds and its return is counted.';
+
+  @override
+  String get rebuildProblemsHeader => 'Needs your check';
+
+  @override
+  String get rebuildProblemMissingCost =>
+      'The old records have no cost. Enter it in the Opening balance transaction.';
+
+  @override
+  String get rebuildProblemMissingPrices =>
+      'Closing prices for those dates aren\'t available yet. Open this page again when you\'re online.';
+
+  @override
+  String get rebuildProblemInconsistent =>
+      'The old records don\'t match what you hold, so the history isn\'t rebuilt automatically.';
+
+  @override
+  String get rebuildProblemUnsupportedCurrency =>
+      'Manually priced assets in a foreign currency can\'t be rebuilt automatically yet.';
+
+  @override
+  String get rebuildEditOpening => 'Edit opening balance';
+
+  @override
+  String rebuildApply(int count) {
+    return 'Rebuild $count assets';
+  }
+
+  @override
+  String get rebuildConfirmTitle => 'Rebuild history?';
+
+  @override
+  String get rebuildConfirmMessage =>
+      'Each Opening balance will be replaced with monthly transactions. Make sure you have a recent backup, so you can go back if the result looks wrong.';
+
+  @override
+  String get rebuildConfirmLabel => 'Rebuild';
+
+  @override
+  String get rebuildDone => 'History rebuilt.';
+
+  @override
+  String get rebuildEmptyTitle => 'Nothing to rebuild';
+
+  @override
+  String get rebuildEmptyMessage =>
+      'Every asset already uses transaction history.';
+
+  @override
+  String get txFundFromCash => 'Pay from cash';
+
+  @override
+  String get txSettleToCash => 'Add the proceeds to cash';
+
+  @override
+  String get txTransferToCash => 'Move to another cash account';
+
+  @override
+  String get txCashAccountLabel => 'Cash account';
+
+  @override
+  String txCashBalance(String balance) {
+    return 'Balance $balance';
+  }
+
+  @override
+  String get txNoCashAccount =>
+      'You don\'t have a cash asset yet. Add one in the asset list first.';
+
+  @override
+  String txCashLegBuy(String code) {
+    return 'Buy $code';
+  }
+
+  @override
+  String txCashLegSell(String code) {
+    return 'Sell $code';
+  }
+
+  @override
+  String txErrorCashShort(String available) {
+    return 'Not enough cash for this (available $available). Lower the amount or turn off Pay from cash.';
+  }
+
+  @override
+  String get txCashLegEditHint =>
+      'This was recorded automatically from a purchase or sale. Edit that transaction instead.';
+
+  @override
+  String get txEnterTotalPaid => 'Enter total paid instead';
+
+  @override
+  String get txEnterTotalReceived => 'Enter total received instead';
+
+  @override
+  String get txEnterPrice => 'Enter price per unit instead';
+
+  @override
+  String get txTotalRequired => 'Enter the total first.';
+
+  @override
+  String get txTotalInvalid => 'The total must be more than the fee.';
+
+  @override
+  String get manualPriceSaveFailed =>
+      'The price couldn\'t be saved. Try again.';
 }

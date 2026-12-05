@@ -6,6 +6,7 @@ import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/currency_picker.dart';
@@ -44,9 +45,6 @@ class HoldingMetricsList extends ConsumerWidget {
     final totalCost = position.totalCost;
     final profitLoss = position.profitLoss;
     final hide = ref.watch(hideBalanceProvider);
-    final profitColor = profitLoss == null
-        ? null
-        : profitLossColorOf(context, profitLoss);
 
     final storedCurrency = position.effectivePriceCurrency;
     final quoteCurrency = quote?.currency.toUpperCase();
@@ -73,6 +71,28 @@ class HoldingMetricsList extends ConsumerWidget {
       final to = rateOf(display);
       return from == null || to == null ? null : price * from / to;
     }
+
+    // Aset berharga USD: modal USD sesuai yang dibayar (harga rata-rata x
+    // jumlah), bukan modal rupiah dibagi kurs hari ini, supaya untung/rugi
+    // USD tidak tercampur naik-turun rupiah.
+    final usdCost =
+        display == 'USD' && storedCurrency == 'USD' && usdRate != null
+        ? switch ((position.avgBuyPrice, position.quantity)) {
+            (final avg?, final qty?) when !isCash =>
+              avg * qty * lotToShareFactor(position.asset.marketSymbol),
+            _ => null,
+          }
+        : null;
+    final usdPnl = usdCost == null
+        ? null
+        : position.currentValue / usdRate! - usdCost;
+    final shownPnl = usdPnl ?? profitLoss;
+    final shownColor = shownPnl == null
+        ? null
+        : profitLossColorOf(context, shownPnl);
+    final shownPercent = usdCost != null && usdCost > 0
+        ? usdPnl! / usdCost * 100
+        : position.profitLossPercentage;
 
     // Modal, nilai, dan untung/rugi tersimpan dalam IDR.
     String money(double idr, {bool signed = false}) {
@@ -135,7 +155,11 @@ class HoldingMetricsList extends ConsumerWidget {
           if (totalCost != null && !isCash && !isSold)
             _MetricRow(
               label: l10n.totalCostLabel,
-              value: money(totalCost),
+              value: usdCost == null
+                  ? money(totalCost)
+                  : hide
+                  ? maskedBalance
+                  : formatPrice(usdCost, 'USD'),
               toggleBalanceOnTap: true,
             ),
           if (!isSold)
@@ -149,16 +173,20 @@ class HoldingMetricsList extends ConsumerWidget {
               !isCash &&
               !isSold) ...[
             _MetricRow(
-              label: profitLossLabel(context, profitLoss),
-              value: money(profitLoss, signed: true),
-              valueColor: profitColor,
+              label: profitLossLabel(context, shownPnl!),
+              value: usdPnl == null
+                  ? money(profitLoss, signed: true)
+                  : hide
+                  ? maskedBalance
+                  : formatSignedPrice(usdPnl, 'USD'),
+              valueColor: shownColor,
               toggleBalanceOnTap: true,
             ),
-            if (position.profitLossPercentage case final percentage?)
+            if (shownPercent case final percentage?)
               _MetricRow(
                 label: l10n.commonReturnLabel,
                 value: formatSignedPercentage(percentage),
-                valueColor: profitColor,
+                valueColor: shownColor,
               ),
           ],
           if (realized != 0)

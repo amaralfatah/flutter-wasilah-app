@@ -17,7 +17,7 @@ class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   // Samakan dengan `version` di pubspec.yaml setiap rilis.
-  static const _appVersion = '1.3.0+6';
+  static const _appVersion = '1.3.1+7';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +53,13 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.inventory_2_outlined,
             title: l10n.settingsAssetsLabel,
             onTap: () => unawaited(context.push(RouteNames.masterAssets)),
+          ),
+          const SettingsDivider(),
+          SettingsTile(
+            icon: Icons.history,
+            title: l10n.rebuildTitle,
+            subtitle: l10n.rebuildSettingsSubtitle,
+            onTap: () => unawaited(context.push(RouteNames.rebuildHistory)),
           ),
           const SettingsDivider(),
           SettingsTile(

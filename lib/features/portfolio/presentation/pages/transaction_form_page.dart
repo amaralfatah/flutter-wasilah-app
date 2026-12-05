@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
+import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
@@ -20,7 +21,8 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/price_in
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/transaction_error_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/currency_picker.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/date_time_field.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/trade_amount_field.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/trade_amount_field.dart'
+    show tradeCurrencies;
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/transaction_tile.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
@@ -87,6 +89,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   bool _saving = false;
   String? _formError;
 
+  /// Beli/jual diisi dengan total dibayar/diterima; harga per unit dihitung.
+  bool _byTotal = false;
+
+  /// Akun kas "Bayar dari kas"; `null` bila tidak dipakai.
+  String? _cashAssetId;
+  bool _cashLoaded = false;
+
   bool get _isEditing => widget.txId != null;
 
   @override
@@ -121,6 +130,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     if (tx.type == TxType.dividend) {
       _amountController.text = formatPriceInput(tx.amount, tx.priceCurrency);
     } else {
+      final total = tx.type == TxType.buy
+          ? tx.amount + tx.fee
+          : tx.amount - tx.fee;
+      _amountController.text = formatPriceInput(total, tx.priceCurrency);
       _quantityController.text = formatQuantityInput(tx.quantity);
       _priceController.text = formatPriceInput(
         tx.pricePerUnit,
@@ -132,6 +145,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _feeController.text = formatPriceInput(tx.fee, tx.priceCurrency);
     }
     _noteController.text = tx.note ?? '';
+    _cashLoaded = true;
+    unawaited(() async {
+      final leg = await ref.read(cashLegProvider(tx.id).future);
+      if (mounted && leg != null) {
+        setState(() => _cashAssetId = leg.assetId);
+      }
+    }());
   }
 
   /// Mengisi harga dan mata uang dari harga pasar, harga manual, atau
@@ -210,6 +230,49 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
   }
 
+  /// Tanggal lampau: harga dan kurs diganti penutupan hari itu, selama
+  /// Anda belum mengetik sendiri. Hari ini tetap memakai harga terkini.
+  Future<void> _prefillForDate(Asset asset) async {
+    final symbol = asset.marketSymbol;
+    final day = _occurredAt;
+    final now = DateTime.now();
+    if (asset.category == AssetCategory.cash ||
+        (day.year == now.year &&
+            day.month == now.month &&
+            day.day == now.day)) {
+      return;
+    }
+    final market = ref.read(marketRepositoryProvider);
+    final from = day.subtract(const Duration(days: 10));
+    double? price;
+    double? rate;
+    try {
+      if (symbol != null && !_priceTouched && _currency == _assetCurrency) {
+        price = closeOn(await market.getDailyCloses(symbol, from: from), day);
+      }
+      final currency = _currency;
+      if (currency != 'IDR' && !_fxTouched) {
+        rate = closeOn(
+          await market.getDailyCloses(fxSymbolOf(currency), from: from),
+          day,
+        );
+      }
+    } on Object catch (_) {
+      // Offline tanpa riwayat harga: isian tetap seperti sebelumnya.
+    }
+    if (!mounted || _occurredAt != day || _assetId != asset.id) {
+      return;
+    }
+    setState(() {
+      if (price != null && !_priceTouched) {
+        _priceController.text = formatPriceInput(price, _currency);
+      }
+      if (rate != null && !_fxTouched) {
+        _fxController.text = formatPriceInput(rate, 'IDR');
+      }
+    });
+  }
+
   void _onAssetPicked(String id) {
     setState(() {
       _assetId = id;
@@ -250,15 +313,16 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       unawaited(_prefillFx());
     }
     var filled = false;
-    var quantity = reading.quantity;
+    // Lot tanpa simbol .JK tidak ditebak: jumlahnya dibiarkan kosong.
+    final quantity = reading.quantityIn(lot);
     if (quantity != null) {
-      if (lot != 1 && reading.quantityUnit == ScreenshotQuantityUnit.share) {
-        quantity /= lot;
-      }
       _quantityController.text = formatQuantityInput(quantity);
       filled = true;
     }
     final amount = reading.amount;
+    if (amount != null) {
+      _amountController.text = formatPriceInput(amount, _currency);
+    }
     if (amount != null && quantity != null && quantity > 0) {
       _priceController.text = formatPriceInput(
         amount / (quantity * lot),
@@ -283,6 +347,42 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         : parseDecimalInput(text);
   }
 
+  /// Harga per unit dari total dibayar (sudah termasuk biaya) atau total
+  /// diterima (sudah dipotong biaya); `null` bila isiannya belum lengkap.
+  double? _priceFromTotal(Asset asset) {
+    final quantity = _parsedQuantity(asset);
+    final total = parsePriceInput(_amountController.text, _currency);
+    final fee = _optionalFee();
+    if (quantity == null || quantity <= 0 || total == null || fee == null) {
+      return null;
+    }
+    final gross = _type == TxType.sell ? total + fee : total - fee;
+    return gross / (quantity * lotToShareFactor(asset.marketSymbol));
+  }
+
+  /// Beralih antara harga per unit dan total; isian yang ada dikonversi.
+  void _toggleByTotal(Asset asset) {
+    final byTotal = !_byTotal;
+    if (byTotal) {
+      final total = _totalInCurrency(asset);
+      if (total != null) {
+        _amountController.text = formatPriceInput(total, _currency);
+      }
+    } else {
+      final price = _priceFromTotal(asset);
+      if (price != null && price >= 0) {
+        _priceController.text = formatPriceInput(price, _currency);
+        _priceTouched = true;
+      }
+    }
+    setState(() => _byTotal = byTotal);
+    unawaited(
+      ref
+          .read(preferencesServiceProvider)
+          .writeTradeByTotal(asset.id, enabled: byTotal),
+    );
+  }
+
   double? _optionalFee() {
     final text = _feeController.text.trim();
     return text.isEmpty ? 0 : parsePriceInput(text, _currency);
@@ -297,6 +397,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     if (_type == TxType.dividend) {
       final amount = parsePriceInput(_amountController.text, _currency);
       return amount == null ? null : amount - fee;
+    }
+    if (_byTotal) {
+      return parsePriceInput(_amountController.text, _currency);
     }
     final quantity = _parsedQuantity(asset);
     final price = parsePriceInput(_priceController.text, _currency);
@@ -338,7 +441,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       amount = quantity;
     } else {
       quantity = _parsedQuantity(asset)!;
-      price = parsePriceInput(_priceController.text, currency)!;
+      price = _byTotal
+          ? _priceFromTotal(asset)!
+          : parsePriceInput(_priceController.text, currency)!;
       amount = quantity * lot * price;
     }
 
@@ -359,11 +464,23 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
 
     setState(() => _saving = true);
     final controller = ref.read(transactionControllerProvider.notifier);
+    // Kas: hanya tarik yang bisa dipindahkan ke kas lain.
+    final cashAssetId =
+        _type == TxType.dividend ||
+            (isCash && _type != TxType.sell) ||
+            _cashAssetId == asset.id
+        ? null
+        : _cashAssetId;
     try {
       if (_isEditing) {
-        await controller.edit(tx);
+        await controller.edit(tx, cashAssetId: cashAssetId);
       } else {
-        await controller.add(tx);
+        await controller.add(tx, cashAssetId: cashAssetId);
+      }
+      if (!isCash && _type != TxType.dividend) {
+        await ref
+            .read(preferencesServiceProvider)
+            .writeTradeCashAssetId(cashAssetId);
       }
       if (mounted) {
         context.pop();
@@ -453,6 +570,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
 
     if (asset != null && _prefilledFor != asset.id) {
       _prefilledFor = asset.id;
+      _byTotal = ref
+          .read(preferencesServiceProvider)
+          .readTradeByTotal(asset.id);
       if (asset.category == AssetCategory.cash && _type == TxType.dividend) {
         _type = TxType.buy;
       }
@@ -709,6 +829,22 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   : null;
             },
           )
+        else if (_byTotal)
+          AppTextField(
+            label: isSell ? l10n.txTotalReceivedLabel : l10n.txTotalPaidLabel,
+            controller: _amountController,
+            keyboardType: decimalKeyboard,
+            inputFormatters: priceFormatters(_currency),
+            suffixIcon: currencyPicker(),
+            onChanged: (_) => setState(() {}),
+            validator: (value) {
+              if (isBlank(value)) {
+                return l10n.txTotalRequired;
+              }
+              final price = _priceFromTotal(asset);
+              return price == null || price <= 0 ? l10n.txTotalInvalid : null;
+            },
+          )
         else
           AppTextField(
             label: isLot ? l10n.txPricePerShareLabel : l10n.txPriceLabel,
@@ -724,6 +860,20 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               final price = parsePriceInput(value!, _currency);
               return price == null || price < 0 ? l10n.txPriceInvalid : null;
             },
+          ),
+        if (!isDividend)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _toggleByTotal(asset),
+              child: Text(
+                _byTotal
+                    ? l10n.txEnterPrice
+                    : isSell
+                    ? l10n.txEnterTotalReceived
+                    : l10n.txEnterTotalPaid,
+              ),
+            ),
           ),
         gap,
         if (_currency != 'IDR') ...[
@@ -759,10 +909,17 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         ),
         gap,
       ],
+      if (!isDividend && (!isCash || isSell)) ...[
+        _buildCashFunding(context, asset, isSell: isSell),
+        gap,
+      ],
       DateTimeField(
         label: l10n.txDateLabel,
         initialValue: _occurredAt,
-        onChanged: (value) => setState(() => _occurredAt = value),
+        onChanged: (value) {
+          setState(() => _occurredAt = value);
+          unawaited(_prefillForDate(asset));
+        },
         validator: (value) =>
             value != null &&
                 value.isAfter(DateTime.now().add(const Duration(minutes: 1)))
@@ -796,6 +953,84 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         onPressed: () => unawaited(_submit(asset)),
       ),
     ];
+  }
+
+  /// "Bayar dari kas" (beli), "Masukkan hasilnya ke kas" (jual), atau
+  /// "Pindahkan ke kas lain" (tarik kas), dengan pilihan akun bila kas lebih
+  /// dari satu. Pindah dana tercatat berpasangan, jadi total tidak berubah.
+  Widget _buildCashFunding(
+    BuildContext context,
+    Asset asset, {
+    required bool isSell,
+  }) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final isTransfer = asset.category == AssetCategory.cash;
+    final assets = ref.watch(assetListProvider).valueOrNull ?? const <Asset>[];
+    final cashAssets = [
+      for (final a in assets)
+        if (a.category == AssetCategory.cash && a.id != asset.id) a,
+    ];
+    if (!_cashLoaded && !_isEditing && !isTransfer && cashAssets.isNotEmpty) {
+      // Transaksi baru mengikuti pilihan terakhir.
+      _cashLoaded = true;
+      final last = ref.read(preferencesServiceProvider).readTradeCashAssetId();
+      if (cashAssets.any((a) => a.id == last)) {
+        _cashAssetId = last;
+      }
+    }
+    final selected = cashAssets.where((a) => a.id == _cashAssetId).firstOrNull;
+    final balance = selected == null
+        ? null
+        : ref.watch(holdingDetailProvider(selected.id)).valueOrNull?.quantity;
+    final subtitle = cashAssets.isEmpty
+        ? l10n.txNoCashAccount
+        : selected == null
+        ? null
+        : [
+            selected.code,
+            if (balance != null) l10n.txCashBalance(formatCurrency(balance)),
+          ].join(' · ');
+
+    return Column(
+      children: [
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            isTransfer
+                ? l10n.txTransferToCash
+                : isSell
+                ? l10n.txSettleToCash
+                : l10n.txFundFromCash,
+          ),
+          subtitle: subtitle == null
+              ? null
+              : Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+          value: selected != null,
+          onChanged: cashAssets.isEmpty
+              ? null
+              : (on) => setState(() {
+                  _cashAssetId = on ? cashAssets.first.id : null;
+                  _formError = null;
+                }),
+        ),
+        if (selected != null && cashAssets.length > 1)
+          AppSelectField<String>(
+            label: l10n.txCashAccountLabel,
+            initialValue: selected.id,
+            options: [
+              for (final a in cashAssets)
+                AppSelectOption(value: a.id, label: '${a.code} · ${a.name}'),
+            ],
+            onChanged: (id) => setState(() => _cashAssetId = id),
+          ),
+      ],
+    );
   }
 
   Widget _buildSummary(
@@ -859,6 +1094,16 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 ),
               ),
             ),
+          if (_byTotal && _type != TxType.dividend)
+            if (_priceFromTotal(asset) case final price?)
+              row(
+                isLotAsset(asset)
+                    ? l10n.txPricePerShareLabel
+                    : l10n.txPriceLabel,
+                _currency == 'IDR'
+                    ? formatCurrency(price)
+                    : formatPrice(price, _currency),
+              ),
           if (realized != null)
             row(
               l10n.txEstimatedRealizedLabel,

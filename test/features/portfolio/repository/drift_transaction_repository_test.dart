@@ -231,10 +231,132 @@ void main() {
     final c = container.read(transactionControllerProvider.notifier);
     await c.add(tx('a'));
     final deleted = await c.delete('a');
-    expect(deleted!.id, 'a');
+    expect(deleted!.single.id, 'a');
     expect(await repo.listTransactions(), isEmpty);
     await c.restore(deleted);
     expect(await repo.listTransactions(), hasLength(1));
     expect(await c.delete('zzz'), isNull);
+  });
+
+  group('pay from cash', () {
+    Future<List<Tx>> cashTxs() => repo.listTransactions(assetId: 'kas');
+
+    Future<void> deposit(double amount) => repo.addTransaction(
+      tx('dep', assetId: 'kas', quantity: amount, price: 1),
+    );
+
+    test('buy withdraws its total plus fee from cash', () async {
+      await deposit(1000000);
+      await repo.addTransaction(
+        tx('b', quantity: 1, price: 9000, fee: 1500, day: 2),
+        cashAssetId: 'kas',
+      );
+      final leg = (await cashTxs()).firstWhere((t) => t.id == 'b_cash');
+      expect(leg.type, TxType.sell);
+      expect(leg.quantity, 901500);
+      expect(leg.fundsTxId, 'b');
+    });
+
+    test('USD buy withdraws its rupiah value', () async {
+      await deposit(2000000);
+      await repo.addTransaction(
+        tx('c', assetId: 'btc', quantity: 0.001, price: 60000, fx: 16000),
+        cashAssetId: 'kas',
+      );
+      final leg = (await cashTxs()).firstWhere((t) => t.id == 'c_cash');
+      expect(leg.quantity, 960000);
+    });
+
+    test('not enough cash rejects the buy and saves nothing', () async {
+      await deposit(100000);
+      await expectLater(
+        repo.addTransaction(
+          tx('b', quantity: 1, price: 9000),
+          cashAssetId: 'kas',
+        ),
+        throwsA(
+          isA<OversoldTransactionException>().having(
+            (e) => e.issues.single.txId,
+            'txId',
+            'b_cash',
+          ),
+        ),
+      );
+      expect(await count(), 1);
+    });
+
+    test('cash withdrawal moves to another cash account', () async {
+      await db.customStatement(
+        'INSERT INTO assets (id, name, code, category, market_symbol) '
+        "VALUES ('rdn','RDN','RDN','cash',NULL)",
+      );
+      await deposit(1000000);
+      await repo.addTransaction(
+        tx('w', assetId: 'kas', type: TxType.sell, quantity: 400000, day: 2),
+        cashAssetId: 'rdn',
+      );
+      final leg = (await repo.listTransactions(assetId: 'rdn')).single;
+      expect(leg.type, TxType.buy);
+      expect(leg.quantity, 400000);
+      expect(leg.fundsTxId, 'w');
+
+      await repo.deleteTransaction('w');
+      expect(await repo.listTransactions(assetId: 'rdn'), isEmpty);
+    });
+
+    test('sell deposits proceeds minus fee', () async {
+      await repo.addTransaction(tx('b', quantity: 2, price: 9000));
+      await repo.addTransaction(
+        tx('s', type: TxType.sell, quantity: 1, price: 9500, fee: 500, day: 3),
+        cashAssetId: 'kas',
+      );
+      final leg = (await cashTxs()).single;
+      expect(leg.type, TxType.buy);
+      expect(leg.quantity, 949500);
+    });
+
+    test('edit replaces the leg, and null cash removes it', () async {
+      await deposit(5000000);
+      await repo.addTransaction(
+        tx('b', quantity: 1, price: 9000, day: 2),
+        cashAssetId: 'kas',
+      );
+      await repo.updateTransaction(
+        tx('b', quantity: 2, price: 9000, day: 2),
+        cashAssetId: 'kas',
+      );
+      Tx? leg = (await cashTxs()).firstWhere((t) => t.id == 'b_cash');
+      expect(leg.quantity, 1800000);
+
+      await repo.updateTransaction(tx('b', quantity: 2, price: 9000, day: 2));
+      leg = (await cashTxs()).where((t) => t.id == 'b_cash').firstOrNull;
+      expect(leg, isNull);
+    });
+
+    test('delete removes the leg and undo brings both back', () async {
+      await deposit(5000000);
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final c = container.read(transactionControllerProvider.notifier);
+      await c.add(
+        tx('b', quantity: 1, price: 9000, day: 2),
+        cashAssetId: 'kas',
+      );
+      final deleted = await c.delete('b');
+      expect(deleted!.map((t) => t.id), ['b', 'b_cash']);
+      expect(await cashTxs(), hasLength(1));
+      await c.restore(deleted);
+      expect(await cashTxs(), hasLength(2));
+    });
+
+    test('cash asset must be a cash category', () async {
+      await expectLater(
+        repo.addTransaction(tx('b'), cashAssetId: 'btc'),
+        throwsA(isA<InvalidTransactionException>()),
+      );
+      expect(await count(), 0);
+    });
   });
 }

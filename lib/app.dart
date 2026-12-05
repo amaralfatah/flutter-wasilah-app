@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/router/app_router.dart';
 import 'package:sararia_portfolio/core/theme/app_theme.dart';
 import 'package:sararia_portfolio/features/backup/providers/backup_controller.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
+    show dayKeyOf;
+import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart'
+    show nowProvider;
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/settings/providers/locale_provider.dart';
 import 'package:sararia_portfolio/features/settings/providers/theme_mode_provider.dart';
@@ -56,6 +60,10 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       _wasPaused = false;
       // Bisa sudah ganti bulan sejak app terakhir dibuka.
       ref.invalidate(monthlySnapshotProvider);
+      // Ganti hari: grafik, return 1H, dan pembanding memakai tanggal baru.
+      if (dayKeyOf(ref.read(nowProvider)) != dayKeyOf(DateTime.now())) {
+        ref.invalidate(nowProvider);
+      }
       unawaited(ref.read(backupControllerProvider.notifier).maybeAutoBackup());
     }
   }

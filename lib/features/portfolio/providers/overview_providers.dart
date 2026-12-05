@@ -104,9 +104,20 @@ final dailySeriesProvider = FutureProvider<DailySeries>((ref) async {
     // Close pasar berada dalam mata uang quote (BTC-USD = USD), sama dengan
     // yang dipakai nilai langsung; mata uang transaksi hanya cadangan dan
     // untuk harga dari transaksi/manual.
-    final quoteCurrency = symbol == null
+    var quoteCurrency = symbol == null
         ? null
         : (await market.getCachedQuote(symbol))?.currency.trim().toUpperCase();
+    if (symbol != null && quoteCurrency == null) {
+      // Belum ada quote tersimpan (pasang baru, restore): ambil sekali,
+      // supaya close BTC-USD tidak dikira rupiah.
+      try {
+        quoteCurrency = (await market.getQuote(
+          symbol,
+        )).quote.currency.trim().toUpperCase();
+      } on Object {
+        // Offline: pakai mata uang transaksi seperti sebelumnya.
+      }
+    }
     final currency = (quoteCurrency?.isNotEmpty ?? false)
         ? quoteCurrency
         : trades.lastOrNull?.priceCurrency.trim().toUpperCase();

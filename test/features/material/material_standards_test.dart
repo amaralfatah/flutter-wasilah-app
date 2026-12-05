@@ -157,7 +157,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sararia Portfolio'), findsOneWidget);
-    expect(find.text('1.3.0+6'), findsWidgets);
+    expect(find.text('1.3.1+7'), findsWidgets);
   });
 }
 
@@ -188,6 +188,24 @@ class _FakePreferencesService implements PreferencesService {
 
   @override
   String? readDisplayCurrency(String assetId) => _displayCurrencies[assetId];
+
+  String? _tradeCash;
+
+  @override
+  String? readTradeCashAssetId() => _tradeCash;
+
+  @override
+  Future<void> writeTradeCashAssetId(String? assetId) async =>
+      _tradeCash = assetId;
+
+  @override
+  bool readTradeByTotal(String assetId) => false;
+
+  @override
+  Future<void> writeTradeByTotal(
+    String assetId, {
+    required bool enabled,
+  }) async {}
 
   @override
   Future<void> writeDisplayCurrency(String assetId, String? currency) async {

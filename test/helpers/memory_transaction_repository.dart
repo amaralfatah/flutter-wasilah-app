@@ -48,8 +48,12 @@ class MemoryTransactionRepository implements TransactionRepository {
       if (tx.assetId == assetId) tx,
   ];
 
+  /// Akun kas yang dikirim pada tulis terakhir ("Bayar dari kas").
+  String? lastCashAssetId;
+
   @override
-  Future<void> addTransaction(Tx tx) async {
+  Future<void> addTransaction(Tx tx, {String? cashAssetId}) async {
+    lastCashAssetId = cashAssetId;
     if (tx.type != TxType.dividend && tx.quantity <= 0) {
       throw const InvalidTransactionException();
     }
@@ -59,7 +63,8 @@ class MemoryTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<void> updateTransaction(Tx tx) async {
+  Future<void> updateTransaction(Tx tx, {String? cashAssetId}) async {
+    lastCashAssetId = cashAssetId;
     final others = _of(tx.assetId).where((t) => t.id != tx.id).toList();
     _validate(tx.assetId, [...others, tx]);
     txs

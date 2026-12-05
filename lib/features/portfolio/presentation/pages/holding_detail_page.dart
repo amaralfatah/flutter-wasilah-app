@@ -463,8 +463,12 @@ class _TransactionsCard extends StatelessWidget {
                 TransactionHistory(
                   transactions: items,
                   asset: asset,
+                  // Tarik/setor otomatis dari "Bayar dari kas" diubah lewat
+                  // transaksi asalnya.
                   onTapTransaction: (tx) => unawaited(
-                    context.push(RouteNames.transactionEditPath(tx.id)),
+                    context.push(
+                      RouteNames.transactionEditPath(tx.fundsTxId ?? tx.id),
+                    ),
                   ),
                 ),
             ],

@@ -5,8 +5,10 @@ import 'package:sararia_portfolio/core/theme/app_theme.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_summary.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
+import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/data/share_image_exporter.dart';
@@ -200,20 +202,14 @@ void main() {
     tester,
   ) async {
     final summary = PortfolioSummary.fromPositions(samplePositions, const []);
-    final history = [
-      PortfolioSnapshot(
-        id: '1',
-        totalValue: 65_760_000,
-        totalCost: 65_760_000,
-        recordedAt: DateTime(2025),
-      ),
-      PortfolioSnapshot(
-        id: '2',
-        totalValue: 93_300_000,
-        totalCost: 65_760_000,
-        recordedAt: DateTime(2026, 12),
-      ),
-    ];
+    final allTime = RangeReturn(
+      amount: 27_540_000,
+      percent: 41.88,
+      series: [
+        ReturnPoint(DateTime(2025), 0),
+        ReturnPoint(DateTime(2026, 12), 41.88),
+      ],
+    );
 
     String? savedName;
     var savedByteCount = 0;
@@ -239,7 +235,9 @@ void main() {
         ),
         overrides: [
           portfolioSummaryProvider.overrideWith((ref) async => summary),
-          portfolioHistoryProvider.overrideWith((ref) async => history),
+          portfolioRangeReturnProvider(
+            PortfolioChartRange.all,
+          ).overrideWith((ref) async => allTime),
         ],
       ),
     );

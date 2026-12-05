@@ -11,7 +11,6 @@ import 'package:sararia_portfolio/features/market/providers/market_providers.dar
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
@@ -26,7 +25,7 @@ import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
-// Horizontal 0: daftar holding (AppListCard/_ArchivedAssetsSection) full-bleed
+// Horizontal 0: daftar holding (AppListCard/_SoldAssetsRow) full-bleed
 // sampai tepi layar. Widget lain yang butuh jarak (mis. AppEmptyState)
 // mengatur padding horizontalnya sendiri.
 const _portfolioPagePadding = EdgeInsets.fromLTRB(
@@ -193,11 +192,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                   ),
                 if (soldAssets.isNotEmpty) ...[
                   if (activeAssets.isNotEmpty) const AppSectionBand(),
-                  _SoldAssetsSection(
-                    assets: soldAssets,
-                    onTapAsset: (asset) =>
-                        context.push('${RouteNames.portfolio}/${asset.id}'),
-                  ),
+                  _SoldAssetsRow(assets: soldAssets),
                 ],
                 if (activeAssets.isEmpty && soldAssets.isEmpty)
                   Padding(
@@ -218,70 +213,24 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
   }
 }
 
-/// Bagian "Sudah dijual" yang bisa dibuka/tutup: aset yang sudah terjual
-/// habis bukan hal yang perlu dilihat tiap buka tab, tapi riwayat dan untung
-/// terealisasinya tetap bisa dibuka saat dibutuhkan.
-class _SoldAssetsSection extends StatelessWidget {
-  const _SoldAssetsSection({required this.assets, required this.onTapAsset});
+/// Satu baris di bawah daftar aset menuju halaman aset yang sudah terjual
+/// habis, seperti Stockbit yang hanya menampilkan saham yang masih dipegang.
+class _SoldAssetsRow extends StatelessWidget {
+  const _SoldAssetsRow({required this.assets});
 
   final List<PortfolioPosition> assets;
-  final ValueChanged<PortfolioPosition> onTapAsset;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final mutedColor = colorScheme.onSurfaceVariant;
-    final l10n = context.l10n;
-
-    // Sengaja tanpa Card/elevasi dan tertutup secara bawaan, supaya tidak
-    // menyaingi daftar aset yang masih dipegang. Full-bleed (halaman sudah
-    // tanpa padding horizontal) supaya konsisten dengan daftar aktif.
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTileTheme(
-        data: ExpansionTileThemeData(
-          iconColor: mutedColor,
-          collapsedIconColor: mutedColor,
-        ),
-        child: ExpansionTile(
-          title: Text(
-            l10n.soldAssetsLabel,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: mutedColor),
-          ),
-          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          childrenPadding: EdgeInsets.zero,
-          children: [
-            AppListCard(
-              children: [
-                for (final asset in assets)
-                  _SoldAssetTile(
-                    asset: asset,
-                    onTap: () => onTapAsset(asset),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SoldAssetTile extends StatelessWidget {
-  const _SoldAssetTile({required this.asset, required this.onTap});
-
-  final PortfolioPosition asset;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final realized = asset.holding.realizedPnl;
+    final l10n = context.l10n;
+    final realized = assets.fold<double>(
+      0,
+      (sum, asset) => sum + asset.holding.realizedPnl,
+    );
 
     return InkWell(
-      onTap: onTap,
+      onTap: () => unawaited(context.push(RouteNames.soldAssets)),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -289,27 +238,18 @@ class _SoldAssetTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AssetCategoryIcon(
-              category: asset.category,
-              marketSymbol: asset.marketSymbol,
-            ),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    asset.code,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    l10n.soldAssetsLabel,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    asset.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    l10n.soldAssetsCount(assets.length),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -317,12 +257,16 @@ class _SoldAssetTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
             Text(
-              context.l10n.soldAssetSummary(formatSignedCurrency(realized)),
+              l10n.soldAssetSummary(formatSignedCurrency(realized)),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: profitLossColorOf(context, realized),
               ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              Icons.chevron_right,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
         ),

@@ -1,7 +1,7 @@
 import 'package:sararia_portfolio/features/portfolio/domain/models.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 
-/// Satu hari pada simulasi: nilai, modal bersih, dan total modal beli
+/// Satu hari portofolio: nilai, modal bersih, dan total modal beli
 /// (semuanya IDR, aset non-kas saja).
 ///
 /// `value` = nilai yang dipegang (portofolio: ditambah dividen kumulatif),
@@ -19,27 +19,6 @@ class BenchPoint {
   final double value;
   final double cost;
   final double bought;
-
-  /// Return sejak awal: (nilai + hasil jual - modal beli) / modal beli.
-  /// `null` bila belum ada pembelian.
-  double? get sinceStartPercent =>
-      bought <= 0 ? null : (value - cost) / bought * 100;
-}
-
-/// Hasil simulasi satu pembanding.
-class BenchmarkSim {
-  const BenchmarkSim({required this.points, required this.incomplete});
-
-  /// Satu titik per hari dari hari transaksi pertama sampai `to`.
-  final List<BenchPoint> points;
-
-  /// `true` bila ada pembelian/penjualan sebelum data pembanding dimulai
-  /// (dipakai harga pertama yang ada).
-  final bool incomplete;
-
-  /// Return sejak awal di titik terakhir; `null` bila belum ada pembelian.
-  double? get sinceInceptionPercent =>
-      points.isEmpty ? null : points.last.sinceStartPercent;
 }
 
 /// Satu titik return (persen) pada satu hari.
@@ -53,137 +32,9 @@ class ReturnPoint {
   final double? amount;
 }
 
-bool _isTrade(Tx tx) => tx.type != TxType.dividend;
-
-/// Menyimulasikan membeli [closes] (pembanding) setiap kali portofolio
-/// membeli aset non-kas, dan menjualnya sebanding porsi modal yang terjual.
-///
-/// - Beli: unit = modal IDR transaksi ((jumlah + fee) x kurs transaksi) /
-///   (harga pembanding x kurs hari itu).
-/// - Jual: unit terjual = unit x (modal terjual / modal non-kas saat itu,
-///   menurut replay), jadi unit tidak pernah negatif. Hasil jual bertambah.
-/// - Harga/kurs = penutupan pada atau sebelum hari itu. Bila belum ada,
-///   dipakai penutupan pertama dan hasilnya `incomplete`.
-///
-/// [fxCloses] `null` untuk pembanding berdenominasi IDR (kurs 1). Hasil
-/// `null` bila [closes] kosong, kurs yang dibutuhkan kosong, atau tak ada
-/// transaksi beli non-kas.
-BenchmarkSim? simulateBenchmark({
-  required List<Tx> txs,
-  required Set<String> cashAssetIds,
-  required List<DayPrice>? closes,
-  required DateTime to,
-  List<DayPrice>? fxCloses,
-  Map<String, double> lotFactors = const {},
-}) {
-  final needsFx = fxCloses != null;
-  final prices = _sorted(closes);
-  final fxs = _sorted(fxCloses);
-  if (prices.isEmpty || (needsFx && fxs.isEmpty)) {
-    return null;
-  }
-  final trades = [
-    for (final tx in txs)
-      if (_isTrade(tx) && !cashAssetIds.contains(tx.assetId)) tx,
-  ]..sort(compareTx);
-  if (trades.isEmpty || trades.every((tx) => tx.type != TxType.buy)) {
-    return null;
-  }
-
-  final ledgers = <String, Ledger>{};
-  final costByAsset = <String, double>{};
-  var totalCost = 0.0;
-  var units = 0.0;
-  var bought = 0.0;
-  var proceeds = 0.0;
-  var incomplete = false;
-  var priceIdx = 0;
-  var fxIdx = 0;
-  var txIdx = 0;
-
-  final first = trades.first.occurredAt;
-  final start = DateTime(first.year, first.month, first.day);
-  final end = DateTime(to.year, to.month, to.day);
-  final points = <BenchPoint>[];
-
-  for (
-    var day = start;
-    !day.isAfter(end);
-    day = DateTime(day.year, day.month, day.day + 1)
-  ) {
-    final key = dayKeyOf(day);
-    while (priceIdx < prices.length && prices[priceIdx].day <= key) {
-      priceIdx++;
-    }
-    while (fxIdx < fxs.length && fxs[fxIdx].day <= key) {
-      fxIdx++;
-    }
-    final hasPrice = priceIdx > 0;
-    final price = prices[hasPrice ? priceIdx - 1 : 0].close;
-    final double fx;
-    if (!needsFx) {
-      fx = 1;
-    } else {
-      fx = fxs[fxIdx > 0 ? fxIdx - 1 : 0].close;
-    }
-    final fxMissing = needsFx && fxIdx == 0;
-    final unitPrice = price * fx;
-
-    while (txIdx < trades.length && dayKeyOf(trades[txIdx].occurredAt) <= key) {
-      final tx = trades[txIdx++];
-      final ledger = ledgers.putIfAbsent(
-        tx.assetId,
-        () => Ledger(lotFactor: lotFactors[tx.assetId] ?? 1),
-      )..apply(tx);
-      final newCost = ledger.position.costBasisIdr;
-      final oldCost = costByAsset[tx.assetId] ?? 0;
-      final costBefore = totalCost;
-      costByAsset[tx.assetId] = newCost;
-      totalCost += newCost - oldCost;
-      if (!hasPrice || fxMissing) {
-        incomplete = true;
-      }
-      if (unitPrice <= 0) {
-        continue;
-      }
-      if (tx.type == TxType.buy) {
-        final costIdr = (tx.amount + tx.fee) * tx.fxRateToIdr;
-        bought += costIdr;
-        units += costIdr / unitPrice;
-      } else {
-        final soldCost = oldCost - newCost;
-        if (soldCost <= 0 || costBefore <= 0) {
-          continue;
-        }
-        final fraction = (soldCost / costBefore).clamp(0.0, 1.0);
-        final sold = units * fraction;
-        units -= sold;
-        if (units < 0) {
-          units = 0;
-        }
-        proceeds += sold * unitPrice;
-      }
-    }
-
-    if (units > 0 && (!hasPrice || fxMissing)) {
-      incomplete = true;
-    }
-    points.add(
-      BenchPoint(
-        day: day,
-        value: units * unitPrice,
-        cost: bought - proceeds,
-        bought: bought,
-      ),
-    );
-  }
-  return BenchmarkSim(points: points, incomplete: incomplete);
-}
-
-/// Titik return portofolio sendiri dengan metode yang sama dengan
-/// [simulateBenchmark]: nilai non-kas + dividen kumulatif, modal bersih, dan
-/// modal beli kumulatif per hari dari [daily] (urut lama ke baru, nilai
-/// seluruh portofolio termasuk kas).
+/// Titik return portofolio sendiri: nilai non-kas + dividen kumulatif, modal
+/// bersih, dan modal beli kumulatif per hari dari [daily] (urut lama ke
+/// baru, nilai seluruh portofolio termasuk kas).
 List<BenchPoint> portfolioBenchPoints({
   required List<DailyPoint> daily,
   required Map<String, List<Tx>> txByAsset,
@@ -238,45 +89,110 @@ List<BenchPoint> portfolioBenchPoints({
   return result;
 }
 
-/// Deret return (persen) dari [points].
+/// Return time-weighted (persen) dari [points]: return harian disambung,
+/// jadi beli, jual, dan setoran tidak mengubah persen (tidak ada
+/// "pengenceran" saat modal baru masuk). Sama dengan "Cumulative Portfolio
+/// Return" di Stockbit.
 ///
-/// Tanpa [startDay], atau bila [startDay] tidak lebih baru dari titik
-/// pertama: return sejak awal di tiap hari. Selain itu: return periode
-/// (Modified Dietz, seperti `periodReturn`) dari titik pertama pada atau
-/// setelah [startDay] sampai tiap hari berikutnya; titik awal bernilai 0.
-List<ReturnPoint> returnSeries(List<BenchPoint> points, {DateTime? startDay}) {
-  if (points.isEmpty) {
+/// Return harian = (nilai hari ini - nilai kemarin - arus modal) / (nilai
+/// kemarin + arus beli); beli dianggap terjadi di awal hari, jual di akhir.
+/// Tanpa [startDay]: dari titik pertama (hari transaksi pertama), datar 0
+/// sampai pembelian pertama, dan hari pembelian sudah memuat selisih harga
+/// beli dan penutupan. Dengan [startDay]: dari titik pertama pada atau
+/// setelah hari itu (titik awal 0). Kosong bila belum ada pembelian.
+List<ReturnPoint> twrSeries(List<BenchPoint> points, {DateTime? startDay}) {
+  if (!points.any((p) => p.bought > 0)) {
     return const [];
   }
-  final startKey = startDay == null ? null : dayKeyOf(startDay);
-  if (startKey == null || startKey <= dayKeyOf(points.first.day)) {
-    return [
-      for (final p in points)
-        ReturnPoint(p.day, p.sinceStartPercent, amount: p.value - p.cost),
-    ];
+  var from = 0;
+  if (startDay != null) {
+    final startKey = dayKeyOf(startDay);
+    from = points.indexWhere((p) => dayKeyOf(p.day) >= startKey);
+    if (from < 0) {
+      return const [];
+    }
   }
-  final from = points.indexWhere((p) => dayKeyOf(p.day) >= startKey);
-  if (from < 0) {
-    return const [];
+  // Dari titik pertama: hari itu ikut dihitung terhadap keadaan sebelum ada
+  // modal, supaya beli di hari pertama tidak kehilangan selisih harganya.
+  final sinceStart = from == 0;
+  final base = sinceStart
+      ? BenchPoint(day: points.first.day, value: 0, cost: 0, bought: 0)
+      : points[from];
+  var growth = 1.0;
+  final result = <ReturnPoint>[];
+  if (!sinceStart) {
+    result.add(ReturnPoint(base.day, 0, amount: 0));
   }
-  final base = points[from];
-  return [
-    for (final p in points.skip(from))
+  for (var i = sinceStart ? 0 : from + 1; i < points.length; i++) {
+    final prev = sinceStart && i == 0 ? base : points[i - 1];
+    final p = points[i];
+    final flow = p.cost - prev.cost;
+    final denominator = prev.value + (flow > 0 ? flow : 0);
+    if (denominator > 0) {
+      growth *= 1 + (p.value - prev.value - flow) / denominator;
+    }
+    result.add(
       ReturnPoint(
         p.day,
-        _windowPercent(base, p),
+        (growth - 1) * 100,
         amount: _windowAmount(base, p),
       ),
-  ];
+    );
+  }
+  return result;
 }
 
-/// Sama dengan `periodReturn(...).percentage` (Modified Dietz); domain murni
-/// tidak mengimpor lapisan data, jadi rumusnya diulang di sini.
-double? _windowPercent(BenchPoint start, BenchPoint end) {
-  final flow = end.cost - start.cost;
-  final amount = _windowAmount(start, end);
-  final base = start.value + 0.5 * flow;
-  return base <= 0 ? null : amount / base * 100;
+/// Return harga pembanding (persen) pada tiap hari [days], relatif terhadap
+/// penutupan pada atau sebelum hari pertama, seperti garis IHSG di Stockbit.
+/// [fxCloses] untuk pembanding berdenominasi USD. Hari sebelum data tersedia
+/// bernilai `null`; bila hari pertama belum punya data, dasarnya penutupan
+/// pertama yang ada dan [IndexReturns.incomplete] `true`.
+IndexReturns indexReturns(
+  List<DateTime> days,
+  List<DayPrice> closes, {
+  List<DayPrice>? fxCloses,
+}) {
+  final prices = _sorted(closes);
+  final fxs = _sorted(fxCloses);
+  final needsFx = fxCloses != null;
+  if (days.isEmpty || prices.isEmpty || (needsFx && fxs.isEmpty)) {
+    return IndexReturns(List.filled(days.length, null), incomplete: true);
+  }
+  double? valueOn(DateTime day) {
+    final key = dayKeyOf(day);
+    final price = _lastOnOrBefore(prices, key);
+    if (price == null) return null;
+    if (!needsFx) return price;
+    final fx = _lastOnOrBefore(fxs, key) ?? fxs.first.close;
+    return price * fx;
+  }
+
+  var base = valueOn(days.first);
+  final incomplete = base == null;
+  base ??= prices.first.close * (needsFx ? fxs.first.close : 1);
+  return IndexReturns([
+    for (final day in days)
+      switch (valueOn(day)) {
+        final v? => (v / base - 1) * 100,
+        null => null,
+      },
+  ], incomplete: incomplete);
+}
+
+/// Hasil [indexReturns].
+class IndexReturns {
+  const IndexReturns(this.percents, {required this.incomplete});
+  final List<double?> percents;
+  final bool incomplete;
+}
+
+double? _lastOnOrBefore(List<DayPrice> sorted, int key) {
+  double? result;
+  for (final p in sorted) {
+    if (p.day > key) break;
+    result = p.close;
+  }
+  return result;
 }
 
 /// Untung/rugi IDR dalam jendela: perubahan nilai dikurangi arus modal.

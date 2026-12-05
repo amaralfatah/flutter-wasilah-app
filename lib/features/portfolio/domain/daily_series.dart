@@ -137,7 +137,9 @@ List<DailyPoint> dailyValueSeries({
           incomplete = true;
         }
       } else {
+        // Harga transaksi dalam mata uang transaksinya, jadi kursnya ikut.
         price = last?.pricePerUnit ?? 0;
+        priceFx = last?.fxRateToIdr;
         incomplete = true;
       }
 

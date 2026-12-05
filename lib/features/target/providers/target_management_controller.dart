@@ -27,7 +27,8 @@ class TargetManagementController extends AsyncNotifier<void> {
     final otherTotal = existingTargets
         .where((target) => target.category != category)
         .fold<double>(0, (sum, target) => sum + target.targetPercentage);
-    if (otherTotal + targetPercentage > 100) {
+    // Toleransi pembulatan desimal: 0,2 + 83,9 + 15,9 tidak boleh ditolak.
+    if (otherTotal + targetPercentage > 100 + 1e-9) {
       throw const TargetPercentageExceededException();
     }
 

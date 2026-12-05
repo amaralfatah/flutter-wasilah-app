@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:sararia_portfolio/core/database/app_database.dart';
+import 'package:sararia_portfolio/features/market/data/yahoo_finance_client.dart';
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/allocation_target.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
@@ -56,6 +57,7 @@ class DriftPortfolioRepository implements PortfolioRepository {
       ''').get();
     final txsByAsset = await _transactionsByAsset();
     final manualByAsset = await _latestManualPrices();
+    final quoteCurrencies = await _quoteCurrencies();
 
     final entries = <({Asset asset, Holding holding})>[];
     for (final row in assetRows) {
@@ -64,7 +66,12 @@ class DriftPortfolioRepository implements PortfolioRepository {
       if (txs == null || txs.isEmpty) {
         continue;
       }
-      final holding = _deriveHolding(asset, txs, manualByAsset[asset.id]);
+      final holding = _deriveHolding(
+        asset,
+        txs,
+        manualByAsset[asset.id],
+        quoteCurrency: quoteCurrencies[asset.marketSymbol],
+      );
       if (holding != null) {
         entries.add((asset: asset, holding: holding));
       }
@@ -149,10 +156,35 @@ class DriftPortfolioRepository implements PortfolioRepository {
     return result;
   }
 
-  Holding? _deriveHolding(Asset asset, List<Tx> txs, ManualPrice? manual) {
+  /// Mata uang quote pasar yang tersimpan, per simbol (BTC-USD = USD).
+  Future<Map<String, String>> _quoteCurrencies() async {
+    final rows = await _database
+        .customSelect('SELECT symbol, currency FROM market_quotes')
+        .get();
+    return {
+      for (final row in rows)
+        row.read<String>('symbol'): majorCurrencyUnitOf(
+          row.read<String>('currency'),
+        ).currency.trim().toUpperCase(),
+    };
+  }
+
+  Holding? _deriveHolding(
+    Asset asset,
+    List<Tx> txs,
+    ManualPrice? manual, {
+    String? quoteCurrency,
+  }) {
     final isCash = asset.category == AssetCategory.cash;
     final lot = lotToShareFactor(asset.marketSymbol);
-    final position = replay(txs, lotFactor: lot, isCash: isCash);
+    // Harga rata-rata mengikuti mata uang harga pasar (BTC tetap USD walau
+    // ada pembelian dalam rupiah); tanpa quote, mengikuti harga manual.
+    final position = replay(
+      txs,
+      lotFactor: lot,
+      isCash: isCash,
+      preferredCurrency: quoteCurrency ?? manual?.currency,
+    );
     if (position.quantity <= 0) {
       return null;
     }
@@ -172,7 +204,7 @@ class DriftPortfolioRepository implements PortfolioRepository {
     } else {
       final trades = txs.where((tx) => tx.type != TxType.dividend).toList()
         ..sort(compareTx);
-      priceCurrency = trades.lastOrNull?.priceCurrency ?? 'IDR';
+      priceCurrency = position.priceCurrency;
       final units = position.quantity * lot;
       // Yang paling baru menang: harga manual hanya dipakai bila dicatat
       // sesudah (atau pada saat) beli/jual terakhir.
