@@ -52,16 +52,57 @@ void main() {
         ),
       );
 
-      final first = await repo.logoFor('BBCA.JK');
-      final second = await repo.logoFor('BBCA.JK');
+      final first = await repo.logoFor('AAPL');
+      final second = await repo.logoFor('AAPL');
 
-      expect(first?.readAsBytesSync(), _png);
-      expect(second?.path, first?.path);
+      expect(first?.file.readAsBytesSync(), _png);
+      expect(first?.round, isFalse);
+      expect(second?.file.path, first?.file.path);
       expect(requests, hasLength(1));
       expect(
         requests.single.toString(),
-        'https://financialmodelingprep.com/image-stock/BBCA.JK.png',
+        'https://financialmodelingprep.com/image-stock/AAPL.png',
       );
+    });
+
+    test('takes IDX logos from Stockbit as round images', () async {
+      final repo = repository(
+        (_) => http.Response.bytes(
+          _png,
+          200,
+          headers: {'content-type': 'image/png'},
+        ),
+      );
+
+      final logo = await repo.logoFor('bbri.jk');
+
+      expect(logo?.round, isTrue);
+      expect(
+        requests.single.toString(),
+        'https://assets.stockbit.com/logos/companies/BBRI.png',
+      );
+    });
+
+    test('falls back to FMP when Stockbit has no logo', () async {
+      final repo = repository(
+        (url) => url.host == 'assets.stockbit.com'
+            ? http.Response('', 403)
+            : http.Response.bytes(
+                _png,
+                200,
+                headers: {'content-type': 'image/png'},
+              ),
+      );
+
+      final first = await repo.logoFor('ZZZZ.JK');
+      final second = await repo.logoFor('ZZZZ.JK');
+
+      expect(first?.round, isFalse);
+      expect(second?.file.path, first?.file.path);
+      expect(requests.map((url) => url.host), [
+        'assets.stockbit.com',
+        'financialmodelingprep.com',
+      ]);
     });
 
     test('remembers a missing logo for a week', () async {
@@ -73,11 +114,12 @@ void main() {
 
       expect(await repo.logoFor('ZZZZ.JK'), isNull);
       expect(await repo.logoFor('ZZZZ.JK'), isNull);
-      expect(requests, hasLength(1));
+      // Satu permintaan per sumber.
+      expect(requests, hasLength(2));
 
       now = now.add(AssetLogoRepository.missingRetryAfter * 2);
       expect(await repo.logoFor('ZZZZ.JK'), isNull);
-      expect(requests, hasLength(2));
+      expect(requests, hasLength(4));
     });
 
     test('does not remember temporary failures', () async {

@@ -4,11 +4,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 
-/// Logo per simbol pasar (prefix sebelum `.`, mis. `BMRI.JK` -> `bmri`).
+/// Logo per simbol pasar (prefix sebelum `.` atau `-`, mis. `BTC-USD` ->
+/// `BTC`).
 /// Logo bawaan ini didahulukan; aset lain memakai logo unduhan
 /// ([assetLogoProvider]) dan jatuh ke icon kategori bila tidak ada.
 const Map<String, String> _logoAssetBySymbol = {
-  'BMRI': 'assets/logos/bmri.svg',
   'BTC': 'assets/logos/btc.svg',
   'SPY': 'assets/logos/spy.svg',
 };
@@ -61,17 +61,21 @@ class AssetCategoryIcon extends ConsumerWidget {
     }
 
     // Selama logo diunduh, atau bila tidak ada, ikon kategori tetap tampil.
-    final logoFile = ref.watch(assetLogoProvider(symbol)).valueOrNull;
-    if (logoFile == null) {
+    final logo = ref.watch(assetLogoProvider(symbol)).valueOrNull;
+    if (logo == null) {
       return fallback;
     }
-    return _logoCircle(
-      Image.file(
-        logoFile,
-        fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => fallback,
-      ),
+    final image = Image.file(
+      logo.file,
+      fit: logo.round ? BoxFit.cover : BoxFit.contain,
+      errorBuilder: (_, _, _) => fallback,
     );
+    if (logo.round) {
+      return ClipOval(
+        child: SizedBox.square(dimension: radius * 2, child: image),
+      );
+    }
+    return _logoCircle(image);
   }
 
   // Logo brand didesain untuk latar putih; paksa putih terlepas dari tema

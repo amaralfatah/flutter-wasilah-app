@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -95,11 +93,11 @@ final assetLogoRepositoryProvider = Provider<AssetLogoRepository>((ref) {
   );
 });
 
-/// File logo untuk simbol pasar, atau `null` (pakai ikon kategori).
+/// Logo untuk simbol pasar, atau `null` (pakai ikon kategori).
 /// `autoDispose`: logo yang gagal diunduh saat offline dicoba lagi saat
 /// layar dibuka berikutnya; logo yang sudah tersimpan dibaca dari file.
-final AutoDisposeFutureProviderFamily<File?, String> assetLogoProvider =
-    FutureProvider.autoDispose.family<File?, String>((ref, symbol) {
+final AutoDisposeFutureProviderFamily<AssetLogo?, String> assetLogoProvider =
+    FutureProvider.autoDispose.family<AssetLogo?, String>((ref, symbol) {
       return ref.watch(assetLogoRepositoryProvider).logoFor(symbol);
     });
 
