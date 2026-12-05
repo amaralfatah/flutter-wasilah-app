@@ -133,7 +133,7 @@ void main() {
   });
 
   group('portfolioBenchPoints', () {
-    test('excludes cash, includes dividends, and tracks cost', () {
+    test('includes cash and dividends, and tracks money put in', () {
       final txByAsset = {
         'a': [
           _tx('1', TxType.buy, d1, 1000),
@@ -150,10 +150,10 @@ void main() {
         lotFactors: const {},
         cashAssetIds: const {'kas'},
       );
-      expect(points[0].value, 1000);
-      expect(points[1].value, 1200 + 50);
+      expect(points[0].value, 1500);
+      expect(points[1].value, 1700 + 50);
       expect(points[1].bought, 1000);
-      expect(points[1].cost, 1000);
+      expect(points[1].cost, 1500); // beli 1.000 + setoran kas 500
     });
   });
 }

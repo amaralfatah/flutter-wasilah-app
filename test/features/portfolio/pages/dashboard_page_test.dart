@@ -46,7 +46,6 @@ const _pnl = TotalPnl(
   unrealized: 11200000,
   realized: 2750000,
   dividends: 1500000,
-  totalBought: 110000000,
 );
 
 final _chart = PortfolioChartData(
@@ -153,7 +152,7 @@ void main() {
     for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Return nilai portofolio'), findsOneWidget);
+    expect(find.text('Perubahan nilai portofolio'), findsOneWidget);
     // Kartu target dan terbaik/terburuk sudah tidak ada di Beranda.
     expect(find.text('Target alokasi'), findsNothing);
     expect(find.text('Belum ada target alokasi'), findsNothing);

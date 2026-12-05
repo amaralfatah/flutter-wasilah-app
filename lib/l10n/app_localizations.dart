@@ -2101,7 +2101,7 @@ abstract class AppLocalizations {
   /// Pesan kosong halaman return
   ///
   /// In id, this message translates to:
-  /// **'Return muncul setelah Anda mencatat transaksi pertama.'**
+  /// **'Perubahan nilai muncul setelah Anda mencatat transaksi pertama.'**
   String get returnsEmptyMessage;
 
   /// Judul kolom aset di tabel Beranda
@@ -2191,7 +2191,7 @@ abstract class AppLocalizations {
   /// No description provided for @comparisonMethodNote.
   ///
   /// In id, this message translates to:
-  /// **'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Beranda dan kartu share memakai persen yang sama.'**
+  /// **'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Saldo kas ikut dihitung sebagai bagian portofolio. Beranda dan kartu share memakai persen yang sama.'**
   String get comparisonMethodNote;
 
   /// Catatan di halaman perbandingan
@@ -2416,16 +2416,22 @@ abstract class AppLocalizations {
   /// **'Harga belum bisa disimpan. Coba lagi.'**
   String get manualPriceSaveFailed;
 
+  /// No description provided for @returnChangeHeader.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan'**
+  String get returnChangeHeader;
+
   /// Judul tabel return di Beranda
   ///
   /// In id, this message translates to:
-  /// **'Return nilai portofolio'**
+  /// **'Perubahan nilai portofolio'**
   String get totalReturnTitle;
 
   /// Penjelasan ikon info tabel return
   ///
   /// In id, this message translates to:
-  /// **'Untung/rugi tiap periode tidak menghitung setoran dan penarikan uang Anda. Dividen ikut dihitung.'**
+  /// **'Selisih nilai portofolio dari periode sebelumnya. Setoran dan penarikan ikut terhitung, jadi angka ini bukan untung/rugi. Untung/rugi tanpa setoran ada di bagian atas Beranda dan di Return kumulatif.'**
   String get totalReturnInfoNote;
 
   /// Chip tabel return per hari

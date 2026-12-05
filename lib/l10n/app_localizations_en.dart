@@ -1137,7 +1137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnsEmptyMessage =>
-      'Returns appear after you record your first transaction.';
+      'Value changes appear after you record your first transaction.';
 
   @override
   String get dashboardAssetsHeader => 'Asset';
@@ -1188,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonMethodNote =>
-      'These percentages only follow price changes, so buying, selling, and deposits do not change them. Home and the share card use the same percentage.';
+      'These percentages only follow price changes, so buying, selling, and deposits do not change them. Your cash balance counts as part of the portfolio. Home and the share card use the same percentage.';
 
   @override
   String get comparisonDividendNote =>
@@ -1328,11 +1328,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The price couldn\'t be saved. Try again.';
 
   @override
-  String get totalReturnTitle => 'Portfolio value return';
+  String get returnChangeHeader => 'Change';
+
+  @override
+  String get totalReturnTitle => 'Portfolio value change';
 
   @override
   String get totalReturnInfoNote =>
-      'Each period\'s profit/loss leaves out the money you deposit or withdraw. Dividends are included.';
+      'The difference in your portfolio value from the previous period. Deposits and withdrawals are included, so this isn\'t profit or loss. Profit/loss without deposits is at the top of Home and in Cumulative return.';
 
   @override
   String get historyDailyLabel => 'Daily';

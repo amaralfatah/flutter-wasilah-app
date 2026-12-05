@@ -158,8 +158,8 @@ void main() {
       expect(data.startedAt, DateTime(2025, 9));
       expect(data.profitLoss, -2_700_000);
       expect(data.totalValue, 80_000_000);
-      // Modal tanpa kas.
-      expect(data.totalCost, 40_000_000);
+      // Modal seluruh portofolio, kas ikut.
+      expect(data.totalCost, 60_000_000);
 
       final empty = buildPerformanceShareData(
         summary: summary,

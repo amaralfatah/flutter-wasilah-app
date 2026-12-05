@@ -166,40 +166,9 @@ void main() {
           2000 + 5000,
         ); // A: 6.000 - 4.000, B: 15.000 - 10.000
         expect(pnl.dividends, 500);
-        expect(pnl.totalBought, 20000); // kas tidak dihitung
         expect(pnl.total, 8700);
-        expect(pnl.percent, closeTo(43.5, 1e-9));
       },
     );
-
-    test('percent is measured against everything ever bought', () {
-      final pnl = totalPnlOf(
-        txByAsset: {
-          'a': [
-            _tx(
-              'a1',
-              'a',
-              TxType.buy,
-              DateTime(2026, 1, 5),
-              qty: 10,
-              price: 1000,
-            ),
-          ],
-        },
-        assets: assets,
-        positions: [
-          _position(
-            'a',
-            AssetCategory.mutualFund,
-            11000,
-            quantity: 10,
-            cost: 10000,
-          ),
-        ],
-      )!;
-
-      expect(pnl.percent, closeTo(10, 1e-9));
-    });
 
     test('is null without non-cash transactions', () {
       expect(
@@ -218,7 +187,7 @@ void main() {
   });
 
   group('dayChangeOf', () {
-    test('uses today price vs previous close, cash excluded from percent', () {
+    test('uses today price vs previous close, cash flat in percent', () {
       final positions = [
         _position(
           'bbca',
@@ -236,8 +205,8 @@ void main() {
       })!;
 
       expect(change.amount, closeTo(100000, 1e-6));
-      // Dasar = nilai kemarin BBCA (9,4 jt) + reksa dana datar (1 jt).
-      expect(change.percent, closeTo(100000 / 10400000 * 100, 1e-9));
+      // Dasar = nilai kemarin BBCA (9,4 jt) + reksa dana (1 jt) + kas (5 jt).
+      expect(change.percent, closeTo(100000 / 15400000 * 100, 1e-9));
     });
 
     test('converts foreign prices with the fx previous close', () {
@@ -399,127 +368,42 @@ void main() {
     });
   });
 
-  group('period returns', () {
-    test('monthly and yearly rows ignore cash deposits and use month ends', () {
-      final txs = {
-        'cash': [
-          _tx(
-            'c1',
-            'cash',
-            TxType.buy,
-            DateTime(2026, 1, 5),
-            qty: 5000,
-            price: 1,
-          ),
-        ],
-        'a': [
-          _tx(
-            'a1',
-            'a',
-            TxType.buy,
-            DateTime(2026, 1, 10),
-            qty: 10,
-            price: 100,
-          ),
-        ],
-      };
-      // Total = kas 5.000 + nilai aset A.
-      final daily = [
-        DailyPoint(DateTime(2026, 1, 10), 6000, false),
-        DailyPoint(DateTime(2026, 1, 31), 6100, false),
-        DailyPoint(DateTime(2026, 2, 28), 6210, false),
+  group('period value changes', () {
+    test('daily, monthly, and yearly rows use the value difference', () {
+      final points = [
+        DailyPoint(DateTime(2026, 1, 10), 1000, false),
+        DailyPoint(DateTime(2026, 1, 31), 1100, false),
+        // Setoran 500 ikut terhitung sebagai perubahan.
+        DailyPoint(DateTime(2026, 2, 27), 1650, false),
+        DailyPoint(DateTime(2026, 2, 28), 1610, false),
       ];
-      final points = performancePoints(
-        daily: daily,
-        txByAsset: txs,
-        lotFactors: const {},
-        cashAssetIds: {'cash'},
-      );
+
+      final daily = periodReturnRows(points, by: ReturnPeriod.daily);
+      expect(daily.map((r) => r.value), [1610, 1650, 1100, 1000]);
+      expect(daily.map((r) => r.change), [-40, 550, 100, null]);
+      expect(daily.first.percent, closeTo(-40 / 1650 * 100, 1e-9));
 
       final monthly = periodReturnRows(points, by: ReturnPeriod.monthly);
       expect(monthly.map((r) => r.period), [DateTime(2026, 2), DateTime(2026)]);
-      expect(monthly.map((r) => r.value), [6210, 6100]);
-      expect(monthly[0].amount, closeTo(110, 1e-9));
-      expect(monthly[0].percent, closeTo(10, 1e-9)); // 1.100 -> 1.210
-      expect(monthly[1].percent, closeTo(10, 1e-9)); // 1.000 -> 1.100
+      expect(monthly.map((r) => r.value), [1610, 1100]);
+      // Bulan pertama adalah awal catatan: belum ada perubahan.
+      expect(monthly.map((r) => r.change), [510, null]);
+      expect(monthly[0].percent, closeTo(510 / 1100 * 100, 1e-9));
+      expect(monthly[1].percent, isNull);
 
       final yearly = periodReturnRows(points, by: ReturnPeriod.yearly);
-      expect(yearly, hasLength(1));
-      expect(yearly.single.period, DateTime(2026));
-      expect(yearly.single.percent, closeTo(21, 1e-9));
+      expect(yearly.single.value, 1610);
+      expect(yearly.single.change, isNull);
     });
 
-    test('a sale at a profit and dividends count as return, not outflow', () {
-      final txs = {
-        'a': [
-          _tx(
-            'a1',
-            'a',
-            TxType.buy,
-            DateTime(2026, 1, 10),
-            qty: 10,
-            price: 100,
-          ),
-          _tx(
-            'a2',
-            'a',
-            TxType.sell,
-            DateTime(2026, 2, 10),
-            qty: 5,
-            price: 120,
-          ),
-          _tx('a3', 'a', TxType.dividend, DateTime(2026, 2, 12), amount: 50),
-        ],
-      };
-      // Jan: 10 x 100. Feb: sisa 5 x 120 = 600 (hasil jual 600 keluar).
-      final daily = [
-        DailyPoint(DateTime(2026, 1, 31), 1000, false),
-        DailyPoint(DateTime(2026, 2, 28), 600, false),
-      ];
-      final points = performancePoints(
-        daily: daily,
-        txByAsset: txs,
-        lotFactors: const {},
-        cashAssetIds: const {},
-      );
-      final feb = periodReturnRows(points, by: ReturnPeriod.monthly).first;
+    test('a zero starting value gives no percent', () {
+      final rows = periodReturnRows([
+        DailyPoint(DateTime(2026, 7, 3), 0, false),
+        DailyPoint(DateTime(2026, 7, 4), 500, false),
+      ], by: ReturnPeriod.daily);
 
-      // Untung = (600 + dividen 50) - 1.000 + hasil jual 600 = 250, dibagi
-      // dasar 1.000 + 0,5 x (-600 arus keluar) = 700.
-      expect(feb.percent, closeTo(250 / 700 * 100, 1e-9));
-    });
-
-    test('snapshot points cover months before the first transaction', () {
-      final snapshots = [
-        PortfolioSnapshot(
-          id: 'a',
-          totalValue: 1000,
-          totalCost: 1000,
-          recordedAt: DateTime(2026, 7, 31),
-        ),
-        PortfolioSnapshot(
-          id: 'b',
-          totalValue: 1100,
-          totalCost: 1000,
-          recordedAt: DateTime(2026, 8, 31),
-        ),
-        PortfolioSnapshot(
-          id: 'c',
-          totalValue: 9999,
-          totalCost: 1000,
-          recordedAt: DateTime(2026, 11, 30),
-        ),
-      ];
-      final points = snapshotPerformancePoints(
-        snapshots,
-        before: DateTime(2026, 9, 15),
-      );
-      final rows = periodReturnRows(points, by: ReturnPeriod.monthly);
-
-      expect(rows.map((r) => r.period), [DateTime(2026, 8), DateTime(2026, 7)]);
-      expect(rows.first.percent, closeTo(10, 1e-9));
-      // Bulan pertama hanya satu titik: belum ada return.
-      expect(rows.last.percent, isNull);
+      expect(rows.first.change, 500);
+      expect(rows.first.percent, isNull);
     });
   });
 }

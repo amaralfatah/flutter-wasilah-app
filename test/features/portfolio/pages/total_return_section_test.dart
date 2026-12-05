@@ -54,19 +54,19 @@ void main() {
         PeriodReturnRow(
           period: DateTime(2026, 12),
           value: 125450000,
-          amount: 1242000,
+          change: 1242000,
           percent: 1,
         ),
         PeriodReturnRow(
           period: DateTime(2026, 11),
           value: 124200000,
-          amount: -2665000,
+          change: -2665000,
           percent: -2.1,
         ),
         PeriodReturnRow(
           period: DateTime(2026, 10),
           value: 100,
-          amount: null,
+          change: null,
           percent: null,
         ),
       ],
@@ -74,7 +74,7 @@ void main() {
         PeriodReturnRow(
           period: DateTime(2026),
           value: 125450000,
-          amount: 9300000,
+          change: 9300000,
           percent: 8,
         ),
       ],
@@ -106,7 +106,9 @@ void main() {
     await _pump(tester);
 
     expect(
-      find.text('Return muncul setelah Anda mencatat transaksi pertama.'),
+      find.text(
+        'Perubahan nilai muncul setelah Anda mencatat transaksi pertama.',
+      ),
       findsOneWidget,
     );
   });
@@ -121,7 +123,7 @@ void main() {
           PeriodReturnRow(
             period: DateTime(2026, 12, 5 - i),
             value: 1000.0 + i,
-            amount: 1,
+            change: 1,
             percent: 1,
           ),
       ],

@@ -167,12 +167,9 @@ class DailySeries {
 /// lalu titik harian, dengan hari ini memakai nilai pasar terkini (sama
 /// dengan angka di Beranda).
 class PortfolioValueHistory {
-  const PortfolioValueHistory({required this.points, required this.returns});
+  const PortfolioValueHistory({required this.points});
 
   final List<DailyPoint> points;
-
-  /// Titik untuk menghitung return bulanan/tahunan, searah [points].
-  final List<PerformancePoint> returns;
 }
 
 final portfolioValueHistoryProvider = FutureProvider<PortfolioValueHistory>((
@@ -181,8 +178,6 @@ final portfolioValueHistoryProvider = FutureProvider<PortfolioValueHistory>((
   final series = await ref.watch(dailySeriesProvider.future);
   final positions = await ref.watch(positionListProvider.future);
   final snapshots = await ref.watch(portfolioHistoryProvider.future);
-  final txs = await ref.watch(allTransactionsProvider.future);
-  final assets = await ref.watch(assetListProvider.future);
   final now = ref.watch(nowProvider);
 
   final live = positions.fold<double>(0, (sum, p) => sum + p.currentValue);
@@ -194,29 +189,7 @@ final portfolioValueHistoryProvider = FutureProvider<PortfolioValueHistory>((
     liveTotal: positions.isEmpty ? null : live,
   );
 
-  final daily = points
-      .where(
-        (p) =>
-            series.firstDay != null &&
-            dayKeyOf(p.day) >= dayKeyOf(series.firstDay!),
-      )
-      .toList(growable: false);
-  final returns = [
-    ...snapshotPerformancePoints(snapshots, before: series.firstDay),
-    ...performancePoints(
-      daily: daily,
-      txByAsset: _byAsset(txs),
-      lotFactors: {
-        for (final asset in assets)
-          asset.id: lotToShareFactor(asset.marketSymbol),
-      },
-      cashAssetIds: {
-        for (final asset in assets)
-          if (asset.category == AssetCategory.cash) asset.id,
-      },
-    ),
-  ];
-  return PortfolioValueHistory(points: points, returns: returns);
+  return PortfolioValueHistory(points: points);
 });
 
 /// Data grafik untuk satu rentang. [incomplete] bila ada titik yang dinilai
@@ -287,12 +260,12 @@ portfolioChartProvider =
       );
     });
 
-/// Baris tabel return per hari, bulan, atau tahun (terbaru dulu).
+/// Baris tabel perubahan nilai per hari, bulan, atau tahun (terbaru dulu).
 final FutureProviderFamily<List<PeriodReturnRow>, ReturnPeriod>
 returnsProvider = FutureProvider.family<List<PeriodReturnRow>, ReturnPeriod>((
   ref,
   by,
 ) async {
   final history = await ref.watch(portfolioValueHistoryProvider.future);
-  return periodReturnRows(history.returns, by: by);
+  return periodReturnRows(history.points, by: by);
 });

@@ -77,9 +77,9 @@ List<PeriodReturnRow> returnRowsInRange(
   return rows.where((row) => !row.period.isBefore(start)).toList();
 }
 
-/// "Total Equity Return" Stockbit: chip Harian/Bulanan/Tahunan, pilihan
-/// rentang, lalu nilai akhir tiap periode dan untung/ruginya (bersih dari
-/// setoran dan penarikan), terbaru dulu.
+/// Tabel ala "Total Equity Return" Stockbit: chip Harian/Bulanan/Tahunan,
+/// pilihan rentang, lalu nilai akhir tiap periode dan selisihnya dari
+/// periode sebelumnya (setoran dan penarikan ikut), terbaru dulu.
 class TotalReturnSection extends ConsumerStatefulWidget {
   const TotalReturnSection({super.key});
 
@@ -230,12 +230,12 @@ class _ReturnsLine extends StatelessWidget {
   const _ReturnsLine({
     required this.period,
     required this.value,
-    required this.profitLoss,
+    required this.change,
   });
 
   final Widget period;
   final Widget value;
-  final Widget profitLoss;
+  final Widget change;
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +255,7 @@ class _ReturnsLine extends StatelessWidget {
           Expanded(flex: 4, child: period),
           Expanded(flex: 5, child: number(value)),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(flex: 8, child: number(profitLoss)),
+          Expanded(flex: 8, child: number(change)),
         ],
       ),
     );
@@ -276,7 +276,7 @@ class _ReturnsHeader extends StatelessWidget {
       child: _ReturnsLine(
         period: Text(l10n.txTableDateHeader, style: style),
         value: Text(l10n.assetTableValueHeader, style: style),
-        profitLoss: Text(l10n.assetTableProfitLossHeader, style: style),
+        change: Text(l10n.returnChangeHeader, style: style),
       ),
     );
   }
@@ -293,7 +293,7 @@ class _ReturnsRow extends ConsumerWidget {
     final style = Theme.of(context).textTheme.bodyMedium;
     final hide = ref.watch(hideBalanceProvider);
     final locale = Localizations.localeOf(context);
-    final amount = row.amount;
+    final change = row.change;
     final percent = row.percent;
     final year = row.period.year;
     final month = formatMonthName(row.period, locale).substring(0, 3);
@@ -303,11 +303,11 @@ class _ReturnsRow extends ConsumerWidget {
       ReturnPeriod.monthly => '$month $shortYear',
       ReturnPeriod.yearly => '$year',
     };
-    var profitLoss = '-';
-    if (amount != null) {
-      profitLoss = hide ? maskedBalance : formatSignedNumber(amount);
+    var changeText = '-';
+    if (change != null) {
+      changeText = hide ? maskedBalance : formatSignedNumber(change);
       if (percent != null) {
-        profitLoss = '$profitLoss (${formatSignedPercentage(percent)})';
+        changeText = '$changeText (${formatSignedPercentage(percent)})';
       }
     }
 
@@ -320,11 +320,11 @@ class _ReturnsRow extends ConsumerWidget {
             style: style,
           ),
         ),
-        profitLoss: BalanceVisibilityTap(
+        change: BalanceVisibilityTap(
           child: Text(
-            profitLoss,
+            changeText,
             style: style?.copyWith(
-              color: amount == null ? null : profitLossColorOf(context, amount),
+              color: change == null ? null : profitLossColorOf(context, change),
             ),
           ),
         ),

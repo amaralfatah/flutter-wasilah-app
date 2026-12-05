@@ -1133,7 +1133,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get returnsEmptyMessage =>
-      'Return muncul setelah Anda mencatat transaksi pertama.';
+      'Perubahan nilai muncul setelah Anda mencatat transaksi pertama.';
 
   @override
   String get dashboardAssetsHeader => 'Aset';
@@ -1184,7 +1184,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comparisonMethodNote =>
-      'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Beranda dan kartu share memakai persen yang sama.';
+      'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Saldo kas ikut dihitung sebagai bagian portofolio. Beranda dan kartu share memakai persen yang sama.';
 
   @override
   String get comparisonDividendNote =>
@@ -1323,11 +1323,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get manualPriceSaveFailed => 'Harga belum bisa disimpan. Coba lagi.';
 
   @override
-  String get totalReturnTitle => 'Return nilai portofolio';
+  String get returnChangeHeader => 'Perubahan';
+
+  @override
+  String get totalReturnTitle => 'Perubahan nilai portofolio';
 
   @override
   String get totalReturnInfoNote =>
-      'Untung/rugi tiap periode tidak menghitung setoran dan penarikan uang Anda. Dividen ikut dihitung.';
+      'Selisih nilai portofolio dari periode sebelumnya. Setoran dan penarikan ikut terhitung, jadi angka ini bukan untung/rugi. Untung/rugi tanpa setoran ada di bagian atas Beranda dan di Return kumulatif.';
 
   @override
   String get historyDailyLabel => 'Harian';

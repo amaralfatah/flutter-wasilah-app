@@ -3,10 +3,8 @@ import 'package:sararia_portfolio/features/market/data/models/price_series.dart'
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_return.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_snapshot.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
-import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 
 // Hitungan murni untuk Beranda: perubahan 24 jam, rincian untung/rugi,
 // seri nilai, dan return bulanan/tahunan. Tanpa Riverpod dan tanpa UI.
@@ -14,27 +12,19 @@ import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 // ======================= TOTAL UNTUNG/RUGI =========================
 
 /// Rincian total untung/rugi (IDR) seluruh aset non-kas, termasuk aset yang
-/// sudah terjual habis.
+/// sudah terjual habis. Kas selalu impas, jadi tidak menambah untung/rugi.
 class TotalPnl {
   const TotalPnl({
     required this.unrealized,
     required this.realized,
     required this.dividends,
-    required this.totalBought,
   });
 
   final double unrealized;
   final double realized;
   final double dividends;
 
-  /// Total modal semua pembelian non-kas, termasuk aset yang sudah terjual;
-  /// penyebut persen.
-  final double totalBought;
-
   double get total => unrealized + realized + dividends;
-
-  /// Total untung/rugi ÷ modal beli; `null` bila belum pernah beli.
-  double? get percent => totalBought <= 0 ? null : total / totalBought * 100;
 }
 
 /// Menghitung [TotalPnl] dari semua transaksi ([txByAsset]) dan nilai
@@ -51,7 +41,6 @@ TotalPnl? totalPnlOf({
   var unrealized = 0.0;
   var realized = 0.0;
   var dividends = 0.0;
-  var bought = 0.0;
   var any = false;
   for (final asset in assets) {
     if (asset.category == AssetCategory.cash) {
@@ -71,7 +60,6 @@ TotalPnl? totalPnlOf({
     }
     realized += position.realizedIdr;
     dividends += position.dividendsIdr;
-    bought += position.totalBoughtIdr;
   }
   if (!any) {
     return null;
@@ -80,7 +68,6 @@ TotalPnl? totalPnlOf({
     unrealized: unrealized,
     realized: realized,
     dividends: dividends,
-    totalBought: bought,
   );
 }
 
@@ -90,9 +77,9 @@ typedef DayChange = ({double amount, double? percent});
 
 /// Perubahan nilai 24 jam: harga sekarang dibanding penutupan sebelumnya,
 /// dikali jumlah yang dipegang sekarang. Hanya aset yang dinilai pasar yang
-/// berubah; aset lain dianggap datar. Persen dibagi nilai kemarin aset
-/// non-kas (kas tidak ikut). `null` bila tak ada aset yang punya acuan
-/// penutupan sebelumnya.
+/// berubah; aset lain dianggap datar. Persen dibagi nilai kemarin seluruh
+/// portofolio (kas ikut, sebagai bagian yang datar). `null` bila tak ada
+/// aset yang punya acuan penutupan sebelumnya.
 DayChange? dayChangeOf(
   List<PortfolioPosition> positions,
   Map<String, MarketQuote> quotes,
@@ -101,9 +88,6 @@ DayChange? dayChangeOf(
   var base = 0.0;
   var counted = false;
   for (final position in positions) {
-    if (position.category == AssetCategory.cash) {
-      continue;
-    }
     final current = position.currentValue;
     final symbol = marketValuationSymbolOf(position);
     final quote = symbol == null ? null : quotes[symbol];
@@ -277,109 +261,38 @@ List<DailyPoint> pointsInRange(
   return points.where((p) => dayKeyOf(p.day) >= boundary).toList();
 }
 
-// ======================= RETURN BULANAN/TAHUNAN ====================
+// ================ PERUBAHAN NILAI HARIAN/BULANAN/TAHUNAN ============
 
-/// Satu titik riwayat: nilai total yang ditampilkan ([total]) plus angka
-/// untuk menghitung return ([perfValue], [perfCost]; `null` bila tak ada).
-class PerformancePoint {
-  const PerformancePoint({
-    required this.day,
-    required this.total,
-    required this.perfValue,
-    required this.perfCost,
-  });
-
-  final DateTime day;
-  final double total;
-  final double? perfValue;
-  final double? perfCost;
-}
-
-/// Angka return per hari untuk [daily] (urut lama ke baru): nilai aset
-/// non-kas ditambah dividen kumulatif, dan modal bersih (beli dikurangi
-/// hasil jual kumulatif). Dengan begitu setoran kas tidak terbaca untung,
-/// jual dengan untung tidak terbaca rugi, dan dividen ikut return.
-List<PerformancePoint> performancePoints({
-  required List<DailyPoint> daily,
-  required Map<String, List<Tx>> txByAsset,
-  required Map<String, double> lotFactors,
-  required Set<String> cashAssetIds,
-}) {
-  final txLists = <List<Tx>>[];
-  final ledgers = <Ledger>[];
-  final cash = <bool>[];
-  final indexes = <int>[];
-  for (final entry in txByAsset.entries) {
-    if (entry.value.isEmpty) {
-      continue;
-    }
-    final isCash = cashAssetIds.contains(entry.key);
-    txLists.add([...entry.value]..sort(compareTx));
-    ledgers.add(Ledger(lotFactor: lotFactors[entry.key] ?? 1, isCash: isCash));
-    cash.add(isCash);
-    indexes.add(0);
-  }
-
-  final result = <PerformancePoint>[];
-  for (final point in daily) {
-    final key = dayKeyOf(point.day);
-    var cashQty = 0.0;
-    var dividends = 0.0;
-    var net = 0.0;
-    for (var i = 0; i < ledgers.length; i++) {
-      final txs = txLists[i];
-      while (indexes[i] < txs.length &&
-          dayKeyOf(txs[indexes[i]].occurredAt) <= key) {
-        ledgers[i].apply(txs[indexes[i]++]);
-      }
-      final position = ledgers[i].position;
-      if (cash[i]) {
-        cashQty += position.quantity;
-      } else {
-        dividends += position.dividendsIdr;
-        net += position.totalBoughtIdr - position.totalSoldIdr;
-      }
-    }
-    result.add(
-      PerformancePoint(
-        day: point.day,
-        total: point.valueIdr,
-        perfValue: point.valueIdr - cashQty + dividends,
-        perfCost: net,
-      ),
-    );
-  }
-  return result;
-}
-
-/// Panjang satu baris tabel return.
+/// Panjang satu baris tabel perubahan nilai.
 enum ReturnPeriod { daily, monthly, yearly }
 
-/// Satu baris return: hari, bulan, atau tahun ([period]), nilai akhir
-/// periode, serta untung/rugi periode itu dalam rupiah ([amount]) dan
-/// persen ([percent]);
-/// `null` bila belum bisa dihitung.
+/// Satu baris tabel: hari, bulan, atau tahun ([period]), nilai akhir
+/// periode ([value]), dan selisihnya dari nilai akhir periode sebelumnya
+/// dalam rupiah ([change]) dan persen ([percent]). Setoran dan penarikan
+/// ikut terhitung. `null` bila belum ada pembanding.
 class PeriodReturnRow {
   const PeriodReturnRow({
     required this.period,
     required this.value,
-    required this.amount,
+    required this.change,
     required this.percent,
   });
 
   final DateTime period;
   final double value;
-  final double? amount;
+  final double? change;
   final double? percent;
 }
 
-/// Baris return per [by] (hari, bulan, atau tahun), terbaru dulu.
+/// Baris per [by] (hari, bulan, atau tahun) dari [points] (urut lama ke
+/// baru), terbaru dulu.
 ///
-/// Nilai = titik terakhir periode. Return dihitung [periodReturn] dari titik
-/// terakhir periode sebelumnya; periode pertama dari titik pertamanya
-/// sendiri (`null` bila hanya ada satu titik).
+/// Nilai = titik terakhir periode. Perubahan dihitung dari titik terakhir
+/// periode sebelumnya; periode pertama tidak punya pembanding (`null`),
+/// karena titik pertamanya adalah awal catatan, bukan perubahan. Persen =
+/// perubahan dibagi nilai periode sebelumnya.
 List<PeriodReturnRow> periodReturnRows(
-  List<PerformancePoint> points, {
+  List<DailyPoint> points, {
   required ReturnPeriod by,
 }) {
   if (points.isEmpty) {
@@ -391,7 +304,7 @@ List<PeriodReturnRow> periodReturnRows(
     ReturnPeriod.yearly => DateTime(d.year),
   };
 
-  final groups = <List<PerformancePoint>>[];
+  final groups = <List<DailyPoint>>[];
   for (final point in points) {
     if (groups.isNotEmpty &&
         periodOf(groups.last.last.day) == periodOf(point.day)) {
@@ -404,62 +317,18 @@ List<PeriodReturnRow> periodReturnRows(
   final rows = <PeriodReturnRow>[];
   for (var i = 0; i < groups.length; i++) {
     final end = groups[i].last;
-    final start = i > 0
-        ? groups[i - 1].last
-        : (groups[i].length > 1 ? groups[i].first : null);
-    double? amount;
-    double? percent;
-    if (start != null &&
-        start.perfValue != null &&
-        start.perfCost != null &&
-        end.perfValue != null &&
-        end.perfCost != null) {
-      final result = periodReturn(
-        valueStart: start.perfValue!,
-        costStart: start.perfCost!,
-        valueEnd: end.perfValue!,
-        costEnd: end.perfCost!,
-      );
-      amount = result.amount;
-      percent = result.percentage;
-    }
+    final start = i > 0 ? groups[i - 1].last : null;
+    final change = start == null ? null : end.valueIdr - start.valueIdr;
     rows.add(
       PeriodReturnRow(
         period: periodOf(end.day),
-        value: end.total,
-        amount: amount,
-        percent: percent,
+        value: end.valueIdr,
+        change: change,
+        percent: change == null || start!.valueIdr <= 0
+            ? null
+            : change / start.valueIdr * 100,
       ),
     );
   }
   return rows.reversed.toList(growable: false);
-}
-
-/// Titik return untuk bulan-bulan sebelum transaksi pertama: dari titik
-/// bulanan lama (nilai dan modal tercatat).
-List<PerformancePoint> snapshotPerformancePoints(
-  List<PortfolioSnapshot> snapshots, {
-  DateTime? before,
-}) {
-  final beforeKey = before == null ? null : dayKeyOf(before);
-  final old =
-      snapshots
-          .where(
-            (s) => beforeKey == null || dayKeyOf(s.recordedAt) < beforeKey,
-          )
-          .toList()
-        ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-  return [
-    for (final snapshot in old)
-      PerformancePoint(
-        day: DateTime(
-          snapshot.recordedAt.year,
-          snapshot.recordedAt.month,
-          snapshot.recordedAt.day,
-        ),
-        total: snapshot.totalValue,
-        perfValue: snapshot.totalCost == null ? null : snapshot.totalValue,
-        perfCost: snapshot.totalCost,
-      ),
-  ];
 }

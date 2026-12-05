@@ -299,16 +299,17 @@ void main() {
       ]);
       // Akhir Oktober: 1.100 + kas 5.000. Hari ini: 1.210 + kas 5.000.
       expect(monthly.map((r) => r.value), [6210, 6100]);
-      // Setoran kas tidak terbaca untung.
-      expect(monthly[0].percent, closeTo(10, 1e-9));
-      expect(monthly[1].percent, closeTo(10, 1e-9));
+      // Setoran kas ikut terhitung sebagai perubahan nilai.
+      expect(monthly.map((r) => r.change), [110, null]);
+      expect(monthly[0].percent, closeTo(110 / 6100 * 100, 1e-9));
 
       final yearly = await container.read(
         returnsProvider(ReturnPeriod.yearly).future,
       );
       expect(yearly.single.period, DateTime(2026));
       expect(yearly.single.value, 6210);
-      expect(yearly.single.percent, closeTo(21, 1e-9));
+      // Tahun pertama catatan: belum ada pembanding.
+      expect(yearly.single.change, isNull);
     });
 
     test('is empty without transactions or snapshots', () async {

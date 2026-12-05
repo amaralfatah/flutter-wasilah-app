@@ -2,11 +2,12 @@ import 'package:sararia_portfolio/features/portfolio/domain/models.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 
 /// Satu hari portofolio: nilai, modal bersih, dan total modal beli
-/// (semuanya IDR, aset non-kas saja).
+/// (semuanya IDR).
 ///
-/// `value` = nilai yang dipegang (portofolio: ditambah dividen kumulatif),
-/// `cost` = modal beli dikurangi hasil jual kumulatif, `bought` = modal beli
-/// kumulatif.
+/// `value` = nilai yang dipegang (portofolio: seluruhnya termasuk kas,
+/// ditambah dividen kumulatif), `cost` = uang bersih yang masuk (saldo kas
+/// ditambah beli dikurangi hasil jual aset non-kas), `bought` = modal beli
+/// aset non-kas kumulatif.
 class BenchPoint {
   const BenchPoint({
     required this.day,
@@ -32,8 +33,9 @@ class ReturnPoint {
   final double? amount;
 }
 
-/// Titik return portofolio sendiri: nilai non-kas + dividen kumulatif, modal
-/// bersih, dan modal beli kumulatif per hari dari [daily] (urut lama ke
+/// Titik return portofolio sendiri: nilai seluruh portofolio (kas ikut,
+/// karena kas adalah dana siap beli) + dividen kumulatif, uang bersih yang
+/// masuk, dan modal beli kumulatif per hari dari [daily] (urut lama ke
 /// baru, nilai seluruh portofolio termasuk kas).
 List<BenchPoint> portfolioBenchPoints({
   required List<DailyPoint> daily,
@@ -58,7 +60,6 @@ List<BenchPoint> portfolioBenchPoints({
   final result = <BenchPoint>[];
   for (final point in daily) {
     final key = dayKeyOf(point.day);
-    var cashQty = 0.0;
     var dividends = 0.0;
     var net = 0.0;
     var bought = 0.0;
@@ -70,7 +71,8 @@ List<BenchPoint> portfolioBenchPoints({
       }
       final position = ledgers[i].position;
       if (cash[i]) {
-        cashQty += position.quantity;
+        // Saldo kas = uang bersih yang masuk lewat kas.
+        net += position.quantity;
       } else {
         dividends += position.dividendsIdr;
         net += position.totalBoughtIdr - position.totalSoldIdr;
@@ -80,7 +82,7 @@ List<BenchPoint> portfolioBenchPoints({
     result.add(
       BenchPoint(
         day: point.day,
-        value: point.valueIdr - cashQty + dividends,
+        value: point.valueIdr + dividends,
         cost: net,
         bought: bought,
       ),

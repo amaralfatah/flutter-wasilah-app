@@ -257,8 +257,8 @@ PerformanceShareData buildPerformanceShareData({
       if (point.percent != null) point.percent!,
   ];
   final returnPct = percents.isEmpty ? 0.0 : percents.last;
-  // Modal yang ditampilkan: tanpa kas, seperti di Beranda.
-  final totalCost = investedCapitalOf(active);
+  // Modal seluruh portofolio, kas ikut, supaya nilai - modal = untung/rugi.
+  final totalCost = monthlySnapshotTotalsOf(summary.positions).cost;
   final series = percents.length < 2 ? [0.0, returnPct] : percents;
   final startedAt = returns.isEmpty ? null : returns.first.day;
 
