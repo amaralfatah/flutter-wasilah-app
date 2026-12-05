@@ -2134,11 +2134,17 @@ abstract class AppLocalizations {
   /// **'Return muncul setelah Anda mencatat transaksi pertama.'**
   String get returnsEmptyMessage;
 
-  /// Baris total di bagian Untung/rugi Beranda; judul bagian sudah menyebut untung/rugi
+  /// Baris total nilai portofolio di Rincian Beranda
   ///
   /// In id, this message translates to:
   /// **'Total'**
   String get pnlTotalLabel;
+
+  /// Baris total kotak untung/rugi di Rincian, sama dengan All time
+  ///
+  /// In id, this message translates to:
+  /// **'Total untung/rugi'**
+  String get pnlGainLossTotalLabel;
 
   /// Baris nilai kas di bagian Untung/rugi Beranda; kas tidak ikut untung/rugi
   ///
@@ -2146,11 +2152,17 @@ abstract class AppLocalizations {
   /// **'Kas'**
   String get pnlCashLabel;
 
-  /// modal aset yang masih dipegang
+  /// Nilai sekarang aset non-kas yang masih dipegang
   ///
   /// In id, this message translates to:
-  /// **'Modal'**
-  String get pnlCapitalLabel;
+  /// **'Nilai aset'**
+  String get pnlHoldingsValueLabel;
+
+  /// Keterangan modal di bawah Nilai aset
+  ///
+  /// In id, this message translates to:
+  /// **'Modal {amount}'**
+  String pnlCostCaption(String amount);
 
   /// Baris untung/rugi yang belum terealisasi
   ///

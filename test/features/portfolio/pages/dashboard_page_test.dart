@@ -301,14 +301,19 @@ void main() {
 
       expect(find.text('Kas'), findsOneWidget);
       expect(find.text('Rp20.000.000'), findsOneWidget);
-      expect(find.text('Modal'), findsOneWidget);
-      expect(find.text('Rp90.000.000'), findsOneWidget);
+      // Nilai aset = modal 90 jt + belum terealisasi 11,2 jt.
+      expect(find.text('Nilai aset'), findsOneWidget);
+      expect(find.text('Rp101.200.000'), findsOneWidget);
+      expect(find.text('Modal Rp90.000.000'), findsOneWidget);
       expect(find.text('Belum terealisasi'), findsOneWidget);
-      expect(find.text('+Rp11.200.000 (+12,44%)'), findsOneWidget);
+      expect(find.text('+Rp11.200.000'), findsOneWidget);
+      // Total untung/rugi = 11,2 jt + 2,75 jt + 1,5 jt (All time).
+      expect(find.text('Total untung/rugi'), findsOneWidget);
+      expect(find.text('+Rp15.450.000'), findsOneWidget);
       expect(find.text('Terealisasi'), findsOneWidget);
       expect(find.text('+Rp2.750.000'), findsOneWidget);
       expect(find.text('Rincian'), findsWidgets);
-      // Total = Kas + Modal + Belum terealisasi = nilai portofolio.
+      // Total = Kas + Nilai aset = nilai portofolio.
       expect(find.text('Rp121.200.000'), findsOneWidget);
       expect(find.text('Dividen'), findsOneWidget);
       expect(find.text('+Rp1.500.000'), findsOneWidget);
@@ -330,14 +335,15 @@ void main() {
       );
 
       expect(find.text('Kas'), findsNothing);
-      expect(find.text('Modal'), findsOneWidget);
+      expect(find.text('Modal Rp50.000.000'), findsOneWidget);
       expect(find.text('Belum terealisasi'), findsOneWidget);
       expect(find.text('Terealisasi'), findsNothing);
       expect(find.text('Dividen'), findsNothing);
       expect(find.text('Rp0'), findsNothing);
-      expect(find.text('+Rp5.000.000 (+10,00%)'), findsOneWidget);
-      // Header dan baris Total sama: keduanya nilai portofolio.
-      expect(find.text('Rp55.000.000'), findsNWidgets(2));
+      // Belum terealisasi dan Total untung/rugi sama.
+      expect(find.text('+Rp5.000.000'), findsNWidgets(2));
+      // Header, Nilai aset, dan Total sama: tanpa kas semuanya nilai aset.
+      expect(find.text('Rp55.000.000'), findsNWidgets(3));
     });
 
     testWidgets('shows the unrealized row when it differs from the total', (
@@ -357,19 +363,22 @@ void main() {
       expect(find.text('Belum terealisasi'), findsOneWidget);
       expect(find.text('Terealisasi'), findsOneWidget);
       expect(find.text('Dividen'), findsNothing);
+      expect(find.text('+Rp6.000.000'), findsOneWidget);
     });
 
-    testWidgets('masks money but keeps the percentage when hidden', (
+    testWidgets('masks money in the breakdown when hidden', (
       tester,
     ) async {
       await _pump(tester, summary: summary);
       await tester.tap(find.byTooltip('Sembunyikan saldo'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Rp90.000.000'), findsNothing);
+      expect(find.textContaining('Rp90.000.000'), findsNothing);
+      expect(find.text('Rp101.200.000'), findsNothing);
       expect(find.text('Rp20.000.000'), findsNothing);
       expect(find.text('Rp121.200.000'), findsNothing);
-      expect(find.text('$maskedBalance (+12,44%)'), findsOneWidget);
+      expect(find.text('+Rp11.200.000'), findsNothing);
+      expect(find.textContaining('12,44'), findsNothing);
     });
 
     testWidgets('shows only the title and link without purchases', (
@@ -387,7 +396,7 @@ void main() {
       );
 
       expect(find.text('Lihat return'), findsOneWidget);
-      expect(find.text('Modal'), findsNothing);
+      expect(find.text('Nilai aset'), findsNothing);
       expect(find.text('Dividen'), findsNothing);
     });
   });

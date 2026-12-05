@@ -1154,10 +1154,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get pnlTotalLabel => 'Total';
 
   @override
+  String get pnlGainLossTotalLabel => 'Total untung/rugi';
+
+  @override
   String get pnlCashLabel => 'Kas';
 
   @override
-  String get pnlCapitalLabel => 'Modal';
+  String get pnlHoldingsValueLabel => 'Nilai aset';
+
+  @override
+  String pnlCostCaption(String amount) {
+    return 'Modal $amount';
+  }
 
   @override
   String get pnlUnrealizedLabel => 'Belum terealisasi';

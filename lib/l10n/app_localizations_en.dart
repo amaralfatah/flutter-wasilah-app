@@ -1158,10 +1158,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pnlTotalLabel => 'Total';
 
   @override
+  String get pnlGainLossTotalLabel => 'Total gain/loss';
+
+  @override
   String get pnlCashLabel => 'Cash';
 
   @override
-  String get pnlCapitalLabel => 'Cost';
+  String get pnlHoldingsValueLabel => 'Asset value';
+
+  @override
+  String pnlCostCaption(String amount) {
+    return 'Cost $amount';
+  }
 
   @override
   String get pnlUnrealizedLabel => 'Unrealized';
