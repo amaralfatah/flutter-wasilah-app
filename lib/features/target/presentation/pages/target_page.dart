@@ -20,6 +20,7 @@ import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
 // Horizontal 0: AppListCard full-bleed sampai tepi layar. Konten lain
@@ -50,15 +51,13 @@ class TargetPage extends ConsumerWidget {
         title: Text(l10n.targetTitle),
         actions: [
           if (canShare)
-            IconButton(
+            ShareButton(
               onPressed: () => unawaited(
                 showPortfolioShareSheet(
                   context,
                   initialKind: ShareCardKind.allocationByCategory,
                 ),
               ),
-              tooltip: l10n.shareActionTooltip,
-              icon: Icon(Icons.adaptive.share),
             ),
         ],
       ),

@@ -58,9 +58,10 @@ void main() {
 
     expect(find.byTooltip('Catat nilai pasar'), findsNothing);
     expect(
-      find.widgetWithText(FloatingActionButton, 'Tambah transaksi'),
+      find.widgetWithIcon(FloatingActionButton, Icons.add),
       findsOneWidget,
     );
+    expect(find.byTooltip('Tambah transaksi'), findsOneWidget);
     expect(find.textContaining('belum dicatat bulan ini'), findsNothing);
     expect(find.text('Sudah dijual'), findsNothing);
   });

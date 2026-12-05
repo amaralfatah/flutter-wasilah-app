@@ -245,7 +245,7 @@ void main() {
     await _pump(tester, summary: summary);
 
     expect(find.byTooltip('Bagikan'), findsOneWidget);
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(find.byTooltip('Setelan'), findsOneWidget);
   });
 
   testWidgets('eye button hides balances, keeps percentages, and persists', (

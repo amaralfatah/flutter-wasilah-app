@@ -30,6 +30,7 @@ import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
 /// Detail satu aset: nilai, modal, untung/rugi, dan daftar transaksinya.
 /// Aset yang sudah terjual habis tetap bisa dibuka. Identitas aset (nama,
@@ -159,10 +160,8 @@ class _HoldingDetailAppBar extends StatelessWidget
       title: Text(l10n.holdingDetailTitle),
       actions: [
         if (onShare != null)
-          IconButton(
+          ShareButton(
             onPressed: onShare,
-            tooltip: l10n.shareActionTooltip,
-            icon: Icon(Icons.adaptive.share),
           ),
       ],
     );

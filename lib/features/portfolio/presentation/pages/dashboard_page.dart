@@ -19,7 +19,10 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/brand_logo.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -46,19 +49,22 @@ class DashboardPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         bottom: const MarketPriceProgressBar(),
-        title: const Text('Sararia Portfolio'),
+        // Setting di kiri, di posisi avatar Stockbit.
+        leadingWidth: 64,
+        leading: IconButton(
+          onPressed: () => unawaited(context.push(RouteNames.settings)),
+          tooltip: l10n.settingsTitle,
+          padding: const EdgeInsets.only(top: 4),
+          iconSize: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          icon: const LineIcon.settings(),
+        ),
+        title: const BrandLogo(),
         actions: [
           if (hasActivePositions)
-            IconButton(
+            ShareButton(
               onPressed: () => unawaited(showPortfolioShareSheet(context)),
-              tooltip: l10n.shareActionTooltip,
-              icon: Icon(Icons.adaptive.share),
             ),
-          IconButton(
-            onPressed: () => unawaited(context.push(RouteNames.settings)),
-            tooltip: l10n.settingsTitle,
-            icon: const Icon(Icons.settings_outlined),
-          ),
         ],
       ),
       body: AsyncValueView(

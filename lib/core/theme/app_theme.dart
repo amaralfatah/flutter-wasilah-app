@@ -81,7 +81,6 @@ abstract final class AppTheme {
 
   static ThemeData _theme(Brightness brightness) {
     final colorScheme = _colorScheme(brightness);
-    final labelStyle = _compactTextTheme(base: null).labelMedium;
 
     final base = ThemeData(
       colorScheme: colorScheme,
@@ -97,6 +96,11 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         elevation: 0,
         toolbarHeight: 52,
+        // Ikon aksi Stockbit kecil dan abu.
+        actionsIconTheme: IconThemeData(
+          size: 20,
+          color: colorScheme.onSurfaceVariant,
+        ),
         // Judul Stockbit kecil dan tebal ("Performance"), bukan title
         // large M3.
         titleTextStyle: TextStyle(
@@ -141,25 +145,29 @@ abstract final class AppTheme {
         // tombol ikon saja tetap bulat.
         shape: const StadiumBorder(),
       ),
-      // Tab aktif ditandai warna ikon/label saja, tanpa pil indikator M3 —
-      // seperti bar bawah Stockbit.
+      // Bar bawah Stockbit (dipakai AppBottomNav): tinggi 56 di bawah garis,
+      // tab aktif hanya beda warna dan tebal label.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
-        height: 60,
-        indicatorColor: Colors.transparent,
+        height: 56,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
+            size: 24,
             color: states.contains(WidgetState.selected)
                 ? colorScheme.primary
                 : colorScheme.onSurfaceVariant,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => labelStyle?.copyWith(
+          (states) => TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 11,
+            // Rapat, supaya label menempel di bawah ikon seperti Stockbit.
+            height: 12 / 11,
+            letterSpacing: 0,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w600
-                : FontWeight.w500,
+                : FontWeight.w400,
             color: states.contains(WidgetState.selected)
                 ? colorScheme.primary
                 : colorScheme.onSurfaceVariant,

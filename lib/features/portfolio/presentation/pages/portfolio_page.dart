@@ -24,6 +24,7 @@ import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
 // Horizontal 0: daftar holding (AppListCard/_SoldAssetsRow) full-bleed
 // sampai tepi layar. Widget lain yang butuh jarak (mis. AppEmptyState)
@@ -80,23 +81,21 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         title: Text(l10n.portfolioTitle),
         actions: [
           if (hasActivePositions)
-            IconButton(
+            ShareButton(
               onPressed: () => unawaited(
                 showPortfolioShareSheet(
                   context,
                   initialKind: ShareCardKind.allocationByAsset,
                 ),
               ),
-              tooltip: l10n.shareActionTooltip,
-              icon: Icon(Icons.adaptive.share),
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
         onPressed: () =>
             unawaited(context.push(RouteNames.transactionNewPath())),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.txAddTitle),
+        tooltip: l10n.txAddTitle,
+        child: const Icon(Icons.add),
       ),
       body: AsyncValueView(
         value: assetsValue,

@@ -19,6 +19,8 @@ import 'package:sararia_portfolio/features/target/presentation/pages/target_deta
 import 'package:sararia_portfolio/features/target/presentation/pages/target_form_page.dart';
 import 'package:sararia_portfolio/features/target/presentation/pages/target_page.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_bottom_nav.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -40,16 +42,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: RouteNames.portfolio,
-                builder: (context, state) => const PortfolioPage(),
+                path: RouteNames.target,
+                builder: (context, state) => const TargetPage(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: RouteNames.target,
-                builder: (context, state) => const TargetPage(),
+                path: RouteNames.portfolio,
+                builder: (context, state) => const PortfolioPage(),
               ),
             ],
           ),
@@ -154,17 +156,14 @@ class _AppShellScaffold extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static List<NavigationDestination> _destinations(BuildContext context) {
+  static List<AppBottomNavItem> _destinations(BuildContext context) {
     final l10n = context.l10n;
-    // Ikon garis tetap garis saat terpilih, hanya warnanya yang hijau —
-    // seperti bar bawah Stockbit.
-    NavigationDestination destination(IconData icon, String label) =>
-        NavigationDestination(icon: Icon(icon), label: label);
-
+    // Portfolio paling kanan, seperti di Stockbit. Urutannya harus sama
+    // dengan urutan branch di atas.
     return [
-      destination(Icons.home_outlined, l10n.navDashboardLabel),
-      destination(Icons.pie_chart_outline, l10n.portfolioTitle),
-      destination(Icons.track_changes, l10n.targetTitle),
+      (icon: const LineIcon.home(), label: l10n.navDashboardLabel),
+      (icon: const LineIcon.target(), label: l10n.targetTitle),
+      (icon: const LineIcon.pieChart(), label: l10n.portfolioTitle),
     ];
   }
 
@@ -183,20 +182,10 @@ class _AppShellScaffold extends StatelessWidget {
     if (MediaQuery.sizeOf(context).width < 600) {
       return Scaffold(
         body: navigationShell,
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                width: 0,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onDestinationSelected,
-            destinations: _destinations(context),
-          ),
+        bottomNavigationBar: AppBottomNav(
+          items: _destinations(context),
+          currentIndex: navigationShell.currentIndex,
+          onSelected: _onDestinationSelected,
         ),
       );
     }
@@ -212,7 +201,6 @@ class _AppShellScaffold extends StatelessWidget {
               for (final destination in _destinations(context))
                 NavigationRailDestination(
                   icon: destination.icon,
-                  selectedIcon: destination.selectedIcon,
                   label: Text(destination.label),
                 ),
             ],
