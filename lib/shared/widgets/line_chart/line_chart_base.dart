@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/features/market/presentation/chart_math.dart';
 
-/// Tinggi area plot (di bawah pita label scrub).
-const double lineChartPlotHeight = 220;
+/// Tinggi area plot (di bawah pita label scrub). Seukuran chart Performance
+/// Stockbit: sekitar 130 dp dari tick teratas ke tick terbawah.
+const double lineChartPlotHeight = 146;
 
 /// Pita tetap di atas plot untuk label tanggal saat scrub, supaya tata letak
 /// tidak bergeser ketika scrub mulai.
@@ -31,9 +32,9 @@ const int lineChartDateLabelCount = 5;
 /// Jarak ujung plot ke label sumbu Y. Label rata kiri seperti Stockbit.
 const double _axisGap = 8;
 
-/// Ruang kosong di atas titik tertinggi dan di bawah titik terendah skala,
+/// Ruang kosong bawaan di atas tick tertinggi dan di bawah tick terendah,
 /// supaya label di tepi tidak terpotong.
-const double _insetY = 16;
+const double lineChartInsetY = 8;
 
 /// Satu garis pada chart; [values] searah dengan sumbu waktu, `null` memutus
 /// garis.
@@ -81,6 +82,7 @@ class LineChartBase extends StatefulWidget {
     this.onScrub,
     this.showYAxis = true,
     this.tickTarget = 5,
+    this.insetY = lineChartInsetY,
     this.paintUnder,
     this.paintOver,
   });
@@ -111,6 +113,10 @@ class LineChartBase extends StatefulWidget {
 
   /// Perkiraan jumlah tick sumbu Y.
   final int tickTarget;
+
+  /// Ruang kosong di atas dan bawah skala; perbesar bila ada gambar tambahan
+  /// di sekitar titik ekstrem.
+  final double insetY;
 
   final LineChartLayer? paintUnder;
   final LineChartLayer? paintOver;
@@ -224,6 +230,7 @@ class _LineChartBaseState extends State<LineChartBase> {
                                   min: scaleMin,
                                   max: scaleMax,
                                   referenceValue: widget.referenceValue,
+                                  insetY: widget.insetY,
                                   referenceColor:
                                       theme.colorScheme.onSurfaceVariant,
                                   scrubIndex: scrub,
@@ -256,9 +263,9 @@ class _LineChartBaseState extends State<LineChartBase> {
                           Positioned(
                             top:
                                 lineChartBandHeight +
-                                _insetY +
+                                widget.insetY +
                                 yFraction(tick) *
-                                    (lineChartPlotHeight - 2 * _insetY) -
+                                    (lineChartPlotHeight - 2 * widget.insetY) -
                                 8,
                             left: _axisGap,
                             child: Text(
@@ -322,6 +329,7 @@ class _Painter extends CustomPainter {
     required this.min,
     required this.max,
     required this.referenceValue,
+    required this.insetY,
     required this.referenceColor,
     required this.scrubIndex,
     required this.scrubColor,
@@ -334,6 +342,7 @@ class _Painter extends CustomPainter {
   final double min;
   final double max;
   final double? referenceValue;
+  final double insetY;
   final Color referenceColor;
   final int? scrubIndex;
   final Color scrubColor;
@@ -342,10 +351,10 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final plot = size.height - lineChartBandHeight - 2 * _insetY;
+    final plot = size.height - lineChartBandHeight - 2 * insetY;
     double yOf(double v) => max == min
         ? lineChartBandHeight + (size.height - lineChartBandHeight) / 2
-        : lineChartBandHeight + _insetY + plot - (v - min) / (max - min) * plot;
+        : lineChartBandHeight + insetY + plot - (v - min) / (max - min) * plot;
     final stepX = count > 1 ? size.width / (count - 1) : 0.0;
     final geometry = LineChartGeometry(size: size, stepX: stepX, yOf: yOf);
 
@@ -427,6 +436,7 @@ class _Painter extends CustomPainter {
       old.min != min ||
       old.max != max ||
       old.referenceValue != referenceValue ||
+      old.insetY != insetY ||
       old.referenceColor != referenceColor ||
       old.paintUnder != paintUnder ||
       old.paintOver != paintOver;

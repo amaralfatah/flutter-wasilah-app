@@ -5,6 +5,9 @@ import 'package:sararia_portfolio/features/market/data/models/price_series.dart'
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
 
+/// Ruang di atas dan bawah skala saat label nilai ekstrem tampil.
+const double _extremeLabelInset = 18;
+
 /// Chart garis harga penutupan ala Stockbit di atas [LineChartBase]: isian
 /// gradien, label titik ekstrem, dan scrub lewat [onScrub] / [onScrubIndex].
 class PriceLineChart extends StatelessWidget {
@@ -107,6 +110,8 @@ class PriceLineChart extends StatelessWidget {
       times: [for (final p in points) p.time],
       referenceValue: reference,
       tickTarget: tickTarget,
+      // Label ekstrem digambar di luar garis, jadi perlu ruang lebih.
+      insetY: showExtremeLabels ? _extremeLabelInset : lineChartInsetY,
       showYAxis: showYAxis,
       formatAxis: formatAxis ?? (value) => formatAxisPrice(value, currency),
       formatXLabel: intraday ? (time, _) => _formatClock(time) : null,

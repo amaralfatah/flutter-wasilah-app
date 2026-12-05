@@ -124,7 +124,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
           _chartBody(context, chart, hide: hide),
           const SizedBox(height: AppSpacing.xs),
           Padding(
