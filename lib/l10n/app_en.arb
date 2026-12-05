@@ -447,7 +447,6 @@
   "portfolioChartSemanticLabel": "Portfolio value chart",
   "returnsLinkLabel": "View returns",
   "returnsPageTitle": "Returns",
-  "returnsPeriodHeader": "Period",
   "returnsEmptyMessage": "Returns appear after you record your first transaction.",
   "pnlTotalLabel": "Total",
   "pnlGainLossTotalLabel": "Total gain/loss",

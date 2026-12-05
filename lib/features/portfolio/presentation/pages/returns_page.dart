@@ -10,13 +10,13 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
-import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 
-/// Return per bulan atau per tahun: nilai akhir periode dan return periode
-/// itu (bersih dari setoran dan penarikan), terbaru dulu.
+/// Return per bulan atau per tahun seperti tabel "Total Equity Return"
+/// Stockbit: nilai akhir periode dan untung/rugi periode itu (bersih dari
+/// setoran dan penarikan), terbaru dulu.
 class ReturnsPage extends ConsumerStatefulWidget {
   const ReturnsPage({super.key});
 
@@ -74,14 +74,11 @@ class _ReturnsPageState extends ConsumerState<ReturnsPage> {
                   message: l10n.returnsEmptyMessage,
                   icon: Icons.history_toggle_off_outlined,
                 )
-              else
-                AppListCard(
-                  children: [
-                    const _ReturnsHeader(),
-                    for (final row in data)
-                      _ReturnsRow(row: row, yearly: _yearly),
-                  ],
-                ),
+              else ...[
+                const _ReturnsHeader(),
+                const Divider(),
+                for (final row in data) _ReturnsRow(row: row, yearly: _yearly),
+              ],
             ],
           ),
         ),
@@ -94,15 +91,21 @@ class _ReturnsLine extends StatelessWidget {
   const _ReturnsLine({
     required this.period,
     required this.value,
-    required this.percent,
+    required this.profitLoss,
   });
 
   final Widget period;
   final Widget value;
-  final Widget percent;
+  final Widget profitLoss;
 
   @override
   Widget build(BuildContext context) {
+    Widget number(Widget child) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: child,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -111,14 +114,9 @@ class _ReturnsLine extends StatelessWidget {
       child: Row(
         children: [
           Expanded(flex: 4, child: period),
-          Expanded(
-            flex: 5,
-            child: Align(alignment: Alignment.centerRight, child: value),
-          ),
-          Expanded(
-            flex: 4,
-            child: Align(alignment: Alignment.centerRight, child: percent),
-          ),
+          Expanded(flex: 5, child: number(value)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(flex: 8, child: number(profitLoss)),
         ],
       ),
     );
@@ -131,15 +129,15 @@ class _ReturnsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurface,
-      fontWeight: FontWeight.w500,
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
     return ExcludeSemantics(
       child: _ReturnsLine(
-        period: Text(l10n.returnsPeriodHeader, style: style),
+        period: Text(l10n.txTableDateHeader, style: style),
         value: Text(l10n.assetTableValueHeader, style: style),
-        percent: Text(l10n.commonReturnLabel, style: style),
+        profitLoss: Text(l10n.assetTableProfitLossHeader, style: style),
       ),
     );
   }
@@ -153,28 +151,42 @@ class _ReturnsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontSize: 13,
+    );
     final hide = ref.watch(hideBalanceProvider);
     final locale = Localizations.localeOf(context);
+    final amount = row.amount;
     final percent = row.percent;
+    final year = row.period.year;
     final label = yearly
-        ? '${row.period.year}'
+        ? '$year'
         : '${formatMonthName(row.period, locale).substring(0, 3)} '
-              '${row.period.year}';
+              '${(year % 100).toString().padLeft(2, '0')}';
+    var profitLoss = '-';
+    if (amount != null) {
+      profitLoss = hide ? maskedBalance : formatSignedNumber(amount);
+      if (percent != null) {
+        profitLoss = '$profitLoss (${formatSignedPercentage(percent)})';
+      }
+    }
 
-    return _ReturnsLine(
-      period: Text(label, style: theme.textTheme.bodyMedium),
-      value: BalanceVisibilityTap(
-        child: Text(
-          hide ? maskedBalance : formatCompactNumber(row.value),
-          style: theme.textTheme.bodyMedium,
+    return MergeSemantics(
+      child: _ReturnsLine(
+        period: Text(label, style: style),
+        value: BalanceVisibilityTap(
+          child: Text(
+            hide ? maskedBalance : formatNumber(row.value),
+            style: style,
+          ),
         ),
-      ),
-      percent: Text(
-        percent == null ? '-' : formatSignedPercentage(percent),
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: percent == null ? null : profitLossColorOf(context, percent),
-          fontWeight: FontWeight.w500,
+        profitLoss: BalanceVisibilityTap(
+          child: Text(
+            profitLoss,
+            style: style?.copyWith(
+              color: amount == null ? null : profitLossColorOf(context, amount),
+            ),
+          ),
         ),
       ),
     );

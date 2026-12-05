@@ -802,8 +802,6 @@
   "@returnsLinkLabel": {"description": "Tautan di kepala bagian Untung/rugi di Beranda yang membuka halaman return"},
   "returnsPageTitle": "Return",
   "@returnsPageTitle": {"description": "Judul halaman return bulanan dan tahunan"},
-  "returnsPeriodHeader": "Periode",
-  "@returnsPeriodHeader": {"description": "Judul kolom periode di tabel return"},
   "returnsEmptyMessage": "Return muncul setelah Anda mencatat transaksi pertama.",
   "@returnsEmptyMessage": {"description": "Pesan kosong halaman return"},
   "pnlTotalLabel": "Total",

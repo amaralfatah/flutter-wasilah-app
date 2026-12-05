@@ -1148,9 +1148,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnsPageTitle => 'Returns';
 
   @override
-  String get returnsPeriodHeader => 'Period';
-
-  @override
   String get returnsEmptyMessage =>
       'Returns appear after you record your first transaction.';
 

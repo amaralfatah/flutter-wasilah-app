@@ -2122,12 +2122,6 @@ abstract class AppLocalizations {
   /// **'Return'**
   String get returnsPageTitle;
 
-  /// Judul kolom periode di tabel return
-  ///
-  /// In id, this message translates to:
-  /// **'Periode'**
-  String get returnsPeriodHeader;
-
   /// Pesan kosong halaman return
   ///
   /// In id, this message translates to:

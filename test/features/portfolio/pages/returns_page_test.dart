@@ -45,37 +45,49 @@ void main() {
         PeriodReturnRow(
           period: DateTime(2026, 12),
           value: 125450000,
+          amount: 1242000,
           percent: 1,
         ),
         PeriodReturnRow(
           period: DateTime(2026, 11),
           value: 124200000,
+          amount: -2665000,
           percent: -2.1,
         ),
-        PeriodReturnRow(period: DateTime(2026, 10), value: 100, percent: null),
+        PeriodReturnRow(
+          period: DateTime(2026, 10),
+          value: 100,
+          amount: null,
+          percent: null,
+        ),
       ],
       yearly: [
-        PeriodReturnRow(period: DateTime(2026), value: 125450000, percent: 8),
+        PeriodReturnRow(
+          period: DateTime(2026),
+          value: 125450000,
+          amount: 9300000,
+          percent: 8,
+        ),
       ],
     );
 
-    expect(find.text('Periode'), findsOneWidget);
-    expect(find.text('Des 2026'), findsOneWidget);
-    expect(find.text('125,5 jt'), findsOneWidget);
-    expect(find.text('+1,00%'), findsOneWidget);
-    expect(find.text('-2,10%'), findsOneWidget);
+    expect(find.text('Tanggal'), findsOneWidget);
+    expect(find.text('Des 26'), findsOneWidget);
+    expect(find.text('125.450.000'), findsOneWidget);
+    expect(find.text('+1.242.000 (+1,00%)'), findsOneWidget);
+    expect(find.text('-2.665.000 (-2,10%)'), findsOneWidget);
     expect(find.text('-'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Des 2026')).dy,
-      lessThan(tester.getTopLeft(find.text('Nov 2026')).dy),
+      tester.getTopLeft(find.text('Des 26')).dy,
+      lessThan(tester.getTopLeft(find.text('Nov 26')).dy),
     );
 
     await tester.tap(find.text('Tahunan'));
     await tester.pumpAndSettle();
 
     expect(find.text('2026'), findsOneWidget);
-    expect(find.text('+8,00%'), findsOneWidget);
-    expect(find.text('Des 2026'), findsNothing);
+    expect(find.text('+9.300.000 (+8,00%)'), findsOneWidget);
+    expect(find.text('Des 26'), findsNothing);
   });
 
   testWidgets('explains when there is nothing to show yet', (tester) async {

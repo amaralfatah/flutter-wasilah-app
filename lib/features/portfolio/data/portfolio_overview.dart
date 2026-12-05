@@ -383,17 +383,20 @@ List<PerformancePoint> performancePoints({
   return result;
 }
 
-/// Satu baris return: bulan atau tahun ([period]), nilai akhir periode, dan
-/// return periode (`null` bila belum bisa dihitung).
+/// Satu baris return: bulan atau tahun ([period]), nilai akhir periode, serta
+/// untung/rugi periode itu dalam rupiah ([amount]) dan persen ([percent]);
+/// `null` bila belum bisa dihitung.
 class PeriodReturnRow {
   const PeriodReturnRow({
     required this.period,
     required this.value,
+    required this.amount,
     required this.percent,
   });
 
   final DateTime period;
   final double value;
+  final double? amount;
   final double? percent;
 }
 
@@ -426,18 +429,21 @@ List<PeriodReturnRow> periodReturnRows(
     final start = i > 0
         ? groups[i - 1].last
         : (groups[i].length > 1 ? groups[i].first : null);
+    double? amount;
     double? percent;
     if (start != null &&
         start.perfValue != null &&
         start.perfCost != null &&
         end.perfValue != null &&
         end.perfCost != null) {
-      percent = periodReturn(
+      final result = periodReturn(
         valueStart: start.perfValue!,
         costStart: start.perfCost!,
         valueEnd: end.perfValue!,
         costEnd: end.perfCost!,
-      ).percentage;
+      );
+      amount = result.amount;
+      percent = result.percentage;
     }
     rows.add(
       PeriodReturnRow(
@@ -445,6 +451,7 @@ List<PeriodReturnRow> periodReturnRows(
             ? DateTime(end.day.year)
             : DateTime(end.day.year, end.day.month),
         value: end.total,
+        amount: amount,
         percent: percent,
       ),
     );

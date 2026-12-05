@@ -449,6 +449,7 @@ void main() {
       final monthly = periodReturnRows(points, yearly: false);
       expect(monthly.map((r) => r.period), [DateTime(2026, 2), DateTime(2026)]);
       expect(monthly.map((r) => r.value), [6210, 6100]);
+      expect(monthly[0].amount, closeTo(110, 1e-9));
       expect(monthly[0].percent, closeTo(10, 1e-9)); // 1.100 -> 1.210
       expect(monthly[1].percent, closeTo(10, 1e-9)); // 1.000 -> 1.100
 

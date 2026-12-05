@@ -1144,9 +1144,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get returnsPageTitle => 'Return';
 
   @override
-  String get returnsPeriodHeader => 'Periode';
-
-  @override
   String get returnsEmptyMessage =>
       'Return muncul setelah Anda mencatat transaksi pertama.';
 
