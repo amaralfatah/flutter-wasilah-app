@@ -23,6 +23,38 @@ void main() {
     });
   });
 
+  group('evenTicks', () {
+    test('always splits the scale into the requested intervals', () {
+      expect(evenTicks(40100000, 47200000), [
+        40000000,
+        42000000,
+        44000000,
+        46000000,
+        48000000,
+      ]);
+      expect(evenTicks(0, 50500000), [
+        0,
+        15000000,
+        30000000,
+        45000000,
+        60000000,
+      ]);
+    });
+
+    test('covers the data even when the low tick rounds down', () {
+      for (final (min, max) in [(0.9, 4.95), (99.0, 101.0), (-7.0, 33.0)]) {
+        final ticks = evenTicks(min, max);
+        expect(ticks, hasLength(5));
+        expect(ticks.first, lessThanOrEqualTo(min));
+        expect(ticks.last, greaterThanOrEqualTo(max - 1e-9));
+      }
+    });
+
+    test('returns a single tick for a flat series', () {
+      expect(evenTicks(5, 5), [5]);
+    });
+  });
+
   group('nearestPointIndex', () {
     final time = DateTime(2026, 9, 24);
     final points = [

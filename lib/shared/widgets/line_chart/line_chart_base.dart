@@ -82,7 +82,10 @@ class LineChartBase extends StatefulWidget {
     this.onScrub,
     this.showYAxis = true,
     this.tickTarget = 5,
+    this.tickIntervals,
+    this.showScrubLabel = true,
     this.insetY = lineChartInsetY,
+    this.plotHeight = lineChartPlotHeight,
     this.paintUnder,
     this.paintOver,
   });
@@ -114,9 +117,20 @@ class LineChartBase extends StatefulWidget {
   /// Perkiraan jumlah tick sumbu Y.
   final int tickTarget;
 
+  /// Bila diisi, sumbu Y dibagi tepat sebanyak ini (lihat `evenTicks`),
+  /// bukan kira-kira [tickTarget] tick.
+  final int? tickIntervals;
+
+  /// Tampilkan tanggal titik yang di-scrub di atas plot. Matikan bila
+  /// pemanggil sudah menampilkannya sendiri; pitanya ikut hilang.
+  final bool showScrubLabel;
+
   /// Ruang kosong di atas dan bawah skala; perbesar bila ada gambar tambahan
   /// di sekitar titik ekstrem.
   final double insetY;
+
+  /// Tinggi area plot di bawah pita label scrub.
+  final double plotHeight;
 
   final LineChartLayer? paintUnder;
   final LineChartLayer? paintOver;
@@ -162,11 +176,13 @@ class _LineChartBaseState extends State<LineChartBase> {
       for (final s in widget.series) ...s.values.whereType<double>(),
       ?widget.referenceValue,
     ];
-    final ticks = niceTicks(
-      scaleValues.reduce((a, b) => a < b ? a : b),
-      scaleValues.reduce((a, b) => a > b ? a : b),
-      target: widget.tickTarget,
-    );
+    final lowest = scaleValues.reduce((a, b) => a < b ? a : b);
+    final highest = scaleValues.reduce((a, b) => a > b ? a : b);
+    final ticks = switch (widget.tickIntervals) {
+      final intervals? => evenTicks(lowest, highest, intervals: intervals),
+      null => niceTicks(lowest, highest, target: widget.tickTarget),
+    };
+    final bandHeight = widget.showScrubLabel ? lineChartBandHeight : 0.0;
     final scaleMin = ticks.first;
     final scaleMax = ticks.last;
     final labelStyle = theme.textTheme.bodySmall?.copyWith(
@@ -180,7 +196,8 @@ class _LineChartBaseState extends State<LineChartBase> {
     final scrub = _scrubIndex?.clamp(0, count - 1);
     final formatX = widget.formatXLabel ?? formatDayMonth;
     final formatScrub = widget.formatScrubLabel ?? formatDayMonthShortYear;
-    final scrubLabel = scrub != null && scrub < times.length
+    final scrubLabel =
+        widget.showScrubLabel && scrub != null && scrub < times.length
         ? formatScrub(times[scrub], locale)
         : null;
 
@@ -195,11 +212,11 @@ class _LineChartBaseState extends State<LineChartBase> {
     ];
 
     return SizedBox(
-      height: lineChartHeight,
+      height: bandHeight + widget.plotHeight + lineChartXLabelsHeight,
       child: Column(
         children: [
           SizedBox(
-            height: lineChartBandHeight + lineChartPlotHeight,
+            height: bandHeight + widget.plotHeight,
             child: Row(
               children: [
                 Expanded(
@@ -231,6 +248,7 @@ class _LineChartBaseState extends State<LineChartBase> {
                                   max: scaleMax,
                                   referenceValue: widget.referenceValue,
                                   insetY: widget.insetY,
+                                  bandHeight: bandHeight,
                                   referenceColor:
                                       theme.colorScheme.onSurfaceVariant,
                                   scrubIndex: scrub,
@@ -262,10 +280,10 @@ class _LineChartBaseState extends State<LineChartBase> {
                         for (final tick in ticks)
                           Positioned(
                             top:
-                                lineChartBandHeight +
+                                bandHeight +
                                 widget.insetY +
                                 yFraction(tick) *
-                                    (lineChartPlotHeight - 2 * widget.insetY) -
+                                    (widget.plotHeight - 2 * widget.insetY) -
                                 8,
                             left: _axisGap,
                             child: Text(
@@ -285,7 +303,7 @@ class _LineChartBaseState extends State<LineChartBase> {
                 ? null
                 : Padding(
                     padding: EdgeInsets.only(
-                      top: 4,
+                      top: 2,
                       right: widget.showYAxis ? lineChartAxisWidth : 0,
                     ),
                     child: Row(
@@ -330,6 +348,7 @@ class _Painter extends CustomPainter {
     required this.max,
     required this.referenceValue,
     required this.insetY,
+    required this.bandHeight,
     required this.referenceColor,
     required this.scrubIndex,
     required this.scrubColor,
@@ -343,6 +362,7 @@ class _Painter extends CustomPainter {
   final double max;
   final double? referenceValue;
   final double insetY;
+  final double bandHeight;
   final Color referenceColor;
   final int? scrubIndex;
   final Color scrubColor;
@@ -351,10 +371,10 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final plot = size.height - lineChartBandHeight - 2 * insetY;
+    final plot = size.height - bandHeight - 2 * insetY;
     double yOf(double v) => max == min
-        ? lineChartBandHeight + (size.height - lineChartBandHeight) / 2
-        : lineChartBandHeight + insetY + plot - (v - min) / (max - min) * plot;
+        ? bandHeight + (size.height - bandHeight) / 2
+        : bandHeight + insetY + plot - (v - min) / (max - min) * plot;
     final stepX = count > 1 ? size.width / (count - 1) : 0.0;
     final geometry = LineChartGeometry(size: size, stepX: stepX, yOf: yOf);
 
@@ -406,7 +426,7 @@ class _Painter extends CustomPainter {
       final dashPaint = Paint()
         ..color = scrubColor.withValues(alpha: 0.6)
         ..strokeWidth = 1;
-      for (var y = lineChartBandHeight; y < size.height; y += 6) {
+      for (var y = bandHeight; y < size.height; y += 6) {
         final end = y + 3 > size.height ? size.height : y + 3;
         canvas.drawLine(Offset(x, y), Offset(x, end), dashPaint);
       }
@@ -437,6 +457,7 @@ class _Painter extends CustomPainter {
       old.max != max ||
       old.referenceValue != referenceValue ||
       old.insetY != insetY ||
+      old.bandHeight != bandHeight ||
       old.referenceColor != referenceColor ||
       old.paintUnder != paintUnder ||
       old.paintOver != paintOver;

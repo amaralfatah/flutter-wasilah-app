@@ -3,6 +3,8 @@ import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 
+const double _boxHeight = 36;
+
 /// Kotak legenda ala Stockbit: garis warna 3px di kiri, nama di kiri, persen
 /// return di kanan. Dipakai di Beranda dan halaman Perbandingan.
 ///
@@ -38,7 +40,7 @@ class ComparisonLegendBox extends StatelessWidget {
     Widget box = Opacity(
       opacity: visible ? 1 : 0.4,
       child: Container(
-        height: kMinInteractiveDimension,
+        height: _boxHeight,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -79,6 +81,13 @@ class ComparisonLegendBox extends StatelessWidget {
         ),
       ),
     );
+    // Ruang atas-bawah menjaga area sentuh 48 dp; sekaligus jarak antarbaris.
+    box = Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: (kMinInteractiveDimension - _boxHeight) / 2,
+      ),
+      child: box,
+    );
     if (onTap != null) {
       box = Semantics(
         button: true,
@@ -99,11 +108,10 @@ class ComparisonLegendGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(child: children[i]),

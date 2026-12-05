@@ -14,17 +14,13 @@ import 'package:sararia_portfolio/features/portfolio/domain/replay.dart';
 // ======================= TOTAL UNTUNG/RUGI =========================
 
 /// Rincian total untung/rugi (IDR) seluruh aset non-kas, termasuk aset yang
-/// sudah terjual habis, plus [cash] dan [costHeld] supaya kotak Beranda
-/// menjumlah ke nilai portofolio: kas + modal aset yang dipegang + untung/rugi
-/// belum terealisasi = total nilai di header.
+/// sudah terjual habis.
 class TotalPnl {
   const TotalPnl({
     required this.unrealized,
     required this.realized,
     required this.dividends,
     required this.totalBought,
-    this.cash = 0,
-    this.costHeld = 0,
   });
 
   final double unrealized;
@@ -35,31 +31,11 @@ class TotalPnl {
   /// penyebut persen.
   final double totalBought;
 
-  /// Nilai saat ini seluruh aset kas; tidak ikut untung/rugi.
-  final double cash;
-
-  /// Modal aset non-kas yang masih dipegang (modal tersisa, bukan semua
-  /// pembelian).
-  final double costHeld;
-
   double get total => unrealized + realized + dividends;
 
   /// Total untung/rugi ÷ modal beli; `null` bila belum pernah beli.
   double? get percent => totalBought <= 0 ? null : total / totalBought * 100;
-
-  /// Baris rincian yang bernilai bukan nol, urut Belum terealisasi,
-  /// Terealisasi, Dividen.
-  List<({PnlPart part, double amount})> get parts => [
-    for (final entry in [
-      (part: PnlPart.unrealized, amount: unrealized),
-      (part: PnlPart.realized, amount: realized),
-      (part: PnlPart.dividends, amount: dividends),
-    ])
-      if (entry.amount.abs() >= 0.5) entry,
-  ];
 }
-
-enum PnlPart { unrealized, realized, dividends }
 
 /// Menghitung [TotalPnl] dari semua transaksi ([txByAsset]) dan nilai
 /// pasar posisi aktif ([positions]). `null` bila tak ada transaksi aset
@@ -76,11 +52,7 @@ TotalPnl? totalPnlOf({
   var realized = 0.0;
   var dividends = 0.0;
   var bought = 0.0;
-  var costHeld = 0.0;
   var any = false;
-  final cash = positions
-      .where((p) => p.category == AssetCategory.cash)
-      .fold<double>(0, (sum, p) => sum + p.currentValue);
   for (final asset in assets) {
     if (asset.category == AssetCategory.cash) {
       continue;
@@ -96,7 +68,6 @@ TotalPnl? totalPnlOf({
     );
     if (position.quantity > 0) {
       unrealized += unrealizedIdr(position, valueById[asset.id] ?? 0);
-      costHeld += position.costBasisIdr;
     }
     realized += position.realizedIdr;
     dividends += position.dividendsIdr;
@@ -110,8 +81,6 @@ TotalPnl? totalPnlOf({
     realized: realized,
     dividends: dividends,
     totalBought: bought,
-    cash: cash,
-    costHeld: costHeld,
   );
 }
 
@@ -383,8 +352,12 @@ List<PerformancePoint> performancePoints({
   return result;
 }
 
-/// Satu baris return: bulan atau tahun ([period]), nilai akhir periode, serta
-/// untung/rugi periode itu dalam rupiah ([amount]) dan persen ([percent]);
+/// Panjang satu baris tabel return.
+enum ReturnPeriod { daily, monthly, yearly }
+
+/// Satu baris return: hari, bulan, atau tahun ([period]), nilai akhir
+/// periode, serta untung/rugi periode itu dalam rupiah ([amount]) dan
+/// persen ([percent]);
 /// `null` bila belum bisa dihitung.
 class PeriodReturnRow {
   const PeriodReturnRow({
@@ -400,23 +373,28 @@ class PeriodReturnRow {
   final double? percent;
 }
 
-/// Baris return per bulan atau [yearly] per tahun, terbaru dulu.
+/// Baris return per [by] (hari, bulan, atau tahun), terbaru dulu.
 ///
 /// Nilai = titik terakhir periode. Return dihitung [periodReturn] dari titik
 /// terakhir periode sebelumnya; periode pertama dari titik pertamanya
 /// sendiri (`null` bila hanya ada satu titik).
 List<PeriodReturnRow> periodReturnRows(
   List<PerformancePoint> points, {
-  required bool yearly,
+  required ReturnPeriod by,
 }) {
   if (points.isEmpty) {
     return const [];
   }
-  int keyOf(DateTime d) => yearly ? d.year : d.year * 12 + d.month - 1;
+  DateTime periodOf(DateTime d) => switch (by) {
+    ReturnPeriod.daily => DateTime(d.year, d.month, d.day),
+    ReturnPeriod.monthly => DateTime(d.year, d.month),
+    ReturnPeriod.yearly => DateTime(d.year),
+  };
 
   final groups = <List<PerformancePoint>>[];
   for (final point in points) {
-    if (groups.isNotEmpty && keyOf(groups.last.last.day) == keyOf(point.day)) {
+    if (groups.isNotEmpty &&
+        periodOf(groups.last.last.day) == periodOf(point.day)) {
       groups.last.add(point);
     } else {
       groups.add([point]);
@@ -447,9 +425,7 @@ List<PeriodReturnRow> periodReturnRows(
     }
     rows.add(
       PeriodReturnRow(
-        period: yearly
-            ? DateTime(end.day.year)
-            : DateTime(end.day.year, end.day.month),
+        period: periodOf(end.day),
         value: end.total,
         amount: amount,
         percent: percent,

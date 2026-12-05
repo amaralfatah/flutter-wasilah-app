@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/theme/app_theme.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
-import 'package:sararia_portfolio/shared/widgets/see_all_link.dart';
 
 void main() {
   testWidgets('komponen bersama punya area sentuh minimal 48 dp', (
@@ -25,12 +24,6 @@ void main() {
                 tooltip: 'Info',
                 icon: const Icon(Icons.info_outline),
               ),
-              ChoiceChip(
-                label: const Text('Semua'),
-                selected: true,
-                visualDensity: VisualDensity.standard,
-                onSelected: (_) {},
-              ),
               SegmentedButton<int>(
                 segments: const [
                   ButtonSegment(value: 1, label: Text('Beli')),
@@ -51,7 +44,6 @@ void main() {
                 actionLabel: 'Atur',
                 onAction: () {},
               ),
-              SeeAllLink(label: 'Semua', onTap: () {}),
             ],
           ),
         ),
@@ -60,5 +52,26 @@ void main() {
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     handle.dispose();
+  });
+
+  testWidgets('chip setinggi Stockbit dengan area sentuh 40 dp', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: Center(
+            child: ChoiceChip(
+              label: const Text('Semua'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(ChoiceChip)).height, 40);
   });
 }

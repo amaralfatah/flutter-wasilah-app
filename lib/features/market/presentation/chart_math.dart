@@ -23,6 +23,30 @@ List<double> niceTicks(double min, double max, {int target = 6}) {
   return ticks;
 }
 
+/// Tick sumbu Y yang membagi skala tepat menjadi [intervals] bagian sama
+/// besar, seperti lima label sumbu chart performa Stockbit. Mencakup
+/// [min]..[max] dengan langkah bulat terkecil yang muat.
+List<double> evenTicks(double min, double max, {int intervals = 4}) {
+  if (min == max) {
+    return [min];
+  }
+  const factors = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0];
+  final rough = (max - min) / intervals;
+  var magnitude = math
+      .pow(10, (math.log(rough) / math.ln10).floor())
+      .toDouble();
+  while (true) {
+    for (final factor in factors) {
+      final step = factor * magnitude;
+      final low = (min / step + 1e-9).floorToDouble() * step;
+      if (low + step * intervals >= max - step * 1e-9) {
+        return [for (var i = 0; i <= intervals; i++) low + step * i];
+      }
+    }
+    magnitude *= 10;
+  }
+}
+
 double _niceNumber(double range, {required bool round}) {
   if (range == 0) {
     return 1;

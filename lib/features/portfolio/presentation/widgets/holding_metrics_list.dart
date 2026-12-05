@@ -251,7 +251,6 @@ class _CurrencyToggle extends StatelessWidget {
           for (final currency in updateValueCurrencies) ...[
             const SizedBox(width: AppSpacing.sm),
             ChoiceChip(
-              visualDensity: VisualDensity.standard,
               label: Text(currency),
               selected: currency == value,
               onSelected: (_) => onChanged(currency),

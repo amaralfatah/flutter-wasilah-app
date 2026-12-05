@@ -155,7 +155,6 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       ),
                       children: [
                         ChoiceChip(
-                          visualDensity: VisualDensity.standard,
                           label: Text(l10n.allFilterLabel),
                           selected: _selectedCategory == null,
                           onSelected: (_) =>
@@ -164,7 +163,6 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                         for (final category in categories) ...[
                           const SizedBox(width: AppSpacing.sm),
                           ChoiceChip(
-                            visualDensity: VisualDensity.standard,
                             label: Text(category.localizedLabel(l10n)),
                             selected: _selectedCategory == category,
                             onSelected: (_) =>

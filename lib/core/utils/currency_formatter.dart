@@ -91,17 +91,10 @@ String formatSignedCompactNumber(double value) {
 
 /// Label sumbu chart nominal ringkas, satuan sama dengan
 /// [formatCompactNumber] (`120 jt`, `97,5 jt`, `1,2 M`), tanpa nol desimal
-/// berlebih: tiga digit atau lebih tanpa desimal, dua digit satu desimal,
-/// satu digit dua desimal.
+/// berlebih: dua digit atau lebih paling banyak satu desimal (supaya tick
+/// seperti `102,5 jt` tidak dibulatkan), satu digit dua desimal.
 String formatAxisCompact(double value) {
-  return _formatCompact(
-    value,
-    (scaled) => scaled >= 100
-        ? 0
-        : scaled >= 10
-        ? 1
-        : 2,
-  );
+  return _formatCompact(value, (scaled) => scaled >= 10 ? 1 : 2);
 }
 
 /// Jumlah unit (lot, lembar, koin, gram). Bilangan bulat tampil dengan

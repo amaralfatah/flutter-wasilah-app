@@ -61,7 +61,6 @@ class AssetListItem extends ConsumerWidget {
             primary: Text(
               asset.code,
               style: textTheme.titleSmall?.copyWith(
-                fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
               maxLines: 1,

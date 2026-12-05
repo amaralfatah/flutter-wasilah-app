@@ -119,7 +119,10 @@ void main() {
       txs: const [],
       positions: const [],
     );
-    expect(await container.read(benchmarkComparisonProvider.future), isNull);
+    expect(
+      await container.read(benchmarkChartProvider(CompareRange.all).future),
+      isNull,
+    );
     expect(
       await container.read(
         benchmarkChartProvider(CompareRange.all).future,
@@ -130,7 +133,9 @@ void main() {
 
   test('portfolio row is the time-weighted return of the ALL chart', () async {
     final container = build();
-    final rows = (await container.read(benchmarkComparisonProvider.future))!;
+    final rows = (await container.read(
+      benchmarkChartProvider(CompareRange.all).future,
+    ))!.rows;
     final chart = (await container.read(
       benchmarkChartProvider(CompareRange.all).future,
     ))!;
@@ -142,7 +147,9 @@ void main() {
 
   test('benchmarks follow closes; USD one is converted with fx', () async {
     final container = build();
-    final rows = (await container.read(benchmarkComparisonProvider.future))!;
+    final rows = (await container.read(
+      benchmarkChartProvider(CompareRange.all).future,
+    ))!.rows;
     // IHSG: beli di 7010 (11/01), hari ini memakai penutupan 11/04 (7040).
     expect(rows[1].percent, closeTo((7040 / 7010 - 1) * 100, 1e-6));
     // S&P: kurs tetap, jadi hanya harga yang berubah.
@@ -153,7 +160,9 @@ void main() {
 
   test('chart ALL ends at the since-start numbers', () async {
     final container = build();
-    final rows = (await container.read(benchmarkComparisonProvider.future))!;
+    final rows = (await container.read(
+      benchmarkChartProvider(CompareRange.all).future,
+    ))!.rows;
     final chart = (await container.read(
       benchmarkChartProvider(CompareRange.all).future,
     ))!;
@@ -266,7 +275,9 @@ void main() {
         txs: [_buy('t1', 'bbca', DateTime(2026, 11), 10, 9000)],
         positions: [_position(_bbca, 10 * 100 * 9300, quantity: 10)],
       );
-      final rows = (await container.read(benchmarkComparisonProvider.future))!;
+      final rows = (await container.read(
+        benchmarkChartProvider(CompareRange.all).future,
+      ))!.rows;
       expect(rows.skip(1).every((r) => r.percent == null), isTrue);
     },
   );

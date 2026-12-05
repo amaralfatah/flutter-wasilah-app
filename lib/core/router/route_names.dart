@@ -1,11 +1,7 @@
 abstract final class RouteNames {
   static const String dashboard = '/dashboard';
   // Return bulanan & tahunan, dibuka dari Beranda (bukan tab).
-  static const String returnsSegment = 'returns';
-  static const String returns = '/dashboard/returns';
   // Perbandingan dengan IHSG, S&P 500, dan Bitcoin, dibuka dari Beranda.
-  static const String compareSegment = 'compare';
-  static const String compare = '/dashboard/compare';
 
   // Portofolio (holding): posisi, modal, transaksi per aset.
   static const String portfolio = '/portfolio';

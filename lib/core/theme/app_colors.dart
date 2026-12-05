@@ -74,6 +74,13 @@ abstract final class AppColors {
     return palette[categoryIndex % palette.length];
   }
 
+  /// Warna irisan alokasi per aset, urut dari nilai terbesar: hijau, mint,
+  /// biru, ungu, sian, abu; berulang bila asetnya lebih banyak.
+  static Color sliceColorOf(BuildContext context, int rank) {
+    const order = [1, 3, 2, 0, 4, 5, 6];
+    return categoryColorOf(context, order[rank % order.length]);
+  }
+
   static bool _isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 }

@@ -167,21 +167,12 @@ void main() {
         ); // A: 6.000 - 4.000, B: 15.000 - 10.000
         expect(pnl.dividends, 500);
         expect(pnl.totalBought, 20000); // kas tidak dihitung
-        expect(pnl.cash, 9000000);
-        expect(pnl.costHeld, 6000); // hanya sisa 6 unit A; B sudah habis
-        // Kas + modal dipegang + belum terealisasi = nilai portofolio.
-        expect(pnl.cash + pnl.costHeld + pnl.unrealized, 7200 + 9000000);
         expect(pnl.total, 8700);
         expect(pnl.percent, closeTo(43.5, 1e-9));
-        expect(pnl.parts.map((p) => p.part), [
-          PnlPart.unrealized,
-          PnlPart.realized,
-          PnlPart.dividends,
-        ]);
       },
     );
 
-    test('rows with a zero amount are left out', () {
+    test('percent is measured against everything ever bought', () {
       final pnl = totalPnlOf(
         txByAsset: {
           'a': [
@@ -207,7 +198,6 @@ void main() {
         ],
       )!;
 
-      expect(pnl.parts.map((p) => p.part), [PnlPart.unrealized]);
       expect(pnl.percent, closeTo(10, 1e-9));
     });
 
@@ -446,14 +436,14 @@ void main() {
         cashAssetIds: {'cash'},
       );
 
-      final monthly = periodReturnRows(points, yearly: false);
+      final monthly = periodReturnRows(points, by: ReturnPeriod.monthly);
       expect(monthly.map((r) => r.period), [DateTime(2026, 2), DateTime(2026)]);
       expect(monthly.map((r) => r.value), [6210, 6100]);
       expect(monthly[0].amount, closeTo(110, 1e-9));
       expect(monthly[0].percent, closeTo(10, 1e-9)); // 1.100 -> 1.210
       expect(monthly[1].percent, closeTo(10, 1e-9)); // 1.000 -> 1.100
 
-      final yearly = periodReturnRows(points, yearly: true);
+      final yearly = periodReturnRows(points, by: ReturnPeriod.yearly);
       expect(yearly, hasLength(1));
       expect(yearly.single.period, DateTime(2026));
       expect(yearly.single.percent, closeTo(21, 1e-9));
@@ -492,7 +482,7 @@ void main() {
         lotFactors: const {},
         cashAssetIds: const {},
       );
-      final feb = periodReturnRows(points, yearly: false).first;
+      final feb = periodReturnRows(points, by: ReturnPeriod.monthly).first;
 
       // Untung = (600 + dividen 50) - 1.000 + hasil jual 600 = 250, dibagi
       // dasar 1.000 + 0,5 x (-600 arus keluar) = 700.
@@ -524,7 +514,7 @@ void main() {
         snapshots,
         before: DateTime(2026, 9, 15),
       );
-      final rows = periodReturnRows(points, yearly: false);
+      final rows = periodReturnRows(points, by: ReturnPeriod.monthly);
 
       expect(rows.map((r) => r.period), [DateTime(2026, 8), DateTime(2026, 7)]);
       expect(rows.first.percent, closeTo(10, 1e-9));

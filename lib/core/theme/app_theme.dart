@@ -81,7 +81,7 @@ abstract final class AppTheme {
 
   static ThemeData _theme(Brightness brightness) {
     final colorScheme = _colorScheme(brightness);
-    final labelStyle = _compactTextTheme(base: null).labelSmall;
+    final labelStyle = _compactTextTheme(base: null).labelMedium;
 
     final base = ThemeData(
       colorScheme: colorScheme,
@@ -101,8 +101,8 @@ abstract final class AppTheme {
         // large M3.
         titleTextStyle: TextStyle(
           fontFamily: 'Inter',
-          fontSize: 16,
-          height: 22 / 16,
+          fontSize: 15,
+          height: 20 / 15,
           fontWeight: FontWeight.w600,
           color: colorScheme.onSurface,
         ),
@@ -121,13 +121,13 @@ abstract final class AppTheme {
         dividerHeight: 1,
         labelStyle: const TextStyle(
           fontFamily: 'Inter',
-          fontSize: 14,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
         ),
         unselectedLabelStyle: const TextStyle(
           fontFamily: 'Inter',
-          fontSize: 14,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
         ),
@@ -207,10 +207,11 @@ abstract final class AppTheme {
         contentTextStyle: TextStyle(color: colorScheme.onInverseSurface),
         shape: _compactShape,
       ),
-      // Chip filter Stockbit: pil bergaris tanpa centang; terpilih =
-      // garis + teks hijau di atas semburat hijau gelap.
+      // Chip filter Stockbit: pil bergaris tanpa centang dan tanpa isi;
+      // terpilih = garis + teks hijau tebal. Mengikuti density compact
+      // global, jadi tingginya 28 dp (area sentuh 40 dp).
       chipTheme: ChipThemeData(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         labelPadding: EdgeInsets.zero,
         shape: StadiumBorder(side: BorderSide(color: colorScheme.outline)),
         side: WidgetStateBorderSide.resolveWith(
@@ -220,20 +221,18 @@ abstract final class AppTheme {
                 : colorScheme.outline,
           ),
         ),
-        color: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colorScheme.primaryContainer
-              : Colors.transparent,
-        ),
+        color: const WidgetStatePropertyAll(Colors.transparent),
         labelStyle: TextStyle(
           fontFamily: 'Inter',
-          fontSize: 13,
+          fontSize: 12,
+          height: 16 / 12,
           fontWeight: FontWeight.w500,
           color: colorScheme.onSurfaceVariant,
         ),
         secondaryLabelStyle: TextStyle(
           fontFamily: 'Inter',
-          fontSize: 13,
+          fontSize: 12,
+          height: 16 / 12,
           fontWeight: FontWeight.w600,
           color: colorScheme.primary,
         ),
@@ -305,7 +304,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           textStyle: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -344,6 +343,7 @@ abstract final class AppTheme {
     );
   }
 
+  /// Skala teks diukur dari Stockbit (hero 22, judul bagian 13, tabel 12).
   /// Hierarki tipografi dipangkas ala Stockbit: kode/nominal harus terbaca
   /// cepat tanpa memakan tinggi baris—lihat token size di app_theme.dart
   /// bila perlu menambah level baru.
@@ -364,15 +364,15 @@ abstract final class AppTheme {
     );
 
     return theme.copyWith(
-      headlineMedium: tight(theme.headlineMedium, 28, 34, FontWeight.w700),
-      headlineSmall: tight(theme.headlineSmall, 22, 28, FontWeight.w700),
-      titleLarge: tight(theme.titleLarge, 18, 24, FontWeight.w600),
-      titleMedium: tight(theme.titleMedium, 15, 20, FontWeight.w600),
-      titleSmall: tight(theme.titleSmall, 14, 20, FontWeight.w500),
-      bodyLarge: tight(theme.bodyLarge, 15, 20, FontWeight.w400),
-      bodyMedium: tight(theme.bodyMedium, 14, 20, FontWeight.w400),
+      headlineMedium: tight(theme.headlineMedium, 22, 28, FontWeight.w700),
+      headlineSmall: tight(theme.headlineSmall, 20, 26, FontWeight.w700),
+      titleLarge: tight(theme.titleLarge, 16, 22, FontWeight.w600),
+      titleMedium: tight(theme.titleMedium, 14, 20, FontWeight.w600),
+      titleSmall: tight(theme.titleSmall, 13, 18, FontWeight.w500),
+      bodyLarge: tight(theme.bodyLarge, 14, 20, FontWeight.w400),
+      bodyMedium: tight(theme.bodyMedium, 12, 18, FontWeight.w400),
       bodySmall: tight(theme.bodySmall, 12, 16, FontWeight.w400),
-      labelLarge: tight(theme.labelLarge, 14, 20, FontWeight.w500),
+      labelLarge: tight(theme.labelLarge, 13, 18, FontWeight.w500),
       labelMedium: tight(theme.labelMedium, 12, 16, FontWeight.w500),
       labelSmall: tight(theme.labelSmall, 11, 14, FontWeight.w500),
     );

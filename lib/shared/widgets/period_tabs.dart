@@ -40,8 +40,7 @@ class PeriodTabs<T> extends StatelessWidget {
                         child: Text(
                           labelOf(option),
                           maxLines: 1,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontSize: 13,
+                          style: textTheme.labelLarge?.copyWith(
                             color: option == selected
                                 ? colorScheme.primary
                                 : colorScheme.onSurfaceVariant,
@@ -51,17 +50,15 @@ class PeriodTabs<T> extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      // Underline pendek selebar teks, bukan selebar sel.
+                      const SizedBox(height: 5),
+                      // Garis tipis sedikit lebih lebar dari teks, bukan
+                      // selebar sel.
                       Container(
-                        width: 24,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: option == selected
-                              ? colorScheme.primary
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                        width: 36,
+                        height: 1.5,
+                        color: option == selected
+                            ? colorScheme.primary
+                            : Colors.transparent,
                       ),
                     ],
                   ),

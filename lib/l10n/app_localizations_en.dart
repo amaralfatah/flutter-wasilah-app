@@ -367,9 +367,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardCapitalLabel => 'Invested';
 
   @override
-  String get dashboardProfitLossLabel => 'Breakdown';
-
-  @override
   String get assetTableCodeHeader => 'Code';
 
   @override
@@ -482,9 +479,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyYearlyLabel => 'Yearly';
-
-  @override
-  String get viewAllShortLabel => 'See all';
 
   @override
   String get sectionHeaderInfoTooltip => 'Info';
@@ -1142,40 +1136,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioChartSemanticLabel => 'Portfolio value chart';
 
   @override
-  String get returnsLinkLabel => 'View returns';
-
-  @override
-  String get returnsPageTitle => 'Returns';
-
-  @override
   String get returnsEmptyMessage =>
       'Returns appear after you record your first transaction.';
-
-  @override
-  String get pnlTotalLabel => 'Total';
-
-  @override
-  String get pnlGainLossTotalLabel => 'Total gain/loss';
-
-  @override
-  String get pnlCashLabel => 'Cash';
-
-  @override
-  String get pnlHoldingsValueLabel => 'Asset value';
-
-  @override
-  String pnlCostCaption(String amount) {
-    return 'Cost $amount';
-  }
-
-  @override
-  String get pnlUnrealizedLabel => 'Unrealized';
-
-  @override
-  String get pnlRealizedLabel => 'Realized';
-
-  @override
-  String get pnlDividendsLabel => 'Dividends';
 
   @override
   String get dashboardAssetsHeader => 'Asset';
@@ -1191,9 +1153,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetTableAvgPriceHeader => 'Avg Price';
 
   @override
-  String get comparisonCardTitle => 'Vs the market · since start';
-
-  @override
   String get comparisonPortfolioLabel => 'My portfolio';
 
   @override
@@ -1207,9 +1166,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonSectionTitle => 'Cumulative return';
-
-  @override
-  String get comparisonPageTitle => 'Comparison';
 
   @override
   String get comparisonChartSemanticLabel =>
@@ -1370,4 +1326,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualPriceSaveFailed =>
       'The price couldn\'t be saved. Try again.';
+
+  @override
+  String get totalReturnTitle => 'Portfolio value return';
+
+  @override
+  String get totalReturnInfoNote =>
+      'Each period\'s profit/loss leaves out the money you deposit or withdraw. Dividends are included.';
+
+  @override
+  String get historyDailyLabel => 'Daily';
+
+  @override
+  String get returnRangePastThreeYears => 'Past 3 years';
+
+  @override
+  String get returnShowAllTooltip => 'Show all';
+
+  @override
+  String get returnShowLessTooltip => 'Show less';
+
+  @override
+  String get allocationTitle => 'Portfolio allocation';
+
+  @override
+  String get allocationCategoryLabel => 'Category';
+
+  @override
+  String allocationAssetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assets',
+      one: '1 asset',
+    );
+    return '$_temp0';
+  }
 }

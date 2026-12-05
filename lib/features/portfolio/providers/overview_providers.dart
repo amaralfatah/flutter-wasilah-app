@@ -9,7 +9,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/portfolio_provide
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 
 // Provider untuk Beranda: perubahan 24 jam, rincian untung/rugi, grafik
-// nilai harian, dan return bulanan/tahunan.
+// nilai harian, dan tabel return.
 
 /// Waktu sekarang; dipisah supaya tes bisa menetapkannya.
 final nowProvider = Provider<DateTime>((ref) => DateTime.now());
@@ -287,18 +287,12 @@ portfolioChartProvider =
       );
     });
 
-/// Baris return bulanan (terbaru dulu).
-final monthlyReturnsProvider = FutureProvider<List<PeriodReturnRow>>((
+/// Baris tabel return per hari, bulan, atau tahun (terbaru dulu).
+final FutureProviderFamily<List<PeriodReturnRow>, ReturnPeriod>
+returnsProvider = FutureProvider.family<List<PeriodReturnRow>, ReturnPeriod>((
   ref,
+  by,
 ) async {
   final history = await ref.watch(portfolioValueHistoryProvider.future);
-  return periodReturnRows(history.returns, yearly: false);
-});
-
-/// Baris return tahunan (terbaru dulu).
-final yearlyReturnsProvider = FutureProvider<List<PeriodReturnRow>>((
-  ref,
-) async {
-  final history = await ref.watch(portfolioValueHistoryProvider.future);
-  return periodReturnRows(history.returns, yearly: true);
+  return periodReturnRows(history.returns, by: by);
 });

@@ -47,7 +47,7 @@ class ComparisonChart extends StatelessWidget {
     );
     if (!hasData || count < 2) {
       return SizedBox(
-        height: lineChartHeight,
+        height: lineChartHeight - lineChartPlotHeight + _plotHeight,
         child: Center(
           child: Text(
             emptyLabel,
@@ -65,11 +65,16 @@ class ComparisonChart extends StatelessWidget {
       ],
       times: days,
       referenceValue: 0,
+      plotHeight: _plotHeight,
       formatAxis: formatAxisPercent,
       onScrub: onScrub,
     );
   }
 }
+
+/// Grafik "Cumulative Portfolio Return" Stockbit lebih tinggi dari grafik
+/// nilai: sekitar 156 dp antara tick teratas dan terbawah.
+const double _plotHeight = 172;
 
 /// Label sumbu Y persen tanpa tanda `+`, mis. `0%`, `2,5%`, `-10%`.
 String formatAxisPercent(double value) {

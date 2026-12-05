@@ -25,6 +25,8 @@ class PriceLineChart extends StatelessWidget {
     this.tickTarget = 5,
     this.showExtremeLabels = true,
     this.showYAxis = true,
+    this.tickIntervals,
+    this.showScrubLabel = true,
   });
 
   /// Titik chart, terurut lama ke baru.
@@ -63,11 +65,19 @@ class PriceLineChart extends StatelessWidget {
   /// sembunyikan saldo aktif pada grafik histori portofolio/aset.
   final bool showYAxis;
 
+  /// Lihat [LineChartBase.tickIntervals].
+  final int? tickIntervals;
+
+  /// Lihat [LineChartBase.showScrubLabel].
+  final bool showScrubLabel;
+
   @override
   Widget build(BuildContext context) {
     if (points.length < 2) {
       return SizedBox(
-        height: lineChartHeight,
+        height: showScrubLabel
+            ? lineChartHeight
+            : lineChartHeight - lineChartBandHeight,
         child: Center(
           child: Text(
             context.l10n.marketChartEmpty,
@@ -113,6 +123,8 @@ class PriceLineChart extends StatelessWidget {
       // Label ekstrem digambar di luar garis, jadi perlu ruang lebih.
       insetY: showExtremeLabels ? _extremeLabelInset : lineChartInsetY,
       showYAxis: showYAxis,
+      tickIntervals: tickIntervals,
+      showScrubLabel: showScrubLabel,
       formatAxis: formatAxis ?? (value) => formatAxisPrice(value, currency),
       formatXLabel: intraday ? (time, _) => _formatClock(time) : null,
       formatScrubLabel: intraday ? (time, _) => _formatClock(time) : null,

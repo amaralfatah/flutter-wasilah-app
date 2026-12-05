@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/theme/app_theme.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/comparison_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_chart.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_section.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 
@@ -46,7 +46,9 @@ Future<void> _pump(
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ComparisonPage(),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: ComparisonSection()),
+        ),
       ),
     ),
   );
@@ -62,7 +64,6 @@ void main() {
   ) async {
     await _pump(tester);
 
-    expect(find.text('Perbandingan'), findsOneWidget);
     for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
     }
@@ -129,11 +130,9 @@ void main() {
     expect(find.text('+8,00%'), findsOneWidget);
   });
 
-  testWidgets('shows an empty message before the first purchase', (
-    tester,
-  ) async {
+  testWidgets('hides itself before the first purchase', (tester) async {
     await _pump(tester, dataFor: (_) => null);
-    expect(find.textContaining('pembelian pertama'), findsOneWidget);
+    expect(find.text('Return kumulatif'), findsNothing);
     expect(find.byType(ComparisonChart), findsNothing);
   });
 

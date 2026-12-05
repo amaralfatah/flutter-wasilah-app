@@ -7,13 +7,11 @@ import 'package:sararia_portfolio/features/market/presentation/pages/market_deta
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart'
     show TxType;
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/asset_form_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/comparison_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/dashboard_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/holding_detail_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/master_asset_list_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/rebuild_history_page.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/returns_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/sold_assets_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/transaction_form_page.dart';
 import 'package:sararia_portfolio/features/settings/presentation/pages/settings_page.dart';
@@ -36,16 +34,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RouteNames.dashboard,
                 builder: (context, state) => const DashboardPage(),
-                routes: [
-                  GoRoute(
-                    path: RouteNames.returnsSegment,
-                    builder: (context, state) => const ReturnsPage(),
-                  ),
-                  GoRoute(
-                    path: RouteNames.compareSegment,
-                    builder: (context, state) => const ComparisonPage(),
-                  ),
-                ],
               ),
             ],
           ),

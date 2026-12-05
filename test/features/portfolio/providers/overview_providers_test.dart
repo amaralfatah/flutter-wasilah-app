@@ -290,7 +290,9 @@ void main() {
         },
       );
 
-      final monthly = await container.read(monthlyReturnsProvider.future);
+      final monthly = await container.read(
+        returnsProvider(ReturnPeriod.monthly).future,
+      );
       expect(monthly.map((r) => r.period), [
         DateTime(2026, 11),
         DateTime(2026, 10),
@@ -301,7 +303,9 @@ void main() {
       expect(monthly[0].percent, closeTo(10, 1e-9));
       expect(monthly[1].percent, closeTo(10, 1e-9));
 
-      final yearly = await container.read(yearlyReturnsProvider.future);
+      final yearly = await container.read(
+        returnsProvider(ReturnPeriod.yearly).future,
+      );
       expect(yearly.single.period, DateTime(2026));
       expect(yearly.single.value, 6210);
       expect(yearly.single.percent, closeTo(21, 1e-9));
@@ -313,8 +317,14 @@ void main() {
         txs: const [],
         positions: const [],
       );
-      expect(await container.read(monthlyReturnsProvider.future), isEmpty);
-      expect(await container.read(yearlyReturnsProvider.future), isEmpty);
+      expect(
+        await container.read(returnsProvider(ReturnPeriod.monthly).future),
+        isEmpty,
+      );
+      expect(
+        await container.read(returnsProvider(ReturnPeriod.yearly).future),
+        isEmpty,
+      );
     });
   });
 

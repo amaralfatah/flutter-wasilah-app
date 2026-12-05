@@ -374,9 +374,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashboardCapitalLabel => 'Investasi';
 
   @override
-  String get dashboardProfitLossLabel => 'Rincian';
-
-  @override
   String get assetTableCodeHeader => 'Kode';
 
   @override
@@ -483,9 +480,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyYearlyLabel => 'Tahunan';
-
-  @override
-  String get viewAllShortLabel => 'Lihat semua';
 
   @override
   String get sectionHeaderInfoTooltip => 'Info';
@@ -1138,40 +1132,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get portfolioChartSemanticLabel => 'Grafik nilai portofolio';
 
   @override
-  String get returnsLinkLabel => 'Lihat return';
-
-  @override
-  String get returnsPageTitle => 'Return';
-
-  @override
   String get returnsEmptyMessage =>
       'Return muncul setelah Anda mencatat transaksi pertama.';
-
-  @override
-  String get pnlTotalLabel => 'Total';
-
-  @override
-  String get pnlGainLossTotalLabel => 'Total untung/rugi';
-
-  @override
-  String get pnlCashLabel => 'Kas';
-
-  @override
-  String get pnlHoldingsValueLabel => 'Nilai aset';
-
-  @override
-  String pnlCostCaption(String amount) {
-    return 'Modal $amount';
-  }
-
-  @override
-  String get pnlUnrealizedLabel => 'Belum terealisasi';
-
-  @override
-  String get pnlRealizedLabel => 'Terealisasi';
-
-  @override
-  String get pnlDividendsLabel => 'Dividen';
 
   @override
   String get dashboardAssetsHeader => 'Aset';
@@ -1187,9 +1149,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get assetTableAvgPriceHeader => 'Harga rata-rata';
 
   @override
-  String get comparisonCardTitle => 'Dibanding pasar · sejak awal';
-
-  @override
   String get comparisonPortfolioLabel => 'Portofolio saya';
 
   @override
@@ -1203,9 +1162,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comparisonSectionTitle => 'Return kumulatif';
-
-  @override
-  String get comparisonPageTitle => 'Perbandingan';
 
   @override
   String get comparisonChartSemanticLabel =>
@@ -1365,4 +1321,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get manualPriceSaveFailed => 'Harga belum bisa disimpan. Coba lagi.';
+
+  @override
+  String get totalReturnTitle => 'Return nilai portofolio';
+
+  @override
+  String get totalReturnInfoNote =>
+      'Untung/rugi tiap periode tidak menghitung setoran dan penarikan uang Anda. Dividen ikut dihitung.';
+
+  @override
+  String get historyDailyLabel => 'Harian';
+
+  @override
+  String get returnRangePastThreeYears => '3 tahun terakhir';
+
+  @override
+  String get returnShowAllTooltip => 'Tampilkan semua';
+
+  @override
+  String get returnShowLessTooltip => 'Tampilkan lebih sedikit';
+
+  @override
+  String get allocationTitle => 'Alokasi portofolio';
+
+  @override
+  String get allocationCategoryLabel => 'Kategori';
+
+  @override
+  String allocationAssetCount(int count) {
+    return '$count aset';
+  }
 }

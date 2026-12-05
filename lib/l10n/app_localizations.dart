@@ -758,12 +758,6 @@ abstract class AppLocalizations {
   /// **'Investasi'**
   String get dashboardCapitalLabel;
 
-  /// Judul kotak rincian di Beranda: kas, modal, dan untung/rugi yang menjumlah ke nilai portofolio
-  ///
-  /// In id, this message translates to:
-  /// **'Rincian'**
-  String get dashboardProfitLossLabel;
-
   /// Header kolom kode aset pada tabel daftar aset
   ///
   /// In id, this message translates to:
@@ -939,12 +933,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tahunan'**
   String get historyYearlyLabel;
-
-  /// Tautan lihat semua di kepala kartu
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat semua'**
-  String get viewAllShortLabel;
 
   /// Tooltip tombol info pada header seksi
   ///
@@ -2110,71 +2098,11 @@ abstract class AppLocalizations {
   /// **'Grafik nilai portofolio'**
   String get portfolioChartSemanticLabel;
 
-  /// Tautan di kepala bagian Untung/rugi di Beranda yang membuka halaman return
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat return'**
-  String get returnsLinkLabel;
-
-  /// Judul halaman return bulanan dan tahunan
-  ///
-  /// In id, this message translates to:
-  /// **'Return'**
-  String get returnsPageTitle;
-
   /// Pesan kosong halaman return
   ///
   /// In id, this message translates to:
   /// **'Return muncul setelah Anda mencatat transaksi pertama.'**
   String get returnsEmptyMessage;
-
-  /// Baris total nilai portofolio di Rincian Beranda
-  ///
-  /// In id, this message translates to:
-  /// **'Total'**
-  String get pnlTotalLabel;
-
-  /// Baris total kotak untung/rugi di Rincian, sama dengan All time
-  ///
-  /// In id, this message translates to:
-  /// **'Total untung/rugi'**
-  String get pnlGainLossTotalLabel;
-
-  /// Baris nilai kas di bagian Untung/rugi Beranda; kas tidak ikut untung/rugi
-  ///
-  /// In id, this message translates to:
-  /// **'Kas'**
-  String get pnlCashLabel;
-
-  /// Nilai sekarang aset non-kas yang masih dipegang
-  ///
-  /// In id, this message translates to:
-  /// **'Nilai aset'**
-  String get pnlHoldingsValueLabel;
-
-  /// Keterangan modal di bawah Nilai aset
-  ///
-  /// In id, this message translates to:
-  /// **'Modal {amount}'**
-  String pnlCostCaption(String amount);
-
-  /// Baris untung/rugi yang belum terealisasi
-  ///
-  /// In id, this message translates to:
-  /// **'Belum terealisasi'**
-  String get pnlUnrealizedLabel;
-
-  /// Baris untung/rugi yang sudah terealisasi
-  ///
-  /// In id, this message translates to:
-  /// **'Terealisasi'**
-  String get pnlRealizedLabel;
-
-  /// Baris dividen
-  ///
-  /// In id, this message translates to:
-  /// **'Dividen'**
-  String get pnlDividendsLabel;
 
   /// Judul kolom aset di tabel Beranda
   ///
@@ -2199,12 +2127,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Harga rata-rata'**
   String get assetTableAvgPriceHeader;
-
-  /// Judul kartu perbandingan di Beranda
-  ///
-  /// In id, this message translates to:
-  /// **'Dibanding pasar · sejak awal'**
-  String get comparisonCardTitle;
 
   /// Baris portofolio sendiri di perbandingan
   ///
@@ -2235,12 +2157,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Return kumulatif'**
   String get comparisonSectionTitle;
-
-  /// Judul halaman perbandingan
-  ///
-  /// In id, this message translates to:
-  /// **'Perbandingan'**
-  String get comparisonPageTitle;
 
   /// Label aksesibilitas grafik perbandingan
   ///
@@ -2499,6 +2415,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Harga belum bisa disimpan. Coba lagi.'**
   String get manualPriceSaveFailed;
+
+  /// Judul tabel return di Beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Return nilai portofolio'**
+  String get totalReturnTitle;
+
+  /// Penjelasan ikon info tabel return
+  ///
+  /// In id, this message translates to:
+  /// **'Untung/rugi tiap periode tidak menghitung setoran dan penarikan uang Anda. Dividen ikut dihitung.'**
+  String get totalReturnInfoNote;
+
+  /// Chip tabel return per hari
+  ///
+  /// In id, this message translates to:
+  /// **'Harian'**
+  String get historyDailyLabel;
+
+  /// Pilihan rentang tabel return
+  ///
+  /// In id, this message translates to:
+  /// **'3 tahun terakhir'**
+  String get returnRangePastThreeYears;
+
+  /// Tombol panah membuka seluruh baris return
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan semua'**
+  String get returnShowAllTooltip;
+
+  /// Tombol panah menutup baris return
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan lebih sedikit'**
+  String get returnShowLessTooltip;
+
+  /// Judul bagian alokasi di Beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Alokasi portofolio'**
+  String get allocationTitle;
+
+  /// Chip alokasi per kategori
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get allocationCategoryLabel;
+
+  /// Jumlah aset di tengah cincin alokasi
+  ///
+  /// In id, this message translates to:
+  /// **'{count} aset'**
+  String allocationAssetCount(int count);
 }
 
 class _AppLocalizationsDelegate

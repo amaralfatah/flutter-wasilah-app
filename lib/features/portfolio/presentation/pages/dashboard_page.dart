@@ -6,26 +6,20 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_card.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/allocation_section.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_section.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/portfolio_summary_card.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_pnl_metrics.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_return_section.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
-import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
-import 'package:sararia_portfolio/shared/widgets/see_all_link.dart';
-
-/// Jumlah aset yang tampil di Beranda; sisanya ada di tab Portofolio.
-const _dashboardAssetLimit = 5;
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -87,98 +81,30 @@ class DashboardPage extends ConsumerWidget {
             );
           }
 
-          // Aset bernilai 0 sudah terjual habis atau diarsipkan; Beranda
-          // hanya menonjolkan kepemilikan yang masih aktif.
-          final activeAssets = summary.positions
-              .where((asset) => asset.currentValue != 0)
-              .toList(growable: false);
-          final pnl = ref.watch(totalPnlProvider).valueOrNull;
-          final comparison = ref.watch(benchmarkComparisonProvider).valueOrNull;
-
           return RefreshablePageBody(
             onRefresh: refresh,
-            // Horizontal 0: grafik dan tabel aset full-bleed sampai tepi
-            // layar; kartu mengatur padding horizontalnya sendiri.
-            padding: const EdgeInsets.only(
-              top: AppSpacing.lg,
-              bottom: AppSpacing.xl,
-            ),
+            // Horizontal 0: grafik full-bleed sampai tepi layar; tiap
+            // bagian mengatur padding horizontalnya sendiri.
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Urutannya mengikuti Performance Stockbit: nilai, tabel
+                // return, return kumulatif, lalu alokasi.
                 PortfolioSummaryCard(summary: summary),
                 const AppSectionBand(),
-                TotalPnlMetrics(
-                  pnl: pnl,
-                  onOpenReturns: () => context.push(RouteNames.returns),
-                ),
-                if (comparison != null) ...[
+                const TotalReturnSection(),
+                // Membawa pita pemisahnya sendiri: tanpa pembelian, seluruh
+                // bagiannya tidak tampil.
+                const ComparisonSection(),
+                if (AllocationSection.hasAllocation(summary.positions)) ...[
                   const AppSectionBand(),
-                  ComparisonSummary(
-                    rows: comparison,
-                    onOpen: () => context.push(RouteNames.compare),
-                  ),
-                ],
-                if (activeAssets.isNotEmpty) ...[
-                  const AppSectionBand(),
-                  // Tanpa tautan ini pengguna tak tahu masih ada aset lain
-                  // di tab Portofolio.
-                  if (activeAssets.length > _dashboardAssetLimit)
-                    _AssetsTitleRow(
-                      onViewAll: () => context.go(RouteNames.portfolio),
-                    ),
-                  AppListCard(
-                    children: [
-                      // Tabel yang sama dengan tab Portofolio.
-                      const AssetTableHeader(),
-                      for (final asset in activeAssets.take(
-                        _dashboardAssetLimit,
-                      ))
-                        AssetListItem(
-                          asset: asset,
-                          onTap: () => context.push(
-                            '${RouteNames.portfolio}/${asset.id}',
-                          ),
-                        ),
-                    ],
-                  ),
+                  AllocationSection(positions: summary.positions),
                 ],
               ],
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Judul kecil "Aset" dengan tautan hijau "Lihat semua ›" di atas tabel.
-class _AssetsTitleRow extends StatelessWidget {
-  const _AssetsTitleRow({required this.onViewAll});
-
-  final VoidCallback onViewAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.dashboardAssetsHeader,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          SeeAllLink(label: l10n.viewAllShortLabel, onTap: onViewAll),
-        ],
       ),
     );
   }

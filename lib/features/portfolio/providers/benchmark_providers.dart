@@ -26,7 +26,7 @@ enum Benchmark {
   String? get fxSymbol => usd ? fxSymbolOf('USD') : null;
 }
 
-/// Rentang grafik Perbandingan: 1D 1W 1M 3M YTD 1Y All.
+/// Rentang grafik Return kumulatif: 1D 1W 1M 3M YTD 1Y All.
 enum CompareRange {
   day,
   week,
@@ -128,14 +128,6 @@ final benchmarkClosesProvider =
       );
     });
 
-/// Return sejak awal (time-weighted): Portofolio saya, IHSG, S&P 500,
-/// Bitcoin; sama dengan tabel Perbandingan rentang All. `null` sampai ada
-/// Beli non-kas.
-final benchmarkComparisonProvider = FutureProvider<List<ComparisonRow>?>(
-  (ref) async =>
-      (await ref.watch(benchmarkChartProvider(CompareRange.all).future))?.rows,
-);
-
 /// Titik harian portofolio (nilai, modal bersih, modal beli) dari hari
 /// transaksi pertama; `null` bila belum ada transaksi. Dipakai Perbandingan
 /// dan Beranda supaya return per rentang sama.
@@ -197,7 +189,7 @@ class RangeReturn {
   }
 }
 
-/// Pasangan rentang Beranda di halaman Perbandingan (aturan tanggal awal
+/// Pasangan rentang Beranda di bagian Return kumulatif (aturan tanggal awal
 /// yang sama).
 extension PortfolioChartRangeCompare on PortfolioChartRange {
   CompareRange get compareRange => CompareRange.values.byName(name);

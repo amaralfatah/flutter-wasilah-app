@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
@@ -10,6 +8,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/donut_chart.dart';
 
 /// Cincin alokasi aktual dengan total nilai di tengahnya. Legenda tidak
 /// digambar di sini: daftar target di bawahnya memakai warna yang sama.
@@ -45,116 +44,36 @@ class CategoryDonutChart extends ConsumerWidget {
         )
         .join(', ');
 
-    return Center(
-      child: Semantics(
-        label: l10n.categoryDonutSemanticLabel(semanticsSummary),
-        excludeSemantics: true,
-        child: SizedBox.square(
-          dimension: 200,
-          child: CustomPaint(
-            painter: _DonutPainter(
-              values: [for (final item in segments) item.actualPercentage],
-              colors: [
-                for (final item in segments)
-                  AppColors.categoryColorOf(context, item.category.index),
-              ],
-              trackColor: colorScheme.surfaceContainerHighest,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  BalanceVisibilityTap(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        hide ? maskedBalance : formatCurrency(totalValue),
-                        maxLines: 1,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.categoryDonutCategoryCount(segments.length),
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+    return DonutChart(
+      semanticsLabel: l10n.categoryDonutSemanticLabel(semanticsSummary),
+      values: [for (final item in segments) item.actualPercentage],
+      colors: [
+        for (final item in segments)
+          AppColors.categoryColorOf(context, item.category.index),
+      ],
+      child: Column(
+        children: [
+          BalanceVisibilityTap(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                hide ? maskedBalance : formatCurrency(totalValue),
+                maxLines: 1,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.categoryDonutCategoryCount(segments.length),
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
-  }
-}
-
-class _DonutPainter extends CustomPainter {
-  _DonutPainter({
-    required this.values,
-    required this.colors,
-    required this.trackColor,
-  });
-
-  final List<double> values;
-  final List<Color> colors;
-  final Color trackColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final strokeWidth = size.shortestSide * 0.07;
-    final rect = Rect.fromLTWH(
-      strokeWidth / 2,
-      strokeWidth / 2,
-      size.width - strokeWidth,
-      size.height - strokeWidth,
-    );
-
-    canvas.drawArc(
-      rect,
-      0,
-      2 * math.pi,
-      false,
-      Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth,
-    );
-
-    // Normalized against a full 100%, so uncategorized allocation shows
-    // as a gap in the ring rather than being redistributed among segments.
-    final total = values.fold<double>(0, (sum, value) => sum + value);
-    if (total <= 0) {
-      return;
-    }
-    final wholeCircle = math.max(total, 100);
-
-    var startAngle = -math.pi / 2;
-    for (var i = 0; i < values.length; i++) {
-      final sweepAngle = (values[i] / wholeCircle) * 2 * math.pi;
-      canvas.drawArc(
-        rect,
-        startAngle,
-        sweepAngle,
-        false,
-        Paint()
-          ..color = colors[i]
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth,
-      );
-      startAngle += sweepAngle;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DonutPainter oldDelegate) {
-    return oldDelegate.values != values ||
-        oldDelegate.colors != colors ||
-        oldDelegate.trackColor != trackColor;
   }
 }

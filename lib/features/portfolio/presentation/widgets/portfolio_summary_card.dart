@@ -68,14 +68,22 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          // Tombol mata ditumpuk di atas judul, supaya tinggi tombol tidak
+          // merenggangkan judul dari nilainya.
+          Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.page,
+                  AppSpacing.page,
+                  0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xxxl),
                       child: Text(
                         l10n.homeValueTitle,
                         style: theme.textTheme.titleSmall?.copyWith(
@@ -83,52 +91,63 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
                         ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () =>
-                          ref.read(hideBalanceProvider.notifier).toggle(),
-                      tooltip: hide
-                          ? l10n.showBalanceTooltip
-                          : l10n.hideBalanceTooltip,
-                      icon: Icon(
-                        hide
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        size: 20,
-                        color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 6),
+                    BalanceVisibilityTap(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          hide ? maskedBalance : formatCurrency(shown),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xs),
+                    if (change != null)
+                      _ChangeRow(
+                        change: change,
+                        label: changeLabel,
+                        hide: hide,
+                      )
+                    else if (_scrubbed != null)
+                      Text(
+                        changeLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
-                BalanceVisibilityTap(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      hide ? maskedBalance : formatCurrency(shown),
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+              ),
+              Positioned(
+                // Sejajar dengan tengah baris judul dan tepi kanan halaman.
+                top: AppSpacing.page - 11,
+                right: AppSpacing.page - 10,
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () =>
+                      ref.read(hideBalanceProvider.notifier).toggle(),
+                  tooltip: hide
+                      ? l10n.showBalanceTooltip
+                      : l10n.hideBalanceTooltip,
+                  icon: Icon(
+                    hide
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                if (change != null)
-                  _ChangeRow(change: change, label: changeLabel, hide: hide)
-                else if (_scrubbed != null)
-                  Text(
-                    changeLabel,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
           _chartBody(context, chart, hide: hide),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
             child: PeriodTabs<PortfolioChartRange>(
               options: PortfolioChartRange.values,
               selected: _range,
@@ -142,8 +161,8 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
           if (chart.valueOrNull?.incomplete ?? false)
             Padding(
               padding: const EdgeInsets.only(
-                left: AppSpacing.lg,
-                right: AppSpacing.lg,
+                left: AppSpacing.page,
+                right: AppSpacing.page,
                 top: AppSpacing.xs,
               ),
               child: Text(
@@ -167,7 +186,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     final points = chart.valueOrNull?.points ?? const <PricePoint>[];
     if (chart.isLoading && points.isEmpty) {
       return const SizedBox(
-        height: lineChartHeight,
+        height: lineChartPlotHeight + lineChartXLabelsHeight,
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -175,12 +194,16 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
       label: context.l10n.portfolioChartSemanticLabel,
       child: Padding(
         padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: hide ? AppSpacing.lg : AppSpacing.sm,
+          left: AppSpacing.page,
+          right: hide ? AppSpacing.page : AppSpacing.xs,
         ),
         child: PriceLineChart(
           points: points,
-          referencePrice: points.isEmpty ? null : points.first.close,
+          // Seperti Stockbit: tanpa garis acuan, lima label sumbu Y. Tanggal
+          // yang digeser sudah tampil di baris perubahan di atas grafik.
+          referencePrice: null,
+          tickIntervals: 4,
+          showScrubLabel: false,
           currency: 'IDR',
           formatValue: formatAxisCompact,
           formatAxis: formatAxisCompact,

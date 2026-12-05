@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 import 'package:sararia_portfolio/core/theme/app_theme.dart';
 import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/pages/returns_page.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/total_return_section.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +13,7 @@ Future<void> _pump(
   WidgetTester tester, {
   List<PeriodReturnRow> monthly = const [],
   List<PeriodReturnRow> yearly = const [],
+  List<PeriodReturnRow> daily = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
@@ -20,15 +21,23 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
-        monthlyReturnsProvider.overrideWith((ref) async => monthly),
-        yearlyReturnsProvider.overrideWith((ref) async => yearly),
+        nowProvider.overrideWithValue(DateTime(2026, 12, 5)),
+        returnsProvider.overrideWith(
+          (ref, by) async => switch (by) {
+            ReturnPeriod.daily => daily,
+            ReturnPeriod.monthly => monthly,
+            ReturnPeriod.yearly => yearly,
+          },
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ReturnsPage(),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: TotalReturnSection()),
+        ),
       ),
     ),
   );
@@ -71,6 +80,9 @@ void main() {
       ],
     );
 
+    await tester.tap(find.text('Bulanan'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Tanggal'), findsOneWidget);
     expect(find.text('Des 26'), findsOneWidget);
     expect(find.text('125.450.000'), findsOneWidget);
@@ -97,5 +109,43 @@ void main() {
       find.text('Return muncul setelah Anda mencatat transaksi pertama.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows days in range and expands past twelve rows', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      daily: [
+        for (var i = 0; i < 60; i++)
+          PeriodReturnRow(
+            period: DateTime(2026, 12, 5 - i),
+            value: 1000.0 + i,
+            amount: 1,
+            percent: 1,
+          ),
+      ],
+    );
+
+    expect(find.text('1 bulan terakhir'), findsOneWidget);
+    expect(find.text('5 Des 26'), findsOneWidget);
+    expect(find.text('23 Nov 26'), findsNothing);
+
+    await tester.ensureVisible(find.byTooltip('Tampilkan semua'));
+    await tester.tap(find.byTooltip('Tampilkan semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 Nov 26'), findsOneWidget);
+    expect(find.text('4 Nov 26'), findsNothing);
+
+    await tester.ensureVisible(find.text('1 bulan terakhir'));
+    await tester.tap(find.text('1 bulan terakhir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 bulan terakhir').last);
+    await tester.pumpAndSettle();
+    expect(find.text('5 Nov 26'), findsNothing);
+    await tester.ensureVisible(find.byTooltip('Tampilkan semua'));
+    await tester.tap(find.byTooltip('Tampilkan semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 Nov 26'), findsOneWidget);
   });
 }
