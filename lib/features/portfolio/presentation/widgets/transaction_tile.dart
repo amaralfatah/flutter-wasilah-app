@@ -14,6 +14,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Nama jenis transaksi; kas memakai Setor/Tarik.
 String transactionTypeLabel(
@@ -162,7 +163,7 @@ Widget _cellText(String text, TextStyle? style) => Align(
   child: FittedBox(
     fit: BoxFit.scaleDown,
     alignment: Alignment.centerLeft,
-    child: Text(text, maxLines: 1, style: style),
+    child: BalanceText(text, maxLines: 1, style: style),
   ),
 );
 

@@ -14,7 +14,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/display_currency_
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Kartu metrik holding ala "Portfolio Detail" Stockbit: baris label di
 /// kiri dan angka di kanan tanpa garis pemisah — unit, harga rata-rata,
@@ -125,7 +125,6 @@ class HoldingMetricsList extends ConsumerWidget {
             _MetricRow(
               label: l10n.quantityLabel,
               value: hide ? maskedBalance : formatQuantity(quantity),
-              toggleBalanceOnTap: true,
             ),
           if (position.avgBuyPrice case final avgBuyPrice? when !isSold)
             _MetricRow(
@@ -160,13 +159,11 @@ class HoldingMetricsList extends ConsumerWidget {
                   : hide
                   ? maskedBalance
                   : formatPrice(usdCost, 'USD'),
-              toggleBalanceOnTap: true,
             ),
           if (!isSold)
             _MetricRow(
               label: l10n.commonCurrentValueLabel,
               value: money(position.currentValue),
-              toggleBalanceOnTap: true,
             ),
           if (profitLoss != null &&
               totalCost != null &&
@@ -180,7 +177,6 @@ class HoldingMetricsList extends ConsumerWidget {
                   ? maskedBalance
                   : formatSignedPrice(usdPnl, 'USD'),
               valueColor: shownColor,
-              toggleBalanceOnTap: true,
             ),
             if (shownPercent case final percentage?)
               _MetricRow(
@@ -194,14 +190,12 @@ class HoldingMetricsList extends ConsumerWidget {
               label: l10n.realizedPnlLabel,
               value: money(realized, signed: true),
               valueColor: profitLossColorOf(context, realized),
-              toggleBalanceOnTap: true,
             ),
           if (dividends != 0)
             _MetricRow(
               label: l10n.dividendsReceivedLabel,
               value: money(dividends, signed: true),
               valueColor: profitLossColorOf(context, dividends),
-              toggleBalanceOnTap: true,
             ),
           _MetricRow(
             label: l10n.lastUpdatedLabel,
@@ -267,18 +261,16 @@ class _MetricRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.valueColor,
-    this.toggleBalanceOnTap = false,
   });
 
   final String label;
   final String value;
   final Color? valueColor;
-  final bool toggleBalanceOnTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final valueWidget = Text(
+    final valueWidget = BalanceText(
       value,
       textAlign: TextAlign.end,
       style: textTheme.bodyMedium?.copyWith(color: valueColor),
@@ -290,10 +282,7 @@ class _MetricRow extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: textTheme.bodyMedium)),
           const SizedBox(width: AppSpacing.md),
-          if (toggleBalanceOnTap)
-            BalanceVisibilityTap(child: valueWidget)
-          else
-            valueWidget,
+          valueWidget,
         ],
       ),
     );

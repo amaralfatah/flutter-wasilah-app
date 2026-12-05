@@ -11,7 +11,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_posit
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Baris aset bergaya tabel portofolio (ala Stockbit): kode, modal, nilai,
 /// dan untung/rugi terlihat sekaligus tanpa membuka detail.
@@ -86,7 +86,6 @@ class AssetListItem extends ConsumerWidget {
             secondary: formatPercentage(asset.allocationPercentage),
             secondaryStyle: captionStyle,
             primaryStyle: primaryStyle,
-            toggleBalanceOnTap: cost != null,
           ),
           value: _Cell.number(
             primary: hide ? maskedBalance : formatNumber(asset.currentValue),
@@ -99,7 +98,6 @@ class AssetListItem extends ConsumerWidget {
               ),
               _ => captionStyle,
             },
-            toggleBalanceOnTap: true,
           ),
           profitLoss: _Cell.number(
             primary: profitLoss == null
@@ -114,7 +112,6 @@ class AssetListItem extends ConsumerWidget {
                 : captionStyle?.copyWith(
                     color: profitLossColorOf(context, profitLoss),
                   ),
-            toggleBalanceOnTap: profitLoss != null,
           ),
         ),
       ),
@@ -292,21 +289,18 @@ class _Cell extends StatelessWidget {
     TextStyle? secondaryStyle,
     String? tertiary,
     TextStyle? tertiaryStyle,
-    bool toggleBalanceOnTap = false,
   }) {
     Widget fit(String text, TextStyle? style) => FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerRight,
-      child: Text(text, style: style, maxLines: 1),
+      child: BalanceText(text, style: style, maxLines: 1),
     );
 
     final primaryWidget = fit(primary, primaryStyle);
 
     return _Cell(
       crossAxisAlignment: CrossAxisAlignment.end,
-      primary: toggleBalanceOnTap
-          ? BalanceVisibilityTap(child: primaryWidget)
-          : primaryWidget,
+      primary: primaryWidget,
       secondary: secondary == null ? null : fit(secondary, secondaryStyle),
       tertiary: tertiary == null ? null : fit(tertiary, tertiaryStyle),
     );

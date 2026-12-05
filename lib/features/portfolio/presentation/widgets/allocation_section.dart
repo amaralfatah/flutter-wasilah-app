@@ -14,7 +14,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_ca
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/donut_chart.dart';
 
 /// "Portfolio Allocation" Stockbit: chip Aset/Kategori, cincin dengan total
@@ -129,15 +129,13 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
           colors: colors,
           child: Column(
             children: [
-              BalanceVisibilityTap(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    hide ? maskedBalance : formatCurrency(total),
-                    maxLines: 1,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: BalanceText(
+                  hide ? maskedBalance : formatCurrency(total),
+                  maxLines: 1,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -442,13 +440,11 @@ class _NameAndValue extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        BalanceVisibilityTap(
-          child: Text(
-            hide ? maskedBalance : formatCurrency(value),
-            maxLines: 1,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+        BalanceText(
+          hide ? maskedBalance : formatCurrency(value),
+          maxLines: 1,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],

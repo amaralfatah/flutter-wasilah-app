@@ -25,7 +25,7 @@ class ComparisonSection extends ConsumerStatefulWidget {
 }
 
 class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
-  CompareRange _range = CompareRange.all;
+  CompareRange _range = CompareRange.day;
   final Set<Benchmark> _visible = {...Benchmark.values};
   int? _scrubIndex;
 

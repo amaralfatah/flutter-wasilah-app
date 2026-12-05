@@ -10,7 +10,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Baris alokasi ala "Portfolio Allocation" Stockbit: ikon, kategori dan
 /// nilainya, persen aktual di kanan, lalu bar tipis selebar baris. Di
@@ -96,13 +96,11 @@ class TargetAllocationItem extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.sm),
-                              BalanceVisibilityTap(
-                                child: Text(
-                                  actualValueText,
-                                  style: mutedStyle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                              BalanceText(
+                                actualValueText,
+                                style: mutedStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -146,13 +144,11 @@ class TargetAllocationItem extends ConsumerWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
-                            child: BalanceVisibilityTap(
-                              child: Text(
-                                differenceText,
-                                maxLines: 1,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: differenceColor,
-                                ),
+                            child: BalanceText(
+                              differenceText,
+                              maxLines: 1,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: differenceColor,
                               ),
                             ),
                           ),

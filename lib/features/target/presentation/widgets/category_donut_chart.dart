@@ -7,7 +7,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_ca
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/donut_chart.dart';
 
 /// Cincin alokasi aktual dengan total nilai di tengahnya. Legenda tidak
@@ -53,15 +53,13 @@ class CategoryDonutChart extends ConsumerWidget {
       ],
       child: Column(
         children: [
-          BalanceVisibilityTap(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                hide ? maskedBalance : formatCurrency(totalValue),
-                maxLines: 1,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: BalanceText(
+              hide ? maskedBalance : formatCurrency(totalValue),
+              maxLines: 1,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

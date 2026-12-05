@@ -11,7 +11,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/overview_provider
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
 /// Baris yang tampil sebelum tombol panah diketuk.
@@ -314,18 +314,14 @@ class _ReturnsRow extends ConsumerWidget {
     return MergeSemantics(
       child: _ReturnsLine(
         period: Text(label, style: style),
-        value: BalanceVisibilityTap(
-          child: Text(
-            hide ? maskedBalance : formatNumber(row.value),
-            style: style,
-          ),
+        value: BalanceText(
+          hide ? maskedBalance : formatNumber(row.value),
+          style: style,
         ),
-        change: BalanceVisibilityTap(
-          child: Text(
-            changeText,
-            style: style?.copyWith(
-              color: change == null ? null : profitLossColorOf(context, change),
-            ),
+        change: BalanceText(
+          changeText,
+          style: style?.copyWith(
+            color: change == null ? null : profitLossColorOf(context, change),
           ),
         ),
       ),

@@ -19,6 +19,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _position(
@@ -145,9 +146,11 @@ void main() {
     expect(find.text('Nilai portofolio'), findsOneWidget);
     // Di bawah judul dan di tengah cincin alokasi.
     expect(find.text('Rp55.000.000'), findsNWidgets(2));
-    // Rentang awal 1M: untung/rugi disesuaikan arus modal, bukan 24 jam.
-    expect(find.text('-Rp500.000 (-0,90%)'), findsOneWidget);
-    expect(find.text('1 bulan terakhir'), findsNWidgets(2));
+    // Rentang awal grafik 1D (tab paling kiri); tabel di bawahnya tetap
+    // mulai dari 1 bulan.
+    expect(find.text('+Rp1.230.000 (+0,99%)'), findsOneWidget);
+    expect(find.text('Hari ini'), findsOneWidget);
+    expect(find.text('1 bulan terakhir'), findsOneWidget);
     expect(find.text('24 jam'), findsNothing);
     for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
@@ -248,20 +251,27 @@ void main() {
     expect(find.byTooltip('Setelan'), findsOneWidget);
   });
 
-  testWidgets('eye button hides balances, keeps percentages, and persists', (
+  testWidgets('tapping the total hides balances and persists', (
     tester,
   ) async {
     final preferences = await _pump(tester, summary: summary);
 
-    await tester.tap(find.byTooltip('Sembunyikan saldo'));
+    await tester.tap(find.byType(BalanceVisibilityTap));
     await tester.pumpAndSettle();
 
     expect(find.text('Rp55.000.000'), findsNothing);
     expect(find.text(maskedBalance), findsWidgets);
-    expect(find.textContaining('-0,90%'), findsOneWidget);
+    // Semua titik harus lewat BalanceText supaya warnanya abu.
+    expect(
+      tester
+          .widgetList<Text>(find.textContaining(maskedBalance))
+          .where((text) => text.data != null),
+      isEmpty,
+    );
+    expect(find.textContaining('+0,99%'), findsOneWidget);
     expect(preferences.getBool('hide_balance'), isTrue);
 
-    await tester.tap(find.byTooltip('Tampilkan saldo'));
+    await tester.tap(find.byType(BalanceVisibilityTap));
     await tester.pumpAndSettle();
 
     expect(find.text('Rp55.000.000'), findsNWidgets(2));

@@ -24,6 +24,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/widgets/date_t
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/trade_amount_field.dart'
     show tradeCurrencies;
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/transaction_tile.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
@@ -36,6 +37,7 @@ import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
 import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
 import 'package:sararia_portfolio/shared/widgets/app_text_field.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
 import 'package:uuid/uuid.dart';
 
@@ -1064,7 +1066,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       child: Row(
         children: [
           Expanded(child: Text(name, style: theme.textTheme.bodyMedium)),
-          Text(
+          BalanceText(
             value,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
@@ -1107,7 +1109,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           if (realized != null)
             row(
               l10n.txEstimatedRealizedLabel,
-              formatSignedCurrency(realized),
+              ref.watch(hideBalanceProvider)
+                  ? maskedBalance
+                  : formatSignedCurrency(realized),
               color: profitLossColorOf(context, realized),
             ),
         ],

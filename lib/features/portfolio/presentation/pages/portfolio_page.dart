@@ -13,6 +13,7 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_posit
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/market_price_progress_bar.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_small_holdings_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
@@ -23,6 +24,7 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
@@ -212,13 +214,14 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
 
 /// Satu baris di bawah daftar aset menuju halaman aset yang sudah terjual
 /// habis, seperti Stockbit yang hanya menampilkan saham yang masih dipegang.
-class _SoldAssetsRow extends StatelessWidget {
+class _SoldAssetsRow extends ConsumerWidget {
   const _SoldAssetsRow({required this.assets});
 
   final List<PortfolioPosition> assets;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hide = ref.watch(hideBalanceProvider);
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final realized = assets.fold<double>(
@@ -254,8 +257,10 @@ class _SoldAssetsRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
-              l10n.soldAssetSummary(formatSignedCurrency(realized)),
+            BalanceText(
+              l10n.soldAssetSummary(
+                hide ? maskedBalance : formatSignedCurrency(realized),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: profitLossColorOf(context, realized),
               ),

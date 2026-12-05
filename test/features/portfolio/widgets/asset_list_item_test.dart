@@ -10,7 +10,6 @@ import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _asset(double value) => PortfolioPosition(
@@ -90,16 +89,7 @@ void main() {
       // Kode aset pendek, jadi lebar teksnya tidak mewakili ruang yang
       // tersedia. Ukur jarak judul ke kolom nominal sebagai proksi slot.
       final titleLeft = tester.getRect(find.text('BTC')).left;
-      final valueLeft = tester
-          .getRect(
-            find
-                .descendant(
-                  of: find.byType(AssetListItem),
-                  matching: find.byType(BalanceVisibilityTap),
-                )
-                .first,
-          )
-          .left;
+      final valueLeft = tester.getRect(find.text('123.456.789').first).left;
       expect(valueLeft - titleLeft, greaterThan(48));
     });
 
@@ -114,7 +104,7 @@ void main() {
     });
 
     testWidgets(
-      'ketuk nominal menyembunyikan angka tanpa memicu navigasi baris',
+      'ketuk nominal membuka baris, bukan menyembunyikan angka',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         final preferences = await SharedPreferences.getInstance();
@@ -147,15 +137,40 @@ void main() {
         await tester.tap(find.text('2.500.000'));
         await tester.pumpAndSettle();
 
-        expect(rowTapped, isFalse);
-        expect(find.text('2.500.000'), findsNothing);
-        expect(find.text(maskedBalance), findsOneWidget);
-
-        await tester.tap(find.text('BTC'));
-        await tester.pumpAndSettle();
         expect(rowTapped, isTrue);
+        expect(find.text('2.500.000'), findsOneWidget);
+        expect(find.text(maskedBalance), findsNothing);
       },
     );
+
+    testWidgets('titik di baris tersembunyi digambar lewat BalanceText', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'hide_balance': true});
+      final preferences = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: AppListCard(
+                children: [AssetListItem(asset: _asset(2500000))],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final masked = tester.widgetList<Text>(find.text(maskedBalance));
+      expect(masked, isNotEmpty);
+      // Text biasa akan ikut warna sel (putih, hijau, atau merah).
+      expect(masked.where((text) => text.data != null), isEmpty);
+    });
 
     testWidgets('shows average buy price under the code, without quantity '
         'or name', (

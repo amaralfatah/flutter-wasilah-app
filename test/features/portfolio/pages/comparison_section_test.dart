@@ -37,7 +37,7 @@ Future<void> _pump(
       overrides: [
         benchmarkChartProvider.overrideWith(
           (ref, range) async => dataFor == null
-              ? _data(range == CompareRange.all ? 1 : 2)
+              ? _data(range == CompareRange.day ? 1 : 2)
               : dataFor(range),
         ),
       ],
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.bySemanticsLabel(RegExp('Return All: Portofolio saya')),
+      find.bySemanticsLabel(RegExp('Return 1D: Portofolio saya')),
       findsOneWidget,
     );
   });
@@ -125,7 +125,7 @@ void main() {
     expect(find.text('+24,00%'), findsOneWidget);
     expect(find.text('+4,00%'), findsNothing);
 
-    await tester.tap(find.text('All'));
+    await tester.tap(find.text('1D'));
     await tester.pumpAndSettle();
     expect(find.text('+8,00%'), findsOneWidget);
   });

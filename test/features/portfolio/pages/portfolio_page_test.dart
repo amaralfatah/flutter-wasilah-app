@@ -10,6 +10,7 @@ import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/pages/sold_assets_page.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
@@ -20,11 +21,13 @@ import '../../../helpers/mock_portfolio_repository.dart';
 Future<void> _pumpPage(
   WidgetTester tester, {
   bool hideSmallHoldings = false,
+  bool hideBalance = false,
   double usdRate = 16000,
   List<PortfolioPosition> sold = const [],
 }) async {
   SharedPreferences.setMockInitialValues({
     'hide_small_holdings': hideSmallHoldings,
+    'hide_balance': hideBalance,
   });
   final preferences = await SharedPreferences.getInstance();
   final repository = MockPortfolioRepository(simulatedDelay: Duration.zero);
@@ -98,9 +101,11 @@ void main() {
     expect(find.text('LTC'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
+    final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
           soldPositionListProvider.overrideWith((ref) async => [sold]),
         ],
         child: const MaterialApp(
@@ -115,6 +120,38 @@ void main() {
 
     expect(find.text('LTC'), findsOneWidget);
     expect(find.text('Terealisasi +Rp30.000'), findsOneWidget);
+  });
+
+  testWidgets('hide balance also masks the realized amount', (tester) async {
+    final sold = soldPositionOf(
+      const Asset(
+        id: 'old',
+        name: 'Litecoin',
+        code: 'LTC',
+        category: AssetCategory.crypto,
+      ),
+      [
+        for (final (id, type, day, price) in [
+          ('b', TxType.buy, 1, 100000.0),
+          ('s', TxType.sell, 2, 130000.0),
+        ])
+          Tx(
+            id: id,
+            assetId: 'old',
+            type: type,
+            quantity: 1,
+            pricePerUnit: price,
+            amount: price,
+            occurredAt: DateTime(2026, 5, day),
+            createdAt: DateTime(2026, 5, day),
+          ),
+      ],
+    )!;
+    await _pumpPage(tester, sold: [sold], hideBalance: true);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('30.000'), findsNothing);
+    expect(find.text('Terealisasi $maskedBalance'), findsOneWidget);
   });
 
   group('hide holdings under 1 USD', () {

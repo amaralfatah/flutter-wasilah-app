@@ -18,7 +18,6 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
@@ -159,21 +158,17 @@ class _RebalanceSummaryCard extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: BalanceVisibilityTap(
-              child: SummaryMetric(
-                label: l10n.targetSummaryToAdd,
-                value: hide ? maskedBalance : formatNumber(toAdd),
-              ),
+            child: SummaryMetric(
+              label: l10n.targetSummaryToAdd,
+              value: hide ? maskedBalance : formatNumber(toAdd),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: BalanceVisibilityTap(
-              child: SummaryMetric(
-                label: l10n.targetSummaryToTrim,
-                alignment: MetricAlignment.center,
-                value: hide ? maskedBalance : formatNumber(toTrim),
-              ),
+            child: SummaryMetric(
+              label: l10n.targetSummaryToTrim,
+              alignment: MetricAlignment.center,
+              value: hide ? maskedBalance : formatNumber(toTrim),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

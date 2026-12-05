@@ -14,6 +14,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
 import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
@@ -38,7 +39,7 @@ class PortfolioSummaryCard extends ConsumerStatefulWidget {
 }
 
 class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
-  PortfolioChartRange _range = PortfolioChartRange.month;
+  PortfolioChartRange _range = PortfolioChartRange.day;
   PricePoint? _scrubbed;
 
   @override
@@ -68,80 +69,51 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Tombol mata ditumpuk di atas judul, supaya tinggi tombol tidak
-          // merenggangkan judul dari nilainya.
-          Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.page,
-                  AppSpacing.page,
-                  AppSpacing.page,
-                  0,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xxxl),
-                      child: Text(
-                        l10n.homeValueTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    BalanceVisibilityTap(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          hide ? maskedBalance : formatCurrency(shown),
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    if (change != null)
-                      _ChangeRow(
-                        change: change,
-                        label: changeLabel,
-                        hide: hide,
-                      )
-                    else if (_scrubbed != null)
-                      Text(
-                        changeLabel,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Positioned(
-                // Sejajar dengan tengah baris judul dan tepi kanan halaman.
-                top: AppSpacing.page - 11,
-                right: AppSpacing.page - 10,
-                child: IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () =>
-                      ref.read(hideBalanceProvider.notifier).toggle(),
-                  tooltip: hide
-                      ? l10n.showBalanceTooltip
-                      : l10n.hideBalanceTooltip,
-                  icon: Icon(
-                    hide
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.page,
+              AppSpacing.page,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.homeValueTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                BalanceVisibilityTap(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: BalanceText(
+                      hide ? maskedBalance : formatCurrency(shown),
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                if (change != null)
+                  _ChangeRow(
+                    change: change,
+                    label: changeLabel,
+                    hide: hide,
+                  )
+                else if (_scrubbed != null)
+                  Text(
+                    changeLabel,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           _chartBody(context, chart, hide: hide),
@@ -335,7 +307,7 @@ class _ChangeRow extends StatelessWidget {
       spacing: AppSpacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(
+        BalanceText(
           text,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: color,

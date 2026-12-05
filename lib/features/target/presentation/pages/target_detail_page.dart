@@ -19,7 +19,7 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
@@ -112,7 +112,6 @@ class TargetDetailPage extends ConsumerWidget {
                           value: hide
                               ? maskedBalance
                               : formatCurrency(item.differenceValue.abs()),
-                          toggleBalanceOnTap: true,
                         ),
                       _TargetValueTile(
                         label: l10n.reasonableRangeTitle,
@@ -127,7 +126,6 @@ class TargetDetailPage extends ConsumerWidget {
                             '${_formatPercent(item.lowerBound)}'
                             ' – ${_formatPercent(item.upperBound)}',
                         onInfoTap: () => _showToleranceInfo(context, item),
-                        toggleBalanceOnTap: true,
                       ),
                     ],
                   ),
@@ -214,52 +212,50 @@ class _TargetHero extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              BalanceVisibilityTap(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    hide ? maskedBalance : formatCurrency(item.actualValue),
-                    style: theme.textTheme.headlineSmall,
-                  ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: BalanceText(
+                  hide ? maskedBalance : formatCurrency(item.actualValue),
+                  style: theme.textTheme.headlineSmall,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              BalanceVisibilityTap(
-                child: Row(
-                  children: [
-                    if (difference.round() != 0)
-                      Icon(
-                        difference > 0 ? Icons.north_east : Icons.south_east,
-                        size: 14,
-                        color: color,
-                      ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text:
-                                  '$differenceAmount '
-                                  '(${formatSignedPercentage(
-                                    item.differencePercentage,
-                                  )})',
-                              style: TextStyle(color: color),
-                            ),
-                            TextSpan(
-                              text: '  ${l10n.targetHeroFromTarget}',
-                              style: TextStyle(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                        style: theme.textTheme.bodyMedium,
-                      ),
+              Row(
+                children: [
+                  if (difference.round() != 0)
+                    Icon(
+                      difference > 0 ? Icons.north_east : Icons.south_east,
+                      size: 14,
+                      color: color,
                     ),
-                  ],
-                ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            style: TextStyle(color: color),
+                            children: balanceSpans(
+                              context,
+                              '$differenceAmount '
+                              '(${formatSignedPercentage(
+                                item.differencePercentage,
+                              )})',
+                            ),
+                          ),
+                          TextSpan(
+                            text: '  ${l10n.targetHeroFromTarget}',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -294,11 +290,9 @@ class _TargetSummaryCard extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: BalanceVisibilityTap(
-              child: SummaryMetric(
-                label: l10n.targetValueLabel,
-                value: hide ? maskedBalance : formatNumber(item.targetValue),
-              ),
+            child: SummaryMetric(
+              label: l10n.targetValueLabel,
+              value: hide ? maskedBalance : formatNumber(item.targetValue),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -331,7 +325,6 @@ class _TargetValueTile extends StatelessWidget {
     this.subtitle,
     this.valueColor,
     this.onInfoTap,
-    this.toggleBalanceOnTap = false,
   });
 
   final String label;
@@ -339,7 +332,6 @@ class _TargetValueTile extends StatelessWidget {
   final String? subtitle;
   final Color? valueColor;
   final VoidCallback? onInfoTap;
-  final bool toggleBalanceOnTap;
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +340,7 @@ class _TargetValueTile extends StatelessWidget {
     final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    final valueWidget = Text(
+    final valueWidget = BalanceText(
       value,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: valueColor,
@@ -375,9 +367,7 @@ class _TargetValueTile extends StatelessWidget {
               ],
             ),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: toggleBalanceOnTap
-          ? BalanceVisibilityTap(child: valueWidget)
-          : valueWidget,
+      trailing: valueWidget,
     );
   }
 }

@@ -2074,13 +2074,13 @@ abstract class AppLocalizations {
   /// **'Nilai portofolio'**
   String get homeValueTitle;
 
-  /// Tooltip tombol mata saat saldo terlihat
+  /// Petunjuk pembaca layar di total nilai saat saldo terlihat
   ///
   /// In id, this message translates to:
   /// **'Sembunyikan saldo'**
   String get hideBalanceTooltip;
 
-  /// Tooltip tombol mata saat saldo disembunyikan
+  /// Petunjuk pembaca layar di total nilai saat saldo disembunyikan
   ///
   /// In id, this message translates to:
   /// **'Tampilkan saldo'**
