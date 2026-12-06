@@ -328,43 +328,6 @@ void main() {
       );
     });
   });
-
-  group('dayChangeProvider', () {
-    test(
-      'compares live quotes with the previous close and ignores chart range',
-      () async {
-        final container = _container(
-          assets: [_bbca],
-          txs: const [],
-          positions: [
-            _position(_bbca, 10 * 100 * 9500, quantity: 10).copyWith(
-              marketPriceAt: DateTime(2026, 11, 5),
-            ),
-          ],
-          quotes: {
-            'BBCA.JK': MarketQuote(
-              symbol: 'BBCA.JK',
-              currency: 'IDR',
-              price: 9500,
-              marketTime: _now,
-              fetchedAt: _now,
-              previousClose: 9400,
-            ),
-          },
-        );
-        final subscription = container.listen(dayChangeProvider, (_, _) {});
-        addTearDown(subscription.close);
-        await Future.wait([
-          container.read(positionListProvider.future),
-          container.read(holdingQuotesProvider.future),
-        ]);
-
-        final change = container.read(dayChangeProvider)!;
-        expect(change.amount, closeTo(100000, 1e-6));
-        expect(change.percent, closeTo(100000 / 9400000 * 100, 1e-9));
-      },
-    );
-  });
 }
 
 class _FakeMarket implements MarketRepository {

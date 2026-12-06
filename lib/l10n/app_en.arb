@@ -271,6 +271,7 @@
   "chartRangeAll": "All",
 
   "chartPeriodToday": "Today",
+  "chartPeriodPast24Hours": "Past 24 Hours",
   "chartPeriodPastWeek": "Past Week",
   "chartPeriodPastMonth": "Past Month",
   "chartPeriodPastThreeMonths": "Past 3 Months",

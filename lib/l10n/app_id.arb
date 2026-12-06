@@ -438,6 +438,8 @@
 
   "chartPeriodToday": "Hari ini",
   "@chartPeriodToday": {"description": "Label periode perubahan harga rentang 1 hari"},
+  "chartPeriodPast24Hours": "24 jam terakhir",
+  "@chartPeriodPast24Hours": {"description": "Label periode perubahan nilai portofolio rentang 1D (24 jam terakhir)"},
   "chartPeriodPastWeek": "1 minggu terakhir",
   "@chartPeriodPastWeek": {"description": "Label periode perubahan harga rentang 1 minggu"},
   "chartPeriodPastMonth": "1 bulan terakhir",

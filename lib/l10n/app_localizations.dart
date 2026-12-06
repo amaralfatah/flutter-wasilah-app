@@ -1108,6 +1108,12 @@ abstract class AppLocalizations {
   /// **'Hari ini'**
   String get chartPeriodToday;
 
+  /// Label periode perubahan nilai portofolio rentang 1D (24 jam terakhir)
+  ///
+  /// In id, this message translates to:
+  /// **'24 jam terakhir'**
+  String get chartPeriodPast24Hours;
+
   /// Label periode perubahan harga rentang 1 minggu
   ///
   /// In id, this message translates to:

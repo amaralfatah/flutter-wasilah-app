@@ -573,6 +573,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get chartPeriodToday => 'Hari ini';
 
   @override
+  String get chartPeriodPast24Hours => '24 jam terakhir';
+
+  @override
   String get chartPeriodPastWeek => '1 minggu terakhir';
 
   @override

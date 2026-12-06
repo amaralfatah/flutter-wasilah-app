@@ -42,7 +42,9 @@ class DashboardPage extends ConsumerWidget {
     Future<void> refresh() {
       ref
         ..invalidate(holdingQuotesProvider)
-        ..invalidate(marketQuoteFetchProvider);
+        ..invalidate(marketQuoteFetchProvider)
+        // Seri 24 jam Beranda: ambil ulang supaya jendelanya ikut bergeser.
+        ..invalidate(priceChartProvider);
       return ref.refresh(portfolioSummaryProvider.future);
     }
 

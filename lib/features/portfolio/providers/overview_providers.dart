@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
@@ -40,17 +41,6 @@ final totalPnlProvider = FutureProvider<TotalPnl?>((ref) async {
     assets: assets,
     positions: positions,
   );
-});
-
-/// Perubahan nilai 24 jam; `null` selama belum ada acuan penutupan
-/// sebelumnya. Tidak ikut periode grafik.
-final dayChangeProvider = Provider<DayChange?>((ref) {
-  final positions = ref.watch(positionListProvider).valueOrNull;
-  final quotes = ref.watch(holdingQuotesProvider).valueOrNull?.quotes;
-  if (positions == null || quotes == null) {
-    return null;
-  }
-  return dayChangeOf(positions, quotes);
 });
 
 /// Nilai portofolio per hari dari transaksi pertama sampai hari ini, tanpa
@@ -201,10 +191,19 @@ class PortfolioChartData {
   final bool incomplete;
 }
 
-/// Seri 24H: aset berharga pasar memakai seri intraday 1 hari x jumlah
-/// hari ini; aset lain datar di nilai sekarang.
+/// Seri 1D Beranda: 24 jam terakhir. Aset berharga pasar memakai seri
+/// 15 menit lima hari dari Yahoo (supaya harga 24 jam lalu ada walau bursa
+/// tutup) x jumlah sekarang, ikut kurs bila harganya bukan rupiah; aset
+/// lain datar di nilai sekarang. Jendelanya memakai jam saat dihitung, bukan
+/// [nowProvider] yang baru diperbarui saat ganti hari; tarik untuk
+/// memperbarui ([priceChartProvider] di-invalidate) menggeser jendelanya.
 final intradayChartProvider = FutureProvider<PortfolioChartData>((ref) async {
   final positions = await ref.watch(positionListProvider.future);
+  final now = DateTime.now();
+  Future<PriceSeries> seriesOf(String symbol) => ref.watch(
+    priceChartProvider((symbol: symbol, range: ChartRange.oneWeek)).future,
+  );
+
   final holdings = <IntradayHolding>[];
   var flat = 0.0;
   var incomplete = false;
@@ -214,26 +213,41 @@ final intradayChartProvider = FutureProvider<PortfolioChartData>((ref) async {
       flat += position.currentValue;
       continue;
     }
+    final PriceSeries series;
     try {
-      final result = await ref.watch(marketQuoteFetchProvider(symbol).future);
-      final series = result.oneDaySeries;
-      final price = result.quote.price;
-      if (series == null || series.points.isEmpty || price <= 0) {
-        flat += position.currentValue;
-        incomplete = true;
-        continue;
-      }
-      holdings.add((
-        points: series.points,
-        units: position.currentValue / price,
-      ));
+      series = await seriesOf(symbol);
     } on Object {
       flat += position.currentValue;
       incomplete = true;
+      continue;
     }
+    final last = series.points.isEmpty ? 0.0 : series.points.last.close;
+    if (last <= 0) {
+      flat += position.currentValue;
+      incomplete = true;
+      continue;
+    }
+    final currency = series.currency.trim().toUpperCase();
+    List<PricePoint>? fx;
+    if (currency.isNotEmpty && currency != 'IDR') {
+      try {
+        fx = (await seriesOf(fxSymbolOf(currency))).points;
+      } on Object {
+        incomplete = true;
+      }
+    }
+    holdings.add((
+      points: series.points,
+      units: position.currentValue / last,
+      fx: fx,
+    ));
   }
   return PortfolioChartData(
-    points: intradayPortfolioSeries(holdings: holdings, flatValue: flat),
+    points: last24hPortfolioSeries(
+      holdings: holdings,
+      flatValue: flat,
+      now: now,
+    ),
     incomplete: incomplete,
   );
 });

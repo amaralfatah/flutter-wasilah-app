@@ -49,10 +49,12 @@ const _pnl = TotalPnl(
   dividends: 1500000,
 );
 
+// Titik pertama = nilai 24 jam lalu untuk 1D: 55 jt - 1,23 jt.
 final _chart = PortfolioChartData(
   points: [
-    for (var i = 0; i < 5; i++)
-      PricePoint(time: DateTime(2026, 12, 1 + i), close: 1000000.0 + i * 1000),
+    PricePoint(time: DateTime(2026, 12, 5, 1), close: 53770000),
+    PricePoint(time: DateTime(2026, 12, 5, 12), close: 54000000),
+    PricePoint(time: DateTime(2026, 12, 6, 1), close: 55000000),
   ],
   incomplete: false,
 );
@@ -62,7 +64,6 @@ Future<SharedPreferences> _pump(
   required PortfolioSummary summary,
   List<Tx>? transactions,
   TotalPnl? pnl = _pnl,
-  DayChange? dayChange = (amount: 1230000, percent: 0.99),
   PortfolioChartData? chart,
   BenchmarkChartData? comparison,
   RangeReturn? rangeReturn = const RangeReturn(
@@ -99,7 +100,6 @@ Future<SharedPreferences> _pump(
         totalPnlProvider.overrideWith((ref) async => pnl),
         benchmarkChartProvider.overrideWith((ref, range) async => comparison),
         returnsProvider.overrideWith((ref, by) async => const []),
-        dayChangeProvider.overrideWithValue(dayChange),
         portfolioRangeReturnProvider.overrideWith(
           (ref, range) async => rangeReturn,
         ),
@@ -148,10 +148,11 @@ void main() {
     expect(find.text('Rp55.000.000'), findsNWidgets(2));
     // Rentang awal grafik 1D (tab paling kiri); tabel di bawahnya tetap
     // mulai dari 1 bulan.
-    expect(find.text('+Rp1.230.000 (+0,99%)'), findsOneWidget);
-    expect(find.text('Hari ini'), findsOneWidget);
+    // 1D = 24 jam terakhir, dihitung dari titik pertama grafik.
+    expect(find.text('+Rp1.230.000 (+2,29%)'), findsOneWidget);
+    expect(find.text('24 jam terakhir'), findsOneWidget);
+    expect(find.text('Hari ini'), findsNothing);
     expect(find.text('1 bulan terakhir'), findsOneWidget);
-    expect(find.text('24 jam'), findsNothing);
     for (final label in ['1D', '1W', '1M', '3M', 'YTD', '1Y', 'All']) {
       expect(find.text(label), findsOneWidget);
     }
@@ -166,7 +167,7 @@ void main() {
     await _pump(tester, summary: summary);
 
     final labels = {
-      '1D': 'Hari ini',
+      '1D': '24 jam terakhir',
       '1W': '1 minggu terakhir',
       '1M': '1 bulan terakhir',
       '3M': '3 bulan terakhir',
@@ -181,7 +182,7 @@ void main() {
       expect(find.text(entry.value), findsWidgets, reason: entry.key);
       expect(
         find.text(
-          entry.key == '1D' ? '+Rp1.230.000 (+0,99%)' : '-Rp500.000 (-0,90%)',
+          entry.key == '1D' ? '+Rp1.230.000 (+2,29%)' : '-Rp500.000 (-0,90%)',
         ),
         findsOneWidget,
         reason: entry.key,
@@ -268,7 +269,7 @@ void main() {
           .where((text) => text.data != null),
       isEmpty,
     );
-    expect(find.textContaining('+0,99%'), findsOneWidget);
+    expect(find.textContaining('+2,29%'), findsOneWidget);
     expect(preferences.getBool('hide_balance'), isTrue);
 
     await tester.tap(find.byType(BalanceVisibilityTap));
@@ -357,7 +358,6 @@ void main() {
       summary: _summary(const []),
       transactions: const [],
       pnl: null,
-      dayChange: null,
     );
 
     expect(find.text('Portofolio masih kosong'), findsOneWidget);

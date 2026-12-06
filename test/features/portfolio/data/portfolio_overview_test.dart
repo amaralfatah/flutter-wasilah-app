@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/holding.dart';
@@ -53,20 +52,6 @@ PortfolioPosition _position(
   ),
   allocationPercentage: 0,
   marketPriceAt: marketPriceAt,
-);
-
-MarketQuote _quote(
-  String symbol,
-  double price,
-  double? previous, {
-  String currency = 'IDR',
-}) => MarketQuote(
-  symbol: symbol,
-  currency: currency,
-  price: price,
-  marketTime: DateTime(2026, 12, 4, 15),
-  fetchedAt: DateTime(2026, 12, 4, 15),
-  previousClose: previous,
 );
 
 void main() {
@@ -186,108 +171,76 @@ void main() {
     });
   });
 
-  group('dayChangeOf', () {
-    test('uses today price vs previous close, cash flat in percent', () {
-      final positions = [
-        _position(
-          'bbca',
-          AssetCategory.stock,
-          9500000, // 10 lot x 100 x 9.500
-          symbol: 'BBCA.JK',
-          quantity: 10,
-          marketPriceAt: DateTime(2026, 12, 4),
-        ),
-        _position('rd', AssetCategory.mutualFund, 1000000, quantity: 1),
-        _position('cash', AssetCategory.cash, 5000000, quantity: 5000000),
-      ];
-      final change = dayChangeOf(positions, {
-        'BBCA.JK': _quote('BBCA.JK', 9500, 9400),
-      })!;
+  group('last24hPortfolioSeries', () {
+    // Sekarang Minggu 6 Des 00.30; jendela mulai Sabtu 5 Des 00.30.
+    final now = DateTime(2026, 12, 6, 0, 30);
+    PricePoint p(int day, int hour, double close) =>
+        PricePoint(time: DateTime(2026, 12, day, hour), close: close);
 
-      expect(change.amount, closeTo(100000, 1e-6));
-      // Dasar = nilai kemarin BBCA (9,4 jt) + reksa dana (1 jt) + kas (5 jt).
-      expect(change.percent, closeTo(100000 / 15400000 * 100, 1e-9));
-    });
-
-    test('converts foreign prices with the fx previous close', () {
-      final positions = [
-        _position(
-          'spy',
-          AssetCategory.indexEtf,
-          2 * 110 * 16000, // 2 unit x $110 x kurs 16.000
-          symbol: 'SPY',
-          quantity: 2,
-          marketPriceAt: DateTime(2026, 12, 4),
-        ),
-      ];
-      final change = dayChangeOf(positions, {
-        'SPY': _quote('SPY', 110, 100, currency: 'USD'),
-        'USDIDR=X': _quote('USDIDR=X', 16000, 15000),
-      })!;
-
-      expect(change.amount, 2 * 110 * 16000 - 2 * 100 * 15000);
-    });
-
-    test('is null when no asset has a previous close', () {
-      final positions = [
-        _position(
-          'bbca',
-          AssetCategory.stock,
-          9500000,
-          symbol: 'BBCA.JK',
-          quantity: 10,
-          marketPriceAt: DateTime(2026, 12, 4),
-        ),
-      ];
-      expect(
-        dayChangeOf(positions, {'BBCA.JK': _quote('BBCA.JK', 9500, null)}),
-        isNull,
-      );
-      expect(dayChangeOf(positions, const {}), isNull);
-    });
-  });
-
-  group('intradayPortfolioSeries', () {
-    PricePoint p(int hour, double close) =>
-        PricePoint(time: DateTime(2026, 12, 4, hour), close: close);
-
-    test('sums holdings at each time with carry-forward, plus flat value', () {
-      final series = intradayPortfolioSeries(
+    test('starts at the value 24 hours ago and ends at the latest', () {
+      final series = last24hPortfolioSeries(
         holdings: [
-          (points: [p(9, 100), p(10, 110), p(11, 120)], units: 10),
-          (points: [p(10, 50), p(11, 60)], units: 2),
+          // Saham: sesi terakhir Jumat, datar selama bursa tutup.
+          (points: [p(4, 9, 100), p(4, 15, 110)], units: 10, fx: null),
+          // Kripto: tetap bergerak di akhir pekan.
+          (
+            points: [p(4, 23, 50), p(5, 6, 55), p(5, 12, 60)],
+            units: 2,
+            fx: null,
+          ),
         ],
         flatValue: 1000,
+        now: now,
       );
 
+      expect(series.first.time, now.subtract(const Duration(hours: 24)));
+      expect(series.last.time, now);
       expect(series.map((e) => e.close), [
-        // 09: B belum ada, pakai titik pertamanya (50).
-        1000 + 100 * 10 + 50 * 2,
         1000 + 110 * 10 + 50 * 2,
-        1000 + 120 * 10 + 60 * 2,
+        1000 + 110 * 10 + 55 * 2,
+        1000 + 110 * 10 + 60 * 2,
+        1000 + 110 * 10 + 60 * 2,
       ]);
     });
 
-    test('is empty without intraday data and downsamples long series', () {
+    test('follows the exchange rate for foreign prices', () {
+      final series = last24hPortfolioSeries(
+        holdings: [
+          (
+            points: [p(5, 1, 100)],
+            units: 16000,
+            fx: [p(5, 1, 15000), p(5, 12, 16000)],
+          ),
+        ],
+        flatValue: 0,
+        now: now,
+      );
+
+      expect(series.first.close, closeTo(100 * 16000 * 15000 / 16000, 1e-6));
+      expect(series.last.close, closeTo(100 * 16000, 1e-6));
+    });
+
+    test('is empty without data and downsamples long series', () {
       expect(
-        intradayPortfolioSeries(holdings: const [], flatValue: 5),
+        last24hPortfolioSeries(holdings: const [], flatValue: 5, now: now),
         isEmpty,
       );
       final long = [
         for (var i = 0; i < 1000; i++)
           PricePoint(
-            time: DateTime(2026, 12, 4).add(Duration(minutes: i)),
+            time: now.subtract(Duration(minutes: 1000 - i)),
             close: 1,
           ),
       ];
-      final series = intradayPortfolioSeries(
-        holdings: [(points: long, units: 1)],
+      final series = last24hPortfolioSeries(
+        holdings: [(points: long, units: 1, fx: null)],
         flatValue: 0,
+        now: now,
         maxPoints: 100,
       );
       expect(series, hasLength(100));
-      expect(series.first.time, long.first.time);
-      expect(series.last.time, long.last.time);
+      expect(series.first.time, now.subtract(const Duration(hours: 24)));
+      expect(series.last.time, now);
     });
   });
 

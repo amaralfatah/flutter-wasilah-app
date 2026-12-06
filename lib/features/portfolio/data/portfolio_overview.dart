@@ -1,4 +1,3 @@
-import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
@@ -71,96 +70,63 @@ TotalPnl? totalPnlOf({
   );
 }
 
-// ======================= PERUBAHAN 24 JAM ==========================
+// ======================= SERI 24 JAM TERAKHIR ======================
 
-typedef DayChange = ({double amount, double? percent});
+/// Satu aset berharga pasar pada seri 24 jam: titik harganya, `units`
+/// (nilai IDR sekarang per 1 satuan harga terakhir), dan seri kurs ke IDR
+/// bila harganya bukan rupiah.
+typedef IntradayHolding = ({
+  List<PricePoint> points,
+  double units,
+  List<PricePoint>? fx,
+});
 
-/// Perubahan nilai 24 jam: harga sekarang dibanding penutupan sebelumnya,
-/// dikali jumlah yang dipegang sekarang. Hanya aset yang dinilai pasar yang
-/// berubah; aset lain dianggap datar. Persen dibagi nilai kemarin seluruh
-/// portofolio (kas ikut, sebagai bagian yang datar). `null` bila tak ada
-/// aset yang punya acuan penutupan sebelumnya.
-DayChange? dayChangeOf(
-  List<PortfolioPosition> positions,
-  Map<String, MarketQuote> quotes,
-) {
-  var amount = 0.0;
-  var base = 0.0;
-  var counted = false;
-  for (final position in positions) {
-    final current = position.currentValue;
-    final symbol = marketValuationSymbolOf(position);
-    final quote = symbol == null ? null : quotes[symbol];
-    final previous = quote?.previousClose;
-    if (symbol == null ||
-        quote == null ||
-        previous == null ||
-        !position.isMarketValued) {
-      base += current;
-      continue;
-    }
-    final currency = quote.currency.trim().toUpperCase();
-    final rate = rateToIdrFrom(currency, quotes);
-    if (rate == null) {
-      base += current;
-      continue;
-    }
-    final previousRate = currency == 'IDR' || currency.isEmpty
-        ? 1.0
-        : (quotes[fxSymbolOf(currency)]?.previousClose ?? rate);
-    final previousValue = marketValueIdr(
-      quantity: position.quantity ?? 0,
-      symbol: symbol,
-      price: previous,
-      rateToIdr: previousRate,
-    );
-    counted = true;
-    amount += current - previousValue;
-    base += previousValue;
-  }
-  if (!counted) {
-    return null;
-  }
-  return (amount: amount, percent: base > 0 ? amount / base * 100 : null);
-}
-
-// ======================= SERI INTRADAY (24H) =======================
-
-/// Satu aset berharga pasar pada seri intraday: titik harganya dan `units`
-/// (nilai IDR per 1 satuan harga).
-typedef IntradayHolding = ({List<PricePoint> points, double units});
-
-/// Nilai portofolio per titik waktu hari ini: tiap aset pasar = `units` x
-/// harga terakhir sampai titik itu, ditambah `flatValue` (aset lain, datar).
+/// Nilai portofolio dari `now - window` sampai titik data terakhir. Tiap
+/// aset pasar = `units` x harga terakhir sampai titik itu, dikali kurs
+/// saat itu dibanding kurs terakhir bila harganya bukan rupiah; aset lain
+/// datar di `flatValue`. Selama bursa tutup harga terakhir dipakai terus,
+/// jadi bagiannya datar. Titik pertama adalah nilai tepat di awal jendela,
+/// sehingga selisih titik terakhir dan pertama = perubahan 24 jam.
 /// Dikecilkan jadi paling banyak [maxPoints] titik.
-List<PricePoint> intradayPortfolioSeries({
+List<PricePoint> last24hPortfolioSeries({
   required List<IntradayHolding> holdings,
   required double flatValue,
+  required DateTime now,
+  Duration window = const Duration(hours: 24),
   int maxPoints = 240,
 }) {
   final usable = holdings.where((h) => h.points.isNotEmpty).toList();
   if (usable.isEmpty) {
     return const [];
   }
+  final start = now.subtract(window);
   final times = <DateTime>{
-    for (final holding in usable)
-      for (final point in holding.points) point.time,
+    start,
+    for (final holding in usable) ...[
+      for (final point in holding.points)
+        if (point.time.isAfter(start)) point.time,
+      for (final point in holding.fx ?? const <PricePoint>[])
+        if (point.time.isAfter(start)) point.time,
+    ],
   }.toList()..sort();
-
-  final cursors = List<int>.filled(usable.length, 0);
-  final result = <PricePoint>[];
-  for (final time in times) {
-    var total = flatValue;
-    for (var i = 0; i < usable.length; i++) {
-      final points = usable[i].points;
-      while (cursors[i] + 1 < points.length &&
-          !points[cursors[i] + 1].time.isAfter(time)) {
-        cursors[i]++;
-      }
-      total += points[cursors[i]].close * usable[i].units;
-    }
-    result.add(PricePoint(time: time, close: total));
+  if (times.last.isBefore(now)) {
+    times.add(now);
   }
+
+  final result = [
+    for (final time in times)
+      PricePoint(
+        time: time,
+        close: usable.fold(flatValue, (total, holding) {
+          final fx = holding.fx;
+          final fxFactor = fx == null || fx.isEmpty
+              ? 1.0
+              : _closeAt(fx, time) / fx.last.close;
+          return total +
+              holding.units * _closeAt(holding.points, time) * fxFactor;
+        }),
+      ),
+  ];
   if (result.length <= maxPoints) {
     return result;
   }
@@ -168,6 +134,25 @@ List<PricePoint> intradayPortfolioSeries({
   return [
     for (var i = 0; i < maxPoints; i++) result[(i * step).round()],
   ];
+}
+
+/// Harga terakhir di atau sebelum [time]; titik pertama bila seri baru
+/// dimulai sesudahnya. [points] urut naik dan tidak kosong.
+double _closeAt(List<PricePoint> points, DateTime time) {
+  var low = 0;
+  var high = points.length - 1;
+  if (points.first.time.isAfter(time)) {
+    return points.first.close;
+  }
+  while (low < high) {
+    final mid = (low + high + 1) ~/ 2;
+    if (points[mid].time.isAfter(time)) {
+      high = mid - 1;
+    } else {
+      low = mid;
+    }
+  }
+  return points[low].close;
 }
 
 // ======================= RIWAYAT NILAI HARIAN ======================

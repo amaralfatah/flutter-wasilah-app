@@ -23,8 +23,9 @@ import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 /// nilai total, perubahan sesuai rentang terpilih, grafik nilai harian yang
 /// bisa digeser, dan pemilih rentang.
 ///
-/// 1D memakai [dayChangeProvider] (nilai terkini vs penutupan kemarin).
-/// Rentang lain memakai untung/rugi yang sudah disesuaikan arus modal
+/// 1D adalah 24 jam terakhir: perubahannya dihitung dari titik pertama
+/// grafik (nilai 24 jam lalu), jadi angka dan garis selalu searah. Rentang
+/// lain memakai untung/rugi yang sudah disesuaikan arus modal
 /// ([portfolioRangeReturnProvider], sama dengan Perbandingan), bukan selisih
 /// nilai mentah. Saat grafik digeser, nilai dan perubahan dihitung dari awal
 /// rentang sampai tanggal yang disentuh, dan labelnya jadi tanggal itu.
@@ -38,6 +39,8 @@ class PortfolioSummaryCard extends ConsumerStatefulWidget {
       _PortfolioSummaryCardState();
 }
 
+typedef _Change = ({double amount, double? percent});
+
 class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
   PortfolioChartRange _range = PortfolioChartRange.day;
   PricePoint? _scrubbed;
@@ -47,7 +50,6 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final hide = ref.watch(hideBalanceProvider);
-    final dayChange = ref.watch(dayChangeProvider);
     final chart = ref.watch(portfolioChartProvider(_range));
     final rangeReturn = _range == PortfolioChartRange.day
         ? null
@@ -56,7 +58,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     final shown = _scrubbed?.close ?? total;
     final change = _changeOf(
       total: total,
-      dayChange: dayChange,
+      points: chart.valueOrNull?.points,
       rangeReturn: rangeReturn,
     );
     final changeLabel = _scrubbed != null
@@ -171,9 +173,10 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
         ),
         child: PriceLineChart(
           points: points,
-          // Seperti Stockbit: tanpa garis acuan, lima label sumbu Y. Tanggal
-          // yang digeser sudah tampil di baris perubahan di atas grafik.
-          referencePrice: null,
+          // Garis putus-putus di nilai awal rentang, seperti grafik lain.
+          // Tanggal yang digeser sudah tampil di baris perubahan di atas
+          // grafik.
+          referencePrice: points.isEmpty ? null : points.first.close,
           tickIntervals: 4,
           showScrubLabel: false,
           currency: 'IDR',
@@ -189,23 +192,22 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
 
   /// Perubahan yang ditampilkan: sampai hari ini, atau sampai titik yang
   /// sedang digeser. `null` bila belum ada angkanya.
-  DayChange? _changeOf({
+  _Change? _changeOf({
     required double total,
-    required DayChange? dayChange,
+    required List<PricePoint>? points,
     required RangeReturn? rangeReturn,
   }) {
     final scrubbed = _scrubbed;
     if (_range == PortfolioChartRange.day) {
-      if (scrubbed == null || dayChange == null) {
-        return dayChange;
+      if (points == null || points.isEmpty) {
+        return null;
       }
-      // Acuan 1D: nilai penutupan kemarin.
-      final reference = total - dayChange.amount;
+      // Acuan 1D: nilai 24 jam lalu, titik pertama grafik.
+      final reference = points.first.close;
+      final amount = (scrubbed?.close ?? total) - reference;
       return (
-        amount: scrubbed.close - reference,
-        percent: reference == 0
-            ? null
-            : (scrubbed.close - reference) / reference * 100,
+        amount: amount,
+        percent: reference == 0 ? null : amount / reference * 100,
       );
     }
     if (rangeReturn == null) {
@@ -224,7 +226,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
 
   String _periodLabel(AppLocalizations l10n, PortfolioChartRange range) =>
       switch (range) {
-        PortfolioChartRange.day => l10n.chartPeriodToday,
+        PortfolioChartRange.day => l10n.chartPeriodPast24Hours,
         PortfolioChartRange.week => l10n.chartPeriodPastWeek,
         PortfolioChartRange.month => l10n.chartPeriodPastMonth,
         PortfolioChartRange.quarter => l10n.chartPeriodPastThreeMonths,
@@ -257,7 +259,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
   String _semanticLabel(
     AppLocalizations l10n,
     double total,
-    DayChange? change,
+    _Change? change,
     String changeLabel, {
     required bool hide,
   }) {
@@ -285,7 +287,7 @@ class _ChangeRow extends StatelessWidget {
     required this.hide,
   });
 
-  final DayChange change;
+  final _Change change;
   final String label;
   final bool hide;
 
