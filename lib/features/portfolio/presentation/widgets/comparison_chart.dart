@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
 
 /// Satu garis pada [ComparisonChart]; [values] searah dengan sumbu hari,
@@ -58,7 +59,15 @@ class ComparisonChart extends StatelessWidget {
         ),
       );
     }
+    // Seri 1D (24 jam): sumbu memakai jam, label geser tanggal + jam.
+    final intraday =
+        days.length >= 2 &&
+        days.last.difference(days.first) < const Duration(days: 2);
     return LineChartBase(
+      formatXLabel: intraday ? (time, _) => _clock(time) : null,
+      formatScrubLabel: intraday
+          ? (time, locale) => '${formatDayMonth(time, locale)}, ${_clock(time)}'
+          : null,
       series: [
         for (final l in lines)
           LineChartSeries(color: l.color, values: l.values),
@@ -81,3 +90,7 @@ String formatAxisPercent(double value) {
   final v = value.abs() < 1e-9 ? 0.0 : value;
   return '${NumberFormat('#,##0.##', 'id_ID').format(v)}%';
 }
+
+String _clock(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}.'
+    '${time.minute.toString().padLeft(2, '0')}';

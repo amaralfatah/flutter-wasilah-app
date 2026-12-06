@@ -194,10 +194,64 @@ void main() {
     },
   );
 
+  test('1D compares the last 24 hours with the Home chart', () async {
+    PricePoint p(int hour, double close) =>
+        PricePoint(time: DateTime(2026, 11, 5, hour), close: close);
+    final times = [p(0, 0), p(6, 0), p(12, 0)].map((e) => e.time);
+    final seriesBySymbol = {
+      '^JKSE': [p(0, 7000), p(12, 7070)],
+      '^GSPC': [p(0, 5000), p(6, 5050)],
+      'USDIDR=X': [p(0, 16000), p(12, 16160)],
+      'BTC-USD': <PricePoint>[],
+    };
+    final container = ProviderContainer(
+      overrides: [
+        allTransactionsProvider.overrideWith(
+          (ref) async => [_buy('t1', 'bbca', DateTime(2026, 11), 10, 9000)],
+        ),
+        assetListProvider.overrideWith((ref) async => [_bbca]),
+        intradayChartProvider.overrideWith(
+          (ref) async => PortfolioChartData(
+            points: [
+              for (final (i, time) in times.indexed)
+                PricePoint(time: time, close: 1000.0 + i * 10),
+            ],
+            incomplete: false,
+          ),
+        ),
+        priceChartProvider.overrideWith(
+          (ref, args) async => PriceSeries(
+            symbol: args.symbol,
+            currency: 'IDR',
+            range: args.range,
+            points: seriesBySymbol[args.symbol]!,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final chart = (await container.read(
+      benchmarkChartProvider(CompareRange.day).future,
+    ))!;
+
+    expect(chart.days, times.toList());
+    // Portofolio: 1000 -> 1020, sama dengan perubahan 24 jam di Beranda.
+    expect(chart.rows.first.percent, closeTo(2, 1e-9));
+    expect(chart.benchmarks[Benchmark.ihsg]!.last, closeTo(1, 1e-9));
+    // S&P 500: harga +1% lalu datar, kurs +1%.
+    expect(
+      chart.benchmarks[Benchmark.sp500]!.last,
+      closeTo((1.01 * 1.01 - 1) * 100, 1e-9),
+    );
+    expect(chart.rows.last.percent, isNull);
+  });
+
   group('portfolioRangeReturnProvider', () {
     test('percent equals the comparison page for the same range', () async {
       final container = build();
-      for (final range in PortfolioChartRange.values) {
+      // 1D keduanya memakai seri 24 jam; lihat tes last24hComparison.
+      for (final range in PortfolioChartRange.values.skip(1)) {
         final chart = (await container.read(
           benchmarkChartProvider(range.compareRange).future,
         ))!;

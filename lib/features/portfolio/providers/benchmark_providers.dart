@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
+import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/market_valuation.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
@@ -38,7 +40,8 @@ enum CompareRange {
 
   /// Hari awal rentang (tanggal saja); `null` untuk All (sejak awal).
   /// YTD mulai dari 31 Desember tahun lalu.
-  /// 1D membandingkan dengan penutupan hari sebelumnya.
+  /// 1D di grafik Return kumulatif memakai 24 jam terakhir
+  /// ([last24hComparisonProvider]); tanggal ini untuk return harian lain.
   DateTime? startOf(DateTime now) => switch (this) {
     day => DateTime(now.year, now.month, now.day - 1),
     week => DateTime(now.year, now.month, now.day - 7),
@@ -253,6 +256,9 @@ benchmarkChartProvider =
       ref,
       range,
     ) async {
+      if (range == CompareRange.day) {
+        return ref.watch(last24hComparisonProvider.future);
+      }
       final market = await ref.watch(benchmarkClosesProvider.future);
       if (market == null) {
         return null;
@@ -298,3 +304,80 @@ benchmarkChartProvider =
         rows: rows,
       );
     });
+
+/// Return kumulatif 1D: 24 jam terakhir, sejajar dengan grafik 1D Beranda.
+/// Portofolio memakai [intradayChartProvider] (jumlah aset sekarang, jadi
+/// beli/jual tidak mengubah persen), pembanding memakai seri 15 menit
+/// lima hari, dikali kurs untuk yang berharga dolar. `null` bila belum ada
+/// Beli non-kas, sama dengan rentang lain.
+final last24hComparisonProvider = FutureProvider<BenchmarkChartData?>((
+  ref,
+) async {
+  final txs = await ref.watch(allTransactionsProvider.future);
+  final assets = await ref.watch(assetListProvider.future);
+  final cashIds = {
+    for (final asset in assets)
+      if (asset.category == AssetCategory.cash) asset.id,
+  };
+  if (!txs.any(
+    (tx) => tx.type == TxType.buy && !cashIds.contains(tx.assetId),
+  )) {
+    return null;
+  }
+
+  final chart = await ref.watch(intradayChartProvider.future);
+  final points = chart.points;
+  final times = [for (final point in points) point.time];
+  final base = points.isEmpty ? 0.0 : points.first.close;
+  final portfolio = [
+    for (final point in points) _percentFrom(base, point.close),
+  ];
+
+  Future<List<PricePoint>?> seriesOf(String symbol) async {
+    try {
+      final series = await ref.watch(
+        priceChartProvider((symbol: symbol, range: ChartRange.oneWeek)).future,
+      );
+      return series.points.isEmpty ? null : series.points;
+    } on Object {
+      return null;
+    }
+  }
+
+  final usd = await seriesOf(fxSymbolOf('USD'));
+  final lines = <Benchmark, List<double?>>{};
+  for (final benchmark in Benchmark.values) {
+    final prices = await seriesOf(benchmark.symbol);
+    final fx = benchmark.usd ? usd : const <PricePoint>[];
+    if (prices == null || fx == null || times.isEmpty) {
+      lines[benchmark] = List.filled(times.length, null);
+      continue;
+    }
+    double valueAt(DateTime time) =>
+        closeAt(prices, time) * (fx.isEmpty ? 1 : closeAt(fx, time));
+    final start = valueAt(times.first);
+    lines[benchmark] = [
+      for (final time in times) _percentFrom(start, valueAt(time)),
+    ];
+  }
+
+  double? lastOf(List<double?> values) =>
+      values.lastWhere((v) => v != null, orElse: () => null);
+  return BenchmarkChartData(
+    days: times,
+    portfolio: portfolio,
+    benchmarks: lines,
+    rows: [
+      ComparisonRow(benchmark: null, percent: lastOf(portfolio)),
+      for (final benchmark in Benchmark.values)
+        ComparisonRow(
+          benchmark: benchmark,
+          percent: lastOf(lines[benchmark]!),
+        ),
+    ],
+  );
+});
+
+/// Persen perubahan dari [start] ke [value]; `null` bila [start] nol.
+double? _percentFrom(double start, double value) =>
+    start == 0 ? null : (value / start - 1) * 100;

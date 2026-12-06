@@ -190,6 +190,28 @@ void main() {
     }
   });
 
+  testWidgets('YTD axis starts at 1 Jan, not the Dec 31 baseline', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      summary: summary,
+      chart: PortfolioChartData(
+        points: [
+          PricePoint(time: DateTime(2025, 12, 31), close: 50000000),
+          for (var month = 2; month <= 5; month++)
+            PricePoint(time: DateTime(2026, month, 3), close: 52000000),
+        ],
+        incomplete: false,
+      ),
+    );
+    await tester.tap(find.text('YTD'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 Jan'), findsOneWidget);
+    expect(find.text('31 Des'), findsNothing);
+  });
+
   testWidgets('hides the cumulative return without a purchase', (
     tester,
   ) async {

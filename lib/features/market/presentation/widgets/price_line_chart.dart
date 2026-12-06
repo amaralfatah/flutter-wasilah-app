@@ -27,6 +27,7 @@ class PriceLineChart extends StatelessWidget {
     this.showYAxis = true,
     this.tickIntervals,
     this.showScrubLabel = true,
+    this.formatXLabel,
   });
 
   /// Titik chart, terurut lama ke baru.
@@ -70,6 +71,10 @@ class PriceLineChart extends StatelessWidget {
 
   /// Lihat [LineChartBase.showScrubLabel].
   final bool showScrubLabel;
+
+  /// Format label sumbu X; default jam untuk seri di bawah dua hari,
+  /// selain itu tanggal ringkas.
+  final String Function(DateTime time, Locale locale)? formatXLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +131,8 @@ class PriceLineChart extends StatelessWidget {
       tickIntervals: tickIntervals,
       showScrubLabel: showScrubLabel,
       formatAxis: formatAxis ?? (value) => formatAxisPrice(value, currency),
-      formatXLabel: intraday ? (time, _) => _formatClock(time) : null,
+      formatXLabel:
+          formatXLabel ?? (intraday ? (time, _) => _formatClock(time) : null),
       formatScrubLabel: intraday ? (time, _) => _formatClock(time) : null,
       onScrub: (index) {
         onScrubIndex?.call(index);

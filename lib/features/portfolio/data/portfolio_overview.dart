@@ -121,9 +121,9 @@ List<PricePoint> last24hPortfolioSeries({
           final fx = holding.fx;
           final fxFactor = fx == null || fx.isEmpty
               ? 1.0
-              : _closeAt(fx, time) / fx.last.close;
+              : closeAt(fx, time) / fx.last.close;
           return total +
-              holding.units * _closeAt(holding.points, time) * fxFactor;
+              holding.units * closeAt(holding.points, time) * fxFactor;
         }),
       ),
   ];
@@ -137,8 +137,9 @@ List<PricePoint> last24hPortfolioSeries({
 }
 
 /// Harga terakhir di atau sebelum [time]; titik pertama bila seri baru
-/// dimulai sesudahnya. [points] urut naik dan tidak kosong.
-double _closeAt(List<PricePoint> points, DateTime time) {
+/// dimulai sesudahnya. [points] urut naik dan tidak kosong. Dipakai seri
+/// 24 jam portofolio dan pembandingnya.
+double closeAt(List<PricePoint> points, DateTime time) {
   var low = 0;
   var high = points.length - 1;
   if (points.first.time.isAfter(time)) {

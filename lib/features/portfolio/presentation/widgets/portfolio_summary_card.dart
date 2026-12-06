@@ -177,6 +177,9 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
           // Tanggal yang digeser sudah tampil di baris perubahan di atas
           // grafik.
           referencePrice: points.isEmpty ? null : points.first.close,
+          formatXLabel: _range == PortfolioChartRange.ytd
+              ? _ytdAxisLabel
+              : null,
           tickIntervals: 4,
           showScrubLabel: false,
           currency: 'IDR',
@@ -188,6 +191,16 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
         ),
       ),
     );
+  }
+
+  /// YTD mulai dari penutupan 31 Desember tahun lalu sebagai acuan, tapi
+  /// sumbunya ditulis "1 Jan" supaya terbaca sebagai awal tahun ini.
+  static String _ytdAxisLabel(DateTime time, Locale locale) {
+    final label =
+        time.month == 12 && time.day == 31 && time.year < DateTime.now().year
+        ? DateTime(time.year + 1)
+        : time;
+    return formatDayMonth(label, locale);
   }
 
   /// Perubahan yang ditampilkan: sampai hari ini, atau sampai titik yang
