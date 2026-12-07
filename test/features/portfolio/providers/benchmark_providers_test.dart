@@ -180,7 +180,7 @@ void main() {
   });
 
   test(
-    '30D window older than the first buy equals the since-start series',
+    '30D window older than the first buy starts at the first-day value',
     () async {
       final container = build();
       final chart = (await container.read(
@@ -189,7 +189,8 @@ void main() {
       final all = (await container.read(
         benchmarkChartProvider(CompareRange.all).future,
       ))!;
-      expect(chart.portfolio, all.portfolio);
+      expect(chart.days, all.days);
+      expect(chart.portfolio.first, 0);
       expect(chart.rows.length, 4);
     },
   );
@@ -248,7 +249,7 @@ void main() {
   });
 
   group('portfolioRangeReturnProvider', () {
-    test('percent equals the comparison page for the same range', () async {
+    test('time-weighted series equals the comparison page', () async {
       final container = build();
       // 1D keduanya memakai seri 24 jam; lihat tes last24hComparison.
       for (final range in PortfolioChartRange.values.skip(1)) {
@@ -258,7 +259,22 @@ void main() {
         final result = (await container.read(
           portfolioRangeReturnProvider(range).future,
         ))!;
-        expect(result.percent, chart.rows.first.percent, reason: '$range');
+        expect(
+          result.series.last.percent,
+          chart.rows.first.percent,
+          reason: '$range',
+        );
+      }
+    });
+
+    test('percent follows the capital-based points', () async {
+      final container = build();
+      for (final range in PortfolioChartRange.values.skip(1).take(5)) {
+        final result = (await container.read(
+          portfolioRangeReturnProvider(range).future,
+        ))!;
+        expect(result.percent, result.points.last.percent, reason: '$range');
+        expect(result.amount, result.points.last.amount, reason: '$range');
       }
     });
 
@@ -276,14 +292,20 @@ void main() {
     });
 
     test(
-      'month (older than first buy) amount is value minus net cost',
+      'month (older than first buy) amount excludes the first-day gain',
       () async {
         final container = build();
         final result = (await container.read(
           portfolioRangeReturnProvider(PortfolioChartRange.month).future,
         ))!;
         final pnl = (await container.read(totalPnlProvider.future))!;
-        expect(result.amount, closeTo(pnl.total, 1e-6));
+        final first = (await container.read(
+          portfolioBenchPointsProvider.future,
+        ))!.first;
+        expect(
+          result.amount,
+          closeTo(pnl.total - (first.value - first.cost), 1e-6),
+        );
       },
     );
 
@@ -294,7 +316,11 @@ void main() {
       ))!;
       final pnl = (await container.read(totalPnlProvider.future))!;
       expect(result.amount, pnl.total);
-      expect(result.percent, result.series.last.percent);
+      final bench = (await container.read(
+        portfolioBenchPointsProvider.future,
+      ))!;
+      // Persen terhadap uang bersih yang masuk, sejalan dengan rupiahnya.
+      expect(result.percent, closeTo(pnl.total / bench.last.cost * 100, 1e-9));
     });
 
     test('is null before any transaction', () async {

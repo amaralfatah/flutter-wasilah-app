@@ -101,7 +101,10 @@ List<BenchPoint> portfolioBenchPoints({
 /// Tanpa [startDay]: dari titik pertama (hari transaksi pertama), datar 0
 /// sampai pembelian pertama, dan hari pembelian sudah memuat selisih harga
 /// beli dan penutupan. Dengan [startDay]: dari titik pertama pada atau
-/// setelah hari itu (titik awal 0). Kosong bila belum ada pembelian.
+/// setelah hari itu (titik awal 0), juga bila [startDay] jatuh sebelum
+/// transaksi pertama (YTD, 1Y): posisi pembuka dihitung dengan nilai pasar
+/// hari pertama, jadi untung yang terbentuk sebelum dicatat tidak masuk
+/// return periode itu. Kosong bila belum ada pembelian.
 List<ReturnPoint> twrSeries(List<BenchPoint> points, {DateTime? startDay}) {
   if (!points.any((p) => p.bought > 0)) {
     return const [];
@@ -114,9 +117,10 @@ List<ReturnPoint> twrSeries(List<BenchPoint> points, {DateTime? startDay}) {
       return const [];
     }
   }
-  // Dari titik pertama: hari itu ikut dihitung terhadap keadaan sebelum ada
-  // modal, supaya beli di hari pertama tidak kehilangan selisih harganya.
-  final sinceStart = from == 0;
+  // Tanpa [startDay] (All): hari pertama ikut dihitung terhadap keadaan
+  // sebelum ada modal, supaya beli di hari pertama tidak kehilangan selisih
+  // harganya.
+  final sinceStart = startDay == null;
   final base = sinceStart
       ? BenchPoint(day: points.first.day, value: 0, cost: 0, bought: 0)
       : points[from];
@@ -142,6 +146,50 @@ List<ReturnPoint> twrSeries(List<BenchPoint> points, {DateTime? startDay}) {
     );
   }
   return result;
+}
+
+/// Untung/rugi per hari dari awal rentang dengan persen terhadap modal:
+/// `amount / (nilai awal rentang + uang bersih yang masuk sesudahnya)`.
+/// Berbeda dengan [twrSeries], persen ini sejalan dengan angka rupiahnya
+/// (untung Rp6 jt dari modal Rp100 jt = 6%), jadi cocok untuk Beranda.
+/// Awal rentang sama dengan [twrSeries]: tanpa [startDay] dari keadaan
+/// sebelum ada modal, dengan [startDay] dari titik pertama pada atau setelah
+/// hari itu. Persen `null` bila modalnya nol atau kurang.
+List<ReturnPoint> capitalReturnSeries(
+  List<BenchPoint> points, {
+  DateTime? startDay,
+}) {
+  if (!points.any((p) => p.bought > 0)) {
+    return const [];
+  }
+  var from = 0;
+  if (startDay != null) {
+    final startKey = dayKeyOf(startDay);
+    from = points.indexWhere((p) => dayKeyOf(p.day) >= startKey);
+    if (from < 0) {
+      return const [];
+    }
+  }
+  final base = startDay == null
+      ? BenchPoint(day: points.first.day, value: 0, cost: 0, bought: 0)
+      : points[from];
+  return [
+    for (final p in points.skip(from))
+      ReturnPoint(
+        p.day,
+        capitalPercent(_windowAmount(base, p), base, p),
+        amount: _windowAmount(base, p),
+      ),
+  ];
+}
+
+/// [amount] dalam persen terhadap modal rentang [start]..[end]: nilai awal
+/// ditambah uang bersih yang masuk sesudahnya (penarikan tidak mengurangi).
+/// `null` bila modalnya nol atau kurang.
+double? capitalPercent(double amount, BenchPoint start, BenchPoint end) {
+  final inflow = end.cost - start.cost;
+  final capital = start.value + (inflow > 0 ? inflow : 0);
+  return capital > 0 ? amount / capital * 100 : null;
 }
 
 /// Return harga pembanding (persen) pada tiap hari [days], relatif terhadap

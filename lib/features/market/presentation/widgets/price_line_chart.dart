@@ -22,6 +22,8 @@ class PriceLineChart extends StatelessWidget {
     this.formatAxis,
     this.secondaryValues,
     this.secondaryColor,
+    this.secondaryDashed = false,
+    this.positive,
     this.tickTarget = 5,
     this.showExtremeLabels = true,
     this.showYAxis = true,
@@ -54,6 +56,14 @@ class PriceLineChart extends StatelessWidget {
   /// performa Stockbit), sejajar indeks dengan [points]; `null` = putus.
   final List<double?>? secondaryValues;
   final Color? secondaryColor;
+
+  /// Lihat [LineChartSeries.dashed].
+  final bool secondaryDashed;
+
+  /// Warna naik (hijau) atau turun (merah). Bila `null`, warnanya
+  /// ditentukan dari titik terakhir dibanding [referencePrice] atau titik
+  /// pertama.
+  final bool? positive;
 
   /// Perkiraan jumlah tick sumbu Y.
   final int tickTarget;
@@ -103,7 +113,7 @@ class PriceLineChart extends StatelessWidget {
     final maxIndex = closes.indexOf(closesMax);
     final minIndex = closes.indexOf(closesMin);
 
-    final isPositive = closes.last >= (reference ?? closes.first);
+    final isPositive = positive ?? closes.last >= (reference ?? closes.first);
     final lineColor = isPositive
         ? AppColors.positiveOf(context)
         : AppColors.negativeOf(context);
@@ -119,6 +129,7 @@ class PriceLineChart extends StatelessWidget {
           LineChartSeries(
             color: secondaryColor ?? colorScheme.tertiary,
             values: secondary,
+            dashed: secondaryDashed,
           ),
         LineChartSeries(color: lineColor, values: closes),
       ],

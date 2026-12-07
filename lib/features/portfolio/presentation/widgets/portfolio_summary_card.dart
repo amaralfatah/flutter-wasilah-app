@@ -26,8 +26,8 @@ import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 /// 1D adalah 24 jam terakhir: perubahannya dihitung dari titik pertama
 /// grafik (nilai 24 jam lalu), jadi angka dan garis selalu searah. Rentang
 /// lain memakai untung/rugi yang sudah disesuaikan arus modal
-/// ([portfolioRangeReturnProvider], sama dengan Perbandingan), bukan selisih
-/// nilai mentah. Saat grafik digeser, nilai dan perubahan dihitung dari awal
+/// ([portfolioRangeReturnProvider]) dengan persen terhadap modal, bukan
+/// selisih nilai mentah. Saat grafik digeser, nilai dan perubahan dihitung dari awal
 /// rentang sampai tanggal yang disentuh, dan labelnya jadi tanggal itu.
 class PortfolioSummaryCard extends ConsumerStatefulWidget {
   const PortfolioSummaryCard({required this.summary, super.key});
@@ -51,6 +51,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     final theme = Theme.of(context);
     final hide = ref.watch(hideBalanceProvider);
     final chart = ref.watch(portfolioChartProvider(_range));
+    final costs = ref.watch(portfolioCostLineProvider(_range)).valueOrNull;
     final rangeReturn = _range == PortfolioChartRange.day
         ? null
         : ref.watch(portfolioRangeReturnProvider(_range)).valueOrNull;
@@ -118,7 +119,13 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          _chartBody(context, chart, hide: hide),
+          _chartBody(
+            context,
+            chart,
+            costs: costs,
+            positive: _rangePositive(rangeReturn),
+            hide: hide,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -155,6 +162,8 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
   Widget _chartBody(
     BuildContext context,
     AsyncValue<PortfolioChartData> chart, {
+    required List<double?>? costs,
+    required bool? positive,
     required bool hide,
   }) {
     final points = chart.valueOrNull?.points ?? const <PricePoint>[];
@@ -173,25 +182,58 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
         ),
         child: PriceLineChart(
           points: points,
-          // Garis putus-putus di nilai awal rentang, seperti grafik lain.
-          // Tanggal yang digeser sudah tampil di baris perubahan di atas
-          // grafik.
-          referencePrice: points.isEmpty ? null : points.first.close,
+          // Tanpa garis putus-putus nilai awal: garis modal + kas sudah jadi
+          // pembanding.
+          referencePrice: null,
           formatXLabel: _range == PortfolioChartRange.ytd
               ? _ytdAxisLabel
               : null,
           tickIntervals: 4,
+          // Tanggal yang digeser sudah tampil di baris perubahan di atas
+          // grafik.
           showScrubLabel: false,
           currency: 'IDR',
           formatValue: formatAxisCompact,
           formatAxis: formatAxisCompact,
           showExtremeLabels: false,
           showYAxis: !hide,
+          // Modal + kas: jarak garis nilai ke garis ini = untung/rugi.
+          secondaryValues: _costsFit(chart, costs) ? costs : null,
+          secondaryColor: _costColor(Theme.of(context)),
+          // Putus-putus, supaya tak terbaca sebagai garis dasar sumbu.
+          secondaryDashed: true,
+          positive: positive,
           onScrub: (point) => setState(() => _scrubbed = point),
         ),
       ),
     );
   }
+
+  /// Warna garis mengikuti perubahan rentang di atas grafik (untung/rugi
+  /// yang sudah disesuaikan arus modal), bukan titik awal vs akhir, supaya
+  /// rentang yang untung tidak tampil merah. Tetap saat grafik digeser.
+  bool? _rangePositive(RangeReturn? rangeReturn) {
+    if (_range == PortfolioChartRange.day) {
+      return null;
+    }
+    final amount = rangeReturn?.amount;
+    return amount == null ? null : amount >= 0;
+  }
+
+  /// Garis modal dipakai hanya bila searah dengan titik grafik yang tampil
+  /// (saat ganti rentang, keduanya bisa sesaat berasal dari rentang beda)
+  /// dan memuat minimal dua titik.
+  static bool _costsFit(
+    AsyncValue<PortfolioChartData> chart,
+    List<double?>? costs,
+  ) =>
+      costs != null &&
+      costs.length == (chart.valueOrNull?.points.length ?? -1) &&
+      costs.nonNulls.length >= 2;
+
+  /// Abu-abu, sama dengan garis putus-putus nilai awal di grafik lain.
+  static Color _costColor(ThemeData theme) =>
+      theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
 
   /// YTD mulai dari penutupan 31 Desember tahun lalu sebagai acuan, tapi
   /// sumbunya ditulis "1 Jan" supaya terbaca sebagai awal tahun ini.

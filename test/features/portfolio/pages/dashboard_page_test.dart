@@ -70,6 +70,7 @@ Future<SharedPreferences> _pump(
     amount: -500000,
     percent: -0.9,
     series: [],
+    points: [],
   ),
 }) async {
   SharedPreferences.setMockInitialValues({});

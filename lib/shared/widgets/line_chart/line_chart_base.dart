@@ -39,10 +39,17 @@ const double lineChartInsetY = 8;
 /// Satu garis pada chart; [values] searah dengan sumbu waktu, `null` memutus
 /// garis.
 class LineChartSeries {
-  const LineChartSeries({required this.color, required this.values});
+  const LineChartSeries({
+    required this.color,
+    required this.values,
+    this.dashed = false,
+  });
 
   final Color color;
   final List<double?> values;
+
+  /// Garis putus-putus, untuk garis pembanding seperti modal.
+  final bool dashed;
 }
 
 /// Ukuran dan pemetaan yang dipakai chart, diberikan ke [LineChartBase]
@@ -397,12 +404,19 @@ class _Painter extends CustomPainter {
         ..strokeWidth = lineChartStrokeWidth
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
+      if (line.dashed) {
+        paint.strokeWidth = 1.5;
+      }
+      void draw(Path path) => canvas.drawPath(
+        line.dashed ? _dashed(path) : path,
+        paint,
+      );
       Path? path;
       for (var i = 0; i < line.values.length; i++) {
         final v = line.values[i];
         if (v == null) {
           if (path != null) {
-            canvas.drawPath(path, paint);
+            draw(path);
           }
           path = null;
           continue;
@@ -415,7 +429,7 @@ class _Painter extends CustomPainter {
         }
       }
       if (path != null) {
-        canvas.drawPath(path, paint);
+        draw(path);
       }
     }
 
@@ -447,6 +461,17 @@ class _Painter extends CustomPainter {
         }
       }
     }
+  }
+
+  /// Garis [source] dipotong-potong: 4 px garis, 4 px kosong.
+  static Path _dashed(Path source) {
+    final result = Path();
+    for (final metric in source.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 8) {
+        result.addPath(metric.extractPath(d, d + 4), Offset.zero);
+      }
+    }
+    return result;
   }
 
   @override

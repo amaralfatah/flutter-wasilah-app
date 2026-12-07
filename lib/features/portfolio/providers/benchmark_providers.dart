@@ -171,19 +171,28 @@ class RangeReturn {
     required this.amount,
     required this.percent,
     required this.series,
+    required this.points,
   });
 
   /// Untung/rugi IDR rentang itu; `null` bila belum bisa dihitung.
   final double? amount;
+
+  /// [amount] dalam persen terhadap modal rentang itu (lihat
+  /// [capitalPercent]).
   final double? percent;
 
-  /// Return per hari dari awal rentang (untuk geser grafik).
+  /// Return time-weighted per hari (kartu share kinerja, sama dengan
+  /// Perbandingan).
   final List<ReturnPoint> series;
 
-  /// Titik pada [day]; `null` bila hari itu di luar seri.
+  /// Untung/rugi per hari dari awal rentang dengan persen terhadap modal
+  /// (untuk geser grafik Beranda).
+  final List<ReturnPoint> points;
+
+  /// Titik [points] pada [day]; `null` bila hari itu di luar seri.
   ReturnPoint? at(DateTime day) {
     final key = dayKeyOf(day);
-    for (final point in series) {
+    for (final point in points) {
       if (dayKeyOf(point.day) == key) {
         return point;
       }
@@ -198,11 +207,11 @@ extension PortfolioChartRangeCompare on PortfolioChartRange {
   CompareRange get compareRange => CompareRange.values.byName(name);
 }
 
-/// Return portofolio untuk satu rentang Beranda, dengan seri yang sama dengan
-/// "Portofolio saya" di Perbandingan, jadi persennya identik di semua tempat.
-/// Untung/rugi disesuaikan arus modal (beli, jual, setoran kas tidak dianggap
-/// untung); All memakai jumlah [totalPnlProvider] seperti Total untung/rugi.
-/// `null` bila belum ada transaksi.
+/// Return portofolio untuk satu rentang Beranda. Untung/rugi disesuaikan arus
+/// modal (beli, jual, setoran kas tidak dianggap untung); All memakai jumlah
+/// [totalPnlProvider] seperti Total untung/rugi. Persennya terhadap modal
+/// rentang itu, jadi sejalan dengan angka rupiahnya; Perbandingan tetap
+/// memakai return time-weighted. `null` bila belum ada transaksi.
 final FutureProviderFamily<RangeReturn?, PortfolioChartRange>
 portfolioRangeReturnProvider =
     FutureProvider.family<RangeReturn?, PortfolioChartRange>((
@@ -214,18 +223,26 @@ portfolioRangeReturnProvider =
         return null;
       }
       final now = ref.watch(nowProvider);
-      final series = twrSeries(
-        bench,
-        startDay: range.compareRange.startOf(now),
-      );
-      final last = series.isEmpty ? null : series.last;
+      final startDay = range.compareRange.startOf(now);
+      final points = capitalReturnSeries(bench, startDay: startDay);
+      final last = points.isEmpty ? null : points.last;
       final pnl = range == PortfolioChartRange.all
           ? await ref.watch(totalPnlProvider.future)
           : null;
+      // All: jumlah dari Total untung/rugi, persen terhadap uang bersih
+      // yang masuk sejak awal.
+      final percent = pnl == null || bench.isEmpty
+          ? last?.percent
+          : capitalPercent(
+              pnl.total,
+              BenchPoint(day: bench.first.day, value: 0, cost: 0, bought: 0),
+              bench.last,
+            );
       return RangeReturn(
         amount: pnl == null ? last?.amount : pnl.total,
-        percent: last?.percent,
-        series: series,
+        percent: percent,
+        series: twrSeries(bench, startDay: startDay),
+        points: points,
       );
     });
 
@@ -381,3 +398,27 @@ final last24hComparisonProvider = FutureProvider<BenchmarkChartData?>((
 /// Persen perubahan dari [start] ke [value]; `null` bila [start] nol.
 double? _percentFrom(double start, double value) =>
     start == 0 ? null : (value / start - 1) * 100;
+
+/// Garis modal + kas untuk grafik Beranda, searah dengan titik
+/// [portfolioChartProvider] pada rentang itu: uang bersih yang masuk (saldo kas
+/// ditambah beli dikurangi hasil jual aset non-kas), jadi jarak garis nilai
+/// ke garis ini adalah untung/rugi. 1D datar di modal terakhir. `null` pada
+/// hari sebelum transaksi pertama; `null` seluruhnya bila belum ada
+/// transaksi.
+final FutureProviderFamily<List<double?>?, PortfolioChartRange>
+portfolioCostLineProvider =
+    FutureProvider.family<List<double?>?, PortfolioChartRange>((
+      ref,
+      range,
+    ) async {
+      final chart = await ref.watch(portfolioChartProvider(range).future);
+      final bench = await ref.watch(portfolioBenchPointsProvider.future);
+      if (bench == null || bench.isEmpty || chart.points.isEmpty) {
+        return null;
+      }
+      if (range == PortfolioChartRange.day) {
+        return List<double?>.filled(chart.points.length, bench.last.cost);
+      }
+      final costByDay = {for (final p in bench) dayKeyOf(p.day): p.cost};
+      return [for (final p in chart.points) costByDay[dayKeyOf(p.time)]];
+    });

@@ -209,6 +209,7 @@ void main() {
         ReturnPoint(DateTime(2025), 0),
         ReturnPoint(DateTime(2026, 12), 41.88),
       ],
+      points: const [],
     );
 
     String? savedName;
