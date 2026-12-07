@@ -17,7 +17,7 @@ class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   // Samakan dengan `version` di pubspec.yaml setiap rilis.
-  static const _appVersion = '1.3.1+7';
+  static const _appVersion = '1.4.0+8';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

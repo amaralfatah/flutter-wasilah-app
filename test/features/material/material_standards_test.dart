@@ -157,7 +157,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sararia Portfolio'), findsOneWidget);
-    expect(find.text('1.3.1+7'), findsWidgets);
+    expect(find.text('1.4.0+8'), findsWidgets);
   });
 }
 
