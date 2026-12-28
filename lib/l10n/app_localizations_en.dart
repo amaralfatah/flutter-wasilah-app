@@ -976,6 +976,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve used up today\'s screenshot reads. Fill in the numbers yourself, or try again tomorrow.';
 
   @override
+  String get screenshotBusyMessage =>
+      'The screenshot reader is busy right now. Wait a moment and try again, or fill in the numbers yourself.';
+
+  @override
   String get assetSearchTabAll => 'All';
 
   @override

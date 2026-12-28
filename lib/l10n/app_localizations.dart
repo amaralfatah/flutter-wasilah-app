@@ -1810,6 +1810,12 @@ abstract class AppLocalizations {
   /// **'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.'**
   String get screenshotQuotaMessage;
 
+  /// Pesan saat server Gemini penuh atau terlalu lama menjawab di semua model
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan pembaca screenshot sedang sibuk. Tunggu sebentar lalu coba lagi, atau isi angkanya sendiri.'**
+  String get screenshotBusyMessage;
+
   /// Tab semua hasil di halaman cari aset
   ///
   /// In id, this message translates to:

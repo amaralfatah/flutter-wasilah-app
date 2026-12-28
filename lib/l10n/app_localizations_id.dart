@@ -972,6 +972,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Jatah baca screenshot hari ini sudah habis. Silakan isi angkanya sendiri, atau coba lagi besok.';
 
   @override
+  String get screenshotBusyMessage =>
+      'Layanan pembaca screenshot sedang sibuk. Tunggu sebentar lalu coba lagi, atau isi angkanya sendiri.';
+
+  @override
   String get assetSearchTabAll => 'Semua';
 
   @override

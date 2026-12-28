@@ -111,6 +111,11 @@ class ScreenshotQuotaException extends ScreenshotReadException {
   const ScreenshotQuotaException(super.message);
 }
 
+/// Server Gemini sedang penuh atau terlalu lama menjawab di semua model.
+class ScreenshotBusyException extends ScreenshotReadException {
+  const ScreenshotBusyException(super.message);
+}
+
 class ScreenshotReadException implements Exception {
   const ScreenshotReadException(this.message);
 
@@ -130,19 +135,20 @@ class GeminiScreenshotReader {
   }) : _apiKey = apiKey,
        _model = model;
 
-  static const defaultModel = 'gemini-3.6-flash';
-  static const _timeout = Duration(seconds: 45);
+  static const defaultModel = 'gemini-3.5-flash-lite';
+
+  /// Batas tunggu per model; Flash-Lite biasanya menjawab di bawah 10 detik.
+  static const _timeout = Duration(seconds: 20);
 
   final http.Client _httpClient;
   final String _apiKey;
   final String _model;
-  final _exhaustedModels = <String>{};
 
-  /// Dicoba berurutan saat kuota model utama habis. Flash-Lite punya kuota
-  /// gratis sendiri dan tetap akurat untuk membaca angka.
+  /// Dicoba berurutan saat model utama penuh, lambat, atau habis kuotanya.
+  /// Kuota gratis tiap model terpisah.
   static const fallbackModels = [
-    'gemini-3.5-flash-lite',
     'gemini-3.1-flash-lite',
+    'gemini-3.6-flash',
   ];
 
   Future<ScreenshotReading> read({
@@ -179,19 +185,19 @@ class GeminiScreenshotReader {
       'generationConfig': {
         'responseMimeType': 'application/json',
         'responseSchema': _responseSchema,
+        // Tanpa ini 3.6 Flash berpikir dulu dan bisa lebih dari semenit.
+        'thinkingConfig': {'thinkingLevel': 'minimal'},
       },
     });
 
-    // Kuota tiap model terpisah: saat satu habis (429), coba model
-    // berikutnya. Model yang habis dilewati sampai app dibuka ulang.
-    final models = [
-      _model,
-      ...fallbackModels,
-    ].where((model) => !_exhaustedModels.contains(model)).toSet();
-    for (final model in models) {
+    var busy = false;
+    for (final model in {_model, defaultModel, ...fallbackModels}) {
       final response = await _post(model, body);
+      if (response == null || response.statusCode >= 500) {
+        busy = true;
+        continue;
+      }
       if (response.statusCode == 429) {
-        _exhaustedModels.add(model);
         continue;
       }
       if (response.statusCode != 200) {
@@ -206,10 +212,13 @@ class GeminiScreenshotReader {
       }
       return parseResponse(response.body);
     }
-    throw const ScreenshotQuotaException('Kuota semua model habis');
+    throw busy
+        ? const ScreenshotBusyException('Semua model penuh atau lambat')
+        : const ScreenshotQuotaException('Kuota semua model habis');
   }
 
-  Future<http.Response> _post(String model, String body) async {
+  /// `null` bila model tidak menjawab dalam [_timeout].
+  Future<http.Response?> _post(String model, String body) async {
     final uri = Uri.https(
       'generativelanguage.googleapis.com',
       '/v1beta/models/$model:generateContent',
@@ -225,6 +234,8 @@ class GeminiScreenshotReader {
             body: body,
           )
           .timeout(_timeout);
+    } on TimeoutException {
+      return null;
     } on Exception catch (error) {
       throw ScreenshotReadException('Request gagal: $error');
     }

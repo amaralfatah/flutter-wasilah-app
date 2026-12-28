@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -130,7 +131,7 @@ void main() {
 
     expect(reading.amount, 1000);
     expect(sent.headers['x-goog-api-key'], 'test-key');
-    expect(sent.url.path, contains('gemini-3.6-flash:generateContent'));
+    expect(sent.url.path, contains('gemini-3.5-flash-lite:generateContent'));
     final body = jsonDecode(sent.body) as Map<String, dynamic>;
     final content = (body['contents'] as List<dynamic>).first as Map;
     final parts = (content['parts'] as List<dynamic>)
@@ -142,19 +143,15 @@ void main() {
     expect(prompt, contains('BUY'));
   });
 
-  test(
-    'falls back to Flash-Lite when the main model is out of quota',
-    () async {
-      final calledModels = <String>[];
-      final client = MockClient((request) async {
-        final model = request.url.pathSegments.last.split(':').first;
-        calledModels.add(model);
-        return model == 'gemini-3.6-flash'
-            ? http.Response('quota', 429)
-            : http.Response(_geminiBody({'found': true, 'amount': 5}), 200);
-      });
-      final reader = GeminiScreenshotReader(client, apiKey: 'test-key');
-      Future<ScreenshotReading> read() => reader.read(
+  Future<ScreenshotReading> readWith(
+    Future<http.Response> Function(String model) answer,
+  ) =>
+      GeminiScreenshotReader(
+        MockClient(
+          (request) => answer(request.url.pathSegments.last.split(':').first),
+        ),
+        apiKey: 'test-key',
+      ).read(
         image: Uint8List(0),
         mimeType: 'image/jpeg',
         purpose: ScreenshotPurpose.purchase,
@@ -162,15 +159,69 @@ void main() {
         assetCode: 'BMRI',
       );
 
-      expect((await read()).amount, 5);
-      expect(calledModels, ['gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+  for (final status in [429, 500, 503]) {
+    test('tries the next model on HTTP $status', () async {
+      final calledModels = <String>[];
+      final reading = await readWith((model) async {
+        calledModels.add(model);
+        return model == 'gemini-3.5-flash-lite'
+            ? http.Response('unavailable', status)
+            : http.Response(_geminiBody({'found': true, 'amount': 5}), 200);
+      });
 
-      // Model yang habis kuotanya tidak dicoba lagi.
-      calledModels.clear();
-      await read();
-      expect(calledModels, ['gemini-3.5-flash-lite']);
-    },
-  );
+      expect(reading.amount, 5);
+      expect(calledModels, ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+    });
+  }
+
+  testWidgets('tries the next model when one is too slow', (tester) async {
+    ScreenshotReading? reading;
+    unawaited(
+      readWith(
+        (model) => model == 'gemini-3.5-flash-lite'
+            ? Completer<http.Response>().future
+            : Future.value(
+                http.Response(_geminiBody({'found': true, 'amount': 5}), 200),
+              ),
+      ).then((value) => reading = value),
+    );
+
+    await tester.pump(const Duration(seconds: 19));
+    expect(reading, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(reading?.amount, 5);
+  });
+
+  test('reports busy, not quota, when any model was overloaded', () async {
+    await expectLater(
+      readWith(
+        (model) async => http.Response(
+          'unavailable',
+          model == 'gemini-3.5-flash-lite' ? 429 : 503,
+        ),
+      ),
+      throwsA(isA<ScreenshotBusyException>()),
+    );
+  });
+
+  test('stops at the first model when there is no internet', () async {
+    var calls = 0;
+    await expectLater(
+      readWith((_) async {
+        calls++;
+        throw http.ClientException('no internet');
+      }),
+      throwsA(
+        isA<ScreenshotReadException>().having(
+          (error) => error,
+          'not busy',
+          isNot(isA<ScreenshotBusyException>()),
+        ),
+      ),
+    );
+    expect(calls, 1);
+  });
 
   test('reports quota when every model is exhausted', () async {
     final reader = GeminiScreenshotReader(
