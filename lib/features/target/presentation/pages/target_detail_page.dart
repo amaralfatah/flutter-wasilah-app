@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,8 +19,14 @@ import 'package:sararia_portfolio/shared/widgets/app_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/app_sheet.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
+import 'package:sararia_portfolio/shared/widgets/change_line.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
+import 'package:sararia_portfolio/shared/widgets/metric_row.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
 class TargetDetailPage extends ConsumerWidget {
@@ -36,11 +44,12 @@ class TargetDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.targetDetailTitle),
         actions: [
-          IconButton(
+          AppBarAction(
+            icon: const LineIcon.edit(),
             tooltip: l10n.editTargetTooltip,
-            onPressed: () =>
-                context.push('${RouteNames.target}/$targetId/edit'),
-            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => unawaited(
+              context.push('${RouteNames.target}/$targetId/edit'),
+            ),
           ),
         ],
       ),
@@ -76,7 +85,7 @@ class TargetDetailPage extends ConsumerWidget {
               },
               // Horizontal 0: AppListCard full-bleed sampai tepi layar. Konten
               // lain mengatur padding horizontalnya sendiri.
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -86,48 +95,27 @@ class TargetDetailPage extends ConsumerWidget {
                     ),
                     child: _TargetHero(item: item),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
+                      horizontal: AppSpacing.page,
                     ),
                     child: _TargetSummaryCard(item: item),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppListCard(
-                    children: [
-                      _TargetValueTile(
-                        label: l10n.targetStatusLabel,
-                        value: item.status.localizedLabel(l10n),
-                        valueColor: item.statusColor(context),
-                      ),
-                      if (item.differenceValue.round() != 0)
-                        _TargetValueTile(
-                          label: item.differenceValue < 0
-                              ? l10n.targetSummaryToAdd
-                              : l10n.targetSummaryToTrim,
-                          value: formatCurrency(item.differenceValue.abs()),
-                        ),
-                      _TargetValueTile(
-                        label: l10n.reasonableRangeTitle,
-                        value:
-                            'Rp${formatCompactNumber(item.lowerBoundValue)}'
-                            ' – '
-                            'Rp${formatCompactNumber(item.upperBoundValue)}',
-                        subtitle:
-                            '${_formatPercent(item.lowerBound)}'
-                            ' – ${_formatPercent(item.upperBound)}',
-                        onInfoTap: () => _showToleranceInfo(context, item),
-                      ),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.page,
+                    ),
+                    child: _TargetDetailsCard(item: item),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppSectionBand(
-                    label: l10n.assetsInCategoryTitle(
+                  const SizedBox(height: AppSpacing.lg),
+                  const AppSectionBand(),
+                  SectionTitle(
+                    title: l10n.assetsInCategoryTitle(
                       item.category.localizedLabel(l10n),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
                   if (categoryAssets.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -163,7 +151,7 @@ class TargetDetailPage extends ConsumerWidget {
 }
 
 /// Kepala halaman ala detail saham Stockbit: nama tebal, keterangan abu,
-/// nominal besar, dan baris perubahan berwarna dengan panah; ikon di kanan.
+/// nominal besar, dan baris perubahan berwarna; ikon di kanan.
 class _TargetHero extends StatelessWidget {
   const _TargetHero({required this.item});
 
@@ -187,9 +175,7 @@ class _TargetHero extends StatelessWidget {
             children: [
               Text(
                 item.category.localizedLabel(l10n),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               Text(
                 l10n.targetAllocationTargetValue(
@@ -199,55 +185,31 @@ class _TargetHero extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
                   formatCurrency(item.actualValue),
-                  style: theme.textTheme.headlineSmall,
+                  style: theme.textTheme.headlineMedium,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  if (difference.round() != 0)
-                    Icon(
-                      difference > 0 ? Icons.north_east : Icons.south_east,
-                      size: 14,
-                      color: color,
-                    ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            style: TextStyle(color: color),
-                            text:
-                                '${formatSignedNumber(difference)} '
-                                '(${formatSignedPercentage(
-                                  item.differencePercentage,
-                                )})',
-                          ),
-                          TextSpan(
-                            text: '  ${l10n.targetHeroFromTarget}',
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
+              ChangeLine(
+                text:
+                    '${formatSignedCurrency(difference)} '
+                    '(${formatSignedPercentage(item.differencePercentage)})',
+                color: color,
+                label: l10n.targetHeroFromTarget,
               ),
             ],
           ),
         ),
         const SizedBox(width: AppSpacing.lg),
-        AssetCategoryIcon(category: item.category),
+        AssetCategoryIcon(
+          category: item.category,
+          radius: AssetCategoryIcon.headerRadius,
+        ),
       ],
     );
   }
@@ -268,10 +230,6 @@ class _TargetSummaryCard extends StatelessWidget {
         : item.statusColor(context);
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xl,
-      ),
       child: Row(
         children: [
           Expanded(
@@ -303,56 +261,62 @@ class _TargetSummaryCard extends StatelessWidget {
   }
 }
 
-class _TargetValueTile extends StatelessWidget {
-  const _TargetValueTile({
-    required this.label,
-    required this.value,
-    this.subtitle,
-    this.valueColor,
-    this.onInfoTap,
-  });
+/// Kartu rincian: status, nominal yang perlu ditambah atau dikurangi, dan
+/// batas wajar.
+class _TargetDetailsCard extends StatelessWidget {
+  const _TargetDetailsCard({required this.item});
 
-  final String label;
-  final String value;
-  final String? subtitle;
-  final Color? valueColor;
-  final VoidCallback? onInfoTap;
+  final TargetAllocationData item;
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = this.subtitle;
-    final onInfoTap = this.onInfoTap;
-    final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    final valueWidget = Text(
-      value,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: valueColor,
-        fontWeight: FontWeight.w600,
-      ),
-      textAlign: TextAlign.end,
-    );
+    final l10n = context.l10n;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
+        vertical: AppSpacing.sm,
       ),
-      title: onInfoTap == null
-          ? Text(label, style: labelStyle)
-          : Row(
-              children: [
-                Flexible(child: Text(label, style: labelStyle)),
-                IconButton(
-                  onPressed: onInfoTap,
-                  tooltip: context.l10n.sectionHeaderInfoTooltip,
-                  icon: const Icon(Icons.info_outline, size: 18),
-                ),
-              ],
+      child: Column(
+        children: [
+          MetricRow(
+            label: l10n.targetStatusLabel,
+            value: item.status.localizedLabel(l10n),
+            valueColor: item.statusColor(context),
+          ),
+          if (item.differenceValue.round() != 0)
+            MetricRow(
+              label: item.differenceValue < 0
+                  ? l10n.targetSummaryToAdd
+                  : l10n.targetSummaryToTrim,
+              value: formatCurrency(item.differenceValue.abs()),
             ),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: valueWidget,
+          MetricRow(
+            label: l10n.reasonableRangeTitle,
+            value:
+                'Rp${formatCompactNumber(item.lowerBoundValue)}'
+                ' – '
+                'Rp${formatCompactNumber(item.upperBoundValue)}',
+            caption:
+                '${_formatPercent(item.lowerBound)}'
+                ' – ${_formatPercent(item.upperBound)}',
+            onInfo: () => unawaited(
+              showInfoSheet(
+                context,
+                title: l10n.reasonableRangeTitle,
+                notes: [
+                  l10n.toleranceInfoText(
+                    _formatPercent(item.lowerBound),
+                    _formatPercent(item.upperBound),
+                    _formatPercent(item.tolerance),
+                  ),
+                  l10n.toleranceRuleExplanation,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -364,44 +328,4 @@ String _formatPercent(double value) {
       .replaceAll('.', ',');
 
   return '$text%';
-}
-
-Future<void> _showToleranceInfo(
-  BuildContext context,
-  TargetAllocationData item,
-) {
-  return showDialog<void>(
-    context: context,
-    builder: (context) {
-      final l10n = context.l10n;
-      return AlertDialog(
-        title: Text(l10n.reasonableRangeTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.toleranceInfoText(
-                _formatPercent(item.lowerBound),
-                _formatPercent(item.upperBound),
-                _formatPercent(item.tolerance),
-              ),
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.toleranceRuleExplanation,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.commonClose),
-          ),
-        ],
-      );
-    },
-  );
 }

@@ -61,9 +61,7 @@ class ComparisonLegendBox extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w400,
-                ),
+                style: theme.textTheme.bodyMedium,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),

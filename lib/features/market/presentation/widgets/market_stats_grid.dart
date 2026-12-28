@@ -4,6 +4,7 @@ import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
+import 'package:sararia_portfolio/shared/widgets/metric_row.dart';
 
 /// Section "Data Perdagangan" ala Stockbit: kotak bergaris berisi statistik
 /// perdagangan dari `meta` Yahoo (tertinggi/terendah hari, 52 minggu, volume,
@@ -38,42 +39,25 @@ class MarketStatsGrid extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
     // Kotak bergaris ala "Intraday" Stockbit: judul kecil tebal, lalu baris
     // label di kiri dan angka di kanan.
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             l10n.marketStatsTitle,
-            style: textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           for (final (label, value) in entries)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Text(value, style: textTheme.bodyMedium),
-                ],
-              ),
-            ),
+            MetricRow(label: label, value: value),
         ],
       ),
     );

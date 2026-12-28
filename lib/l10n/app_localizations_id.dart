@@ -60,9 +60,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonDelete => 'Hapus';
 
   @override
-  String get commonClose => 'Tutup';
-
-  @override
   String get commonAsset => 'Aset';
 
   @override
@@ -114,7 +111,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get lastUpdatedLabel => 'Terakhir diperbarui';
 
   @override
-  String get editAssetTooltip => 'Edit aset';
+  String get editAssetTooltip => 'Ubah aset';
 
   @override
   String get targetNotFoundMessage => 'Target tidak ditemukan.';
@@ -124,7 +121,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Semua kategori sudah punya target.';
 
   @override
-  String get editTargetTitle => 'Edit target';
+  String get editTargetTitle => 'Ubah target';
 
   @override
   String get addTargetTitle => 'Tambah target';
@@ -199,7 +196,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get assetNotFoundFormMessage => 'Aset tidak ditemukan.';
 
   @override
-  String get editAssetTitle => 'Edit aset';
+  String get editAssetTitle => 'Ubah aset';
 
   @override
   String get addAssetTitle => 'Tambah aset';
@@ -235,7 +232,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get targetDetailTitle => 'Detail target';
 
   @override
-  String get editTargetTooltip => 'Edit target';
+  String get editTargetTooltip => 'Ubah target';
 
   @override
   String get targetNotFoundTitle => 'Target tidak ditemukan';
@@ -261,7 +258,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String toleranceInfoText(String lower, String upper, String tolerance) {
-    return '$lower - $upper (toleransi ±$tolerance)';
+    return '$lower – $upper (toleransi ±$tolerance)';
   }
 
   @override
@@ -482,9 +479,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyYearlyLabel => 'Tahunan';
 
   @override
-  String get sectionHeaderInfoTooltip => 'Info';
-
-  @override
   String get appErrorDefaultTitle => 'Data belum bisa dimuat.';
 
   @override
@@ -546,7 +540,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get statFiftyTwoWeekLow => 'Terendah 52 minggu';
 
   @override
-  String get editAssetButton => 'Edit aset';
+  String get editAssetButton => 'Ubah aset';
 
   @override
   String get chartRange1D => '1D';
@@ -735,6 +729,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get txNoteLabel => 'Catatan (opsional)';
 
   @override
+  String get deleteTransactionButton => 'Hapus transaksi';
+
+  @override
   String get txSaveButton => 'Simpan';
 
   @override
@@ -909,6 +906,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get currencyLabel => 'Mata uang';
+
+  @override
   String get displayCurrencyLabel => 'Tampilkan dalam';
 
   @override
@@ -958,10 +958,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get assetSearchHint => 'Ketik kode atau nama, mis. BBCA atau Bitcoin';
-
-  @override
-  String get assetSearchIntro =>
-      'Cari saham, indeks, ETF, atau kripto yang ingin Anda tambahkan.';
 
   @override
   String get assetSearchEmptyMessage =>
@@ -1337,6 +1333,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyDailyLabel => 'Harian';
+
+  @override
+  String get returnRangeTitle => 'Rentang waktu';
 
   @override
   String get returnRangePastThreeYears => '3 tahun terakhir';

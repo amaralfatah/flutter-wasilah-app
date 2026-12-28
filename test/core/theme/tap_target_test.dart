@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sararia_portfolio/core/theme/app_theme.dart';
-import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 
 void main() {
@@ -24,14 +25,6 @@ void main() {
                 tooltip: 'Info',
                 icon: const Icon(Icons.info_outline),
               ),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 1, label: Text('Beli')),
-                  ButtonSegment(value: 2, label: Text('Jual')),
-                ],
-                selected: const {1},
-                onSelectionChanged: (_) {},
-              ),
               ListTile(title: const Text('Bahasa'), onTap: () {}),
               PeriodTabs<int>(
                 options: const [1, 2],
@@ -39,10 +32,11 @@ void main() {
                 labelOf: (value) => '${value}M',
                 onSelected: (_) {},
               ),
-              AppSectionBand(
-                label: 'Aset',
-                actionLabel: 'Atur',
-                onAction: () {},
+              AppDeleteButton(label: 'Hapus', onPressed: () {}),
+              AppSwitchTile(
+                title: 'Tampilkan nominal',
+                value: true,
+                onChanged: (_) {},
               ),
             ],
           ),

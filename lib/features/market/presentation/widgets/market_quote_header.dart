@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/market/data/models/chart_range.dart';
 import 'package:sararia_portfolio/features/market/data/models/market_quote.dart';
 import 'package:sararia_portfolio/features/market/data/models/price_series.dart';
@@ -11,6 +11,8 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_tag.dart';
+import 'package:sararia_portfolio/shared/widgets/change_line.dart';
 
 String periodLabelFor(BuildContext context, ChartRange range) {
   final l10n = context.l10n;
@@ -64,13 +66,6 @@ class MarketQuoteHeader extends StatelessWidget {
     final changePercent = (reference == null || reference == 0)
         ? null
         : (displayPrice - reference) / reference * 100;
-    final isPositive = (change ?? 0) >= 0;
-    final changeColor = change == null
-        ? colorScheme.onSurfaceVariant
-        : isPositive
-        ? AppColors.positiveOf(context)
-        : AppColors.negativeOf(context);
-    final changeStyle = textTheme.bodyMedium?.copyWith(color: changeColor);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,15 +78,13 @@ class MarketQuoteHeader extends StatelessWidget {
                 children: [
                   Text(
                     asset.code,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: textTheme.titleMedium,
                   ),
                   Text(
                     asset.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
+                    style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -102,42 +95,16 @@ class MarketQuoteHeader extends StatelessWidget {
                   ),
                   // Tinggi baris dijaga tetap walau perubahan belum ada,
                   // supaya chart di bawahnya tidak melompat saat data masuk.
-                  SizedBox(
-                    height: 20,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 20),
                     child: change == null || changePercent == null
                         ? null
-                        : Row(
-                            children: [
-                              Icon(
-                                isPositive
-                                    ? Icons.north_east
-                                    : Icons.south_east,
-                                size: 14,
-                                color: changeColor,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                _changeLabel(change, changePercent),
-                                style: changeStyle,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Flexible(
-                                child: Text(
-                                  scrub != null
-                                      ? _scrubTimeLabel(
-                                          scrub.time,
-                                          range,
-                                          locale,
-                                        )
-                                      : periodLabelFor(context, range),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
+                        : ChangeLine(
+                            text: _changeLabel(change, changePercent),
+                            color: profitLossColorOf(context, change),
+                            label: scrub != null
+                                ? _scrubTimeLabel(scrub.time, range, locale)
+                                : periodLabelFor(context, range),
                           ),
                   ),
                 ],
@@ -147,7 +114,7 @@ class MarketQuoteHeader extends StatelessWidget {
             AssetCategoryIcon(
               category: asset.category,
               marketSymbol: asset.marketSymbol,
-              radius: 22,
+              radius: AssetCategoryIcon.headerRadius,
             ),
           ],
         ),
@@ -156,15 +123,8 @@ class MarketQuoteHeader extends StatelessWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            _Tag(
-              label: asset.category.localizedLabel(l10n),
-              color: colorScheme.onSurfaceVariant,
-            ),
-            if (isStale)
-              _Tag(
-                label: l10n.marketOfflineChip,
-                color: colorScheme.onSurfaceVariant,
-              ),
+            AppTag(asset.category.localizedLabel(l10n)),
+            if (isStale) AppTag(l10n.marketOfflineChip),
           ],
         ),
       ],
@@ -188,32 +148,5 @@ class MarketQuoteHeader extends StatelessWidget {
     final hour = time.hour.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
     return '${formatDayMonth(time, locale)} $hour.$minute';
-  }
-}
-
-/// Tag bergaris tipis seperti "Bank"/"Day Trade" di Stockbit; lebih pendek
-/// dari `Chip` M3 yang minimal 32dp.
-class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
-      ),
-    );
   }
 }

@@ -55,7 +55,7 @@ class PeriodTabs<T> extends StatelessWidget {
                       // selebar sel.
                       Container(
                         width: 36,
-                        height: 1.5,
+                        height: 2,
                         color: option == selected
                             ? colorScheme.primary
                             : Colors.transparent,

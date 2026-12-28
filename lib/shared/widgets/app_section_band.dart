@@ -1,53 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 
-/// Pita selebar layar pemisah section, ala Stockbit: tanpa [label] jadi
-/// jeda tebal antarblok; dengan [label] jadi judul grup (mis. tahun) di
-/// atas daftar full-bleed.
+/// Pita selebar layar pemisah antarbagian, ala Stockbit. Judul bagiannya
+/// memakai `SectionTitle` di bawah pita.
 class AppSectionBand extends StatelessWidget {
-  const AppSectionBand({
-    super.key,
-    this.label,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String? label;
-  final String? actionLabel;
-  final VoidCallback? onAction;
+  const AppSectionBand({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return ColoredBox(
-      color: theme.colorScheme.surfaceContainerLow,
-      child: label == null
-          ? const SizedBox(width: double.infinity, height: AppSpacing.sm)
-          : Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: actionLabel == null ? AppSpacing.sm : 0,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label!,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (actionLabel != null && onAction != null)
-                    TextButton(
-                      onPressed: onAction,
-                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                      child: Text(actionLabel!),
-                    ),
-                ],
-              ),
-            ),
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: const SizedBox(width: double.infinity, height: AppSpacing.sm),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
 
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
@@ -7,6 +8,7 @@ class AppEmptyState extends StatelessWidget {
     required this.message,
     super.key,
     this.icon = Icons.inbox_outlined,
+    this.iconColor,
     this.actionLabel,
     this.onAction,
   });
@@ -14,6 +16,9 @@ class AppEmptyState extends StatelessWidget {
   final String title;
   final String message;
   final IconData icon;
+
+  /// Warna [icon]; default abu.
+  final Color? iconColor;
 
   /// Tombol aksi opsional. Layar kosong tanpa jalan keluar memaksa user
   /// menebak sendiri langkah berikutnya.
@@ -31,15 +36,14 @@ class AppEmptyState extends StatelessWidget {
             Icon(
               icon,
               size: 48,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color:
+                  iconColor ?? Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -51,10 +55,10 @@ class AppEmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xl),
-              FilledButton.icon(
+              AppPrimaryButton(
+                label: actionLabel!,
                 onPressed: onAction,
-                icon: const Icon(Icons.add),
-                label: Text(actionLabel!),
+                isFullWidth: false,
               ),
             ],
           ],

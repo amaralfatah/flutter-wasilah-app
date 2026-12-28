@@ -23,7 +23,9 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
 /// Halaman Detail Pasar ala Stockbit: harga, perubahan, dan chart Yahoo
 /// Finance untuk simbol pasar sebuah aset. Dibuka dari kartu "Harga Pasar"
@@ -49,21 +51,12 @@ class _MarketDetailPageState extends ConsumerState<MarketDetailPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          PopupMenuButton<String>(
+          AppBarAction(
+            icon: const LineIcon.edit(),
             tooltip: l10n.editAssetTooltip,
-            onSelected: (value) {
-              if (value == 'edit') {
-                unawaited(
-                  context.push('${RouteNames.masterAssets}/${widget.assetId}'),
-                );
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'edit',
-                child: Text(l10n.editAssetTooltip),
-              ),
-            ],
+            onPressed: () => unawaited(
+              context.push('${RouteNames.masterAssets}/${widget.assetId}'),
+            ),
           ),
         ],
       ),
@@ -126,13 +119,9 @@ class _MarketDetailBody extends ConsumerWidget {
           ..invalidate(marketQuoteFetchProvider(symbol))
           ..invalidate(priceChartProvider);
       },
-      // Padding samping 16dp dan atas tipis, seperti Stockbit.
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
-      ),
+      // Horizontal 0: grafik full-bleed seperti di Beranda; bagian lain
+      // mengatur padding horizontalnya sendiri.
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: quoteAsync.when(
         data: (quoteResult) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,14 +130,25 @@ class _MarketDetailBody extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             if (quoteResult.quote.hasTradingStats) ...[
               const SizedBox(height: AppSpacing.lg),
-              MarketStatsGrid(quote: quoteResult.quote),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.page,
+                ),
+                child: MarketStatsGrid(quote: quoteResult.quote),
+              ),
             ],
           ],
         ),
         loading: () => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(asset.code, style: Theme.of(context).textTheme.titleMedium),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Text(
+                asset.code,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             const SizedBox(height: AppSpacing.xl),
             const AppLoading(),
           ],
@@ -254,26 +254,38 @@ class _MarketDetailContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MarketQuoteHeader(
-          asset: asset,
-          quote: quote,
-          isStale: isStale,
-          range: range,
-          referencePrice: referencePrice,
-          scrubPoint: scrubPoint,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: MarketQuoteHeader(
+            asset: asset,
+            quote: quote,
+            isStale: isStale,
+            range: range,
+            referencePrice: referencePrice,
+            scrubPoint: scrubPoint,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         if (isChartLoading)
           const SizedBox(height: lineChartHeight, child: AppLoading())
         else
-          PriceLineChart(
-            points: points,
-            referencePrice: referencePrice,
-            currency: quote.currency,
-            onScrub: onScrub,
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.page,
+              right: AppSpacing.xs,
+            ),
+            child: PriceLineChart(
+              points: points,
+              referencePrice: referencePrice,
+              currency: quote.currency,
+              onScrub: onScrub,
+            ),
           ),
         const SizedBox(height: AppSpacing.sm),
-        ChartRangeTabs(selected: range, onSelected: onRangeChanged),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: ChartRangeTabs(selected: range, onSelected: onRangeChanged),
+        ),
       ],
     );
   }

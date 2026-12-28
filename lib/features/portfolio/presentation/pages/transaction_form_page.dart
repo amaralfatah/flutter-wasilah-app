@@ -35,8 +35,10 @@ import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
 import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
 import 'package:sararia_portfolio/shared/widgets/app_text_field.dart';
 import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/shared/widgets/metric_row.dart';
 import 'package:uuid/uuid.dart';
 
 /// Pilihan "Buat aset baru" di daftar aset; bukan id aset sungguhan.
@@ -586,14 +588,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? l10n.txEditTitle : l10n.txAddTitle),
-        actions: [
-          if (_isEditing && asset != null)
-            IconButton(
-              onPressed: () => unawaited(_delete(asset)),
-              tooltip: l10n.commonDelete,
-              icon: const Icon(Icons.delete_outline),
-            ),
-        ],
       ),
       body: Form(
         key: _formKey,
@@ -666,6 +660,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   label,
                   style: textTheme.titleSmall?.copyWith(
                     color: _type == type ? color : unselected,
+                    fontWeight: _type == type ? null : FontWeight.w500,
                   ),
                 ),
               ),
@@ -771,17 +766,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               ? const [RupiahInputFormatter()]
               : const [DecimalInputFormatter()],
           prefixText: isCash ? 'Rp ' : null,
-          suffixIcon: isLot
-              ? Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.lg),
-                  child: Text(
-                    l10n.txLotSuffix,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : null,
+          suffixText: isLot ? l10n.txLotSuffix : null,
           helperText: isSell
               ? l10n.txHeldHelper(formatAssetQuantity(l10n, asset, held))
               : null,
@@ -948,10 +933,17 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       ],
       const SizedBox(height: AppSpacing.xl),
       AppPrimaryButton(
-        label: l10n.txSaveButton,
+        label: _isEditing ? l10n.commonSaveChanges : l10n.txSaveButton,
         isLoading: _saving,
         onPressed: () => unawaited(_submit(asset)),
       ),
+      if (_isEditing) ...[
+        const SizedBox(height: AppSpacing.md),
+        AppDeleteButton(
+          label: l10n.deleteTransactionButton,
+          onPressed: _saving ? null : () => unawaited(_delete(asset)),
+        ),
+      ],
     ];
   }
 
@@ -964,7 +956,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     required bool isSell,
   }) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final isTransfer = asset.category == AssetCategory.cash;
     final assets = ref.watch(assetListProvider).valueOrNull ?? const <Asset>[];
     final cashAssets = [
@@ -994,23 +985,13 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
 
     return Column(
       children: [
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            isTransfer
-                ? l10n.txTransferToCash
-                : isSell
-                ? l10n.txSettleToCash
-                : l10n.txFundFromCash,
-          ),
-          subtitle: subtitle == null
-              ? null
-              : Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+        AppSwitchTile(
+          title: isTransfer
+              ? l10n.txTransferToCash
+              : isSell
+              ? l10n.txSettleToCash
+              : l10n.txFundFromCash,
+          subtitle: subtitle,
           value: selected != null,
           onChanged: cashAssets.isEmpty
               ? null
@@ -1042,7 +1023,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     double fx,
   ) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final label = switch (_type) {
       TxType.buy => l10n.txTotalPaidLabel,
       TxType.sell => l10n.txTotalReceivedLabel,
@@ -1059,56 +1039,37 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }
     }
 
-    Widget row(String name, String value, {Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(child: Text(name, style: theme.textTheme.bodyMedium)),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-
     return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: Column(
         children: [
-          row(
-            label,
-            _currency == 'IDR'
+          MetricRow(
+            label: label,
+            value: _currency == 'IDR'
                 ? formatCurrency(total)
                 : formatPrice(total, _currency),
+            caption: _currency != 'IDR' && fx > 0
+                ? l10n.txApproxIdr(formatCurrency(totalIdr))
+                : null,
           ),
-          if (_currency != 'IDR' && fx > 0)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                l10n.txApproxIdr(formatCurrency(totalIdr)),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
           if (_byTotal && _type != TxType.dividend)
             if (_priceFromTotal(asset) case final price?)
-              row(
-                isLotAsset(asset)
+              MetricRow(
+                label: isLotAsset(asset)
                     ? l10n.txPricePerShareLabel
                     : l10n.txPriceLabel,
-                _currency == 'IDR'
+                value: _currency == 'IDR'
                     ? formatCurrency(price)
                     : formatPrice(price, _currency),
               ),
           if (realized != null)
-            row(
-              l10n.txEstimatedRealizedLabel,
-              formatSignedCurrency(realized),
-              color: profitLossColorOf(context, realized),
+            MetricRow(
+              label: l10n.txEstimatedRealizedLabel,
+              value: formatSignedCurrency(realized),
+              valueColor: profitLossColorOf(context, realized),
             ),
         ],
       ),

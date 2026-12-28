@@ -55,7 +55,10 @@ class DateTimeField extends FormField<DateTime> {
                child: InputDecorator(
                  decoration: InputDecoration(
                    errorText: field.errorText,
-                   suffixIcon: const Icon(Icons.calendar_today_outlined),
+                   suffixIcon: const Icon(
+                     Icons.calendar_today_outlined,
+                     size: 20,
+                   ),
                  ),
                  child: Text(
                    formatFullDateTime(value, Localizations.localeOf(context)),

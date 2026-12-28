@@ -31,10 +31,9 @@ import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 // mengatur padding horizontalnya sendiri.
 const _portfolioPagePadding = EdgeInsets.fromLTRB(
   0,
-  AppSpacing.xl,
+  AppSpacing.sm,
   0,
-  // Ruang di bawah supaya tombol Tambah transaksi tidak menutup baris terakhir.
-  88,
+  AppSpacing.fabClearance,
 );
 
 /// Daftar holding portofolio: aset yang punya transaksi dan masih
@@ -171,7 +170,6 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
                 ],
                 if (activeAssets.isNotEmpty)
                   AppListCard(
@@ -241,9 +239,7 @@ class _SoldAssetsRow extends StatelessWidget {
                 children: [
                   Text(
                     l10n.soldAssetsLabel,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleSmall,
                   ),
                   Text(
                     l10n.soldAssetsCount(assets.length),
@@ -263,6 +259,7 @@ class _SoldAssetsRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Icon(
               Icons.chevron_right,
+              size: 20,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ],

@@ -12,6 +12,11 @@ import 'package:sararia_portfolio/features/settings/providers/locale_provider.da
 import 'package:sararia_portfolio/features/settings/providers/theme_mode_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -32,9 +37,9 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
-          SettingsSectionHeader(l10n.settingsDisplaySection),
+          SectionTitle(title: l10n.settingsDisplaySection),
           SettingsTile(
-            icon: Icons.contrast,
+            icon: const LineIcon.moon(),
             title: l10n.settingsDarkMode,
             value: _themeModeLabel(l10n, themeMode),
             onTap: () => unawaited(
@@ -43,30 +48,31 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.language,
+            icon: const LineIcon.globe(),
             title: l10n.settingsLanguageLabel,
             value: _localeLabel(l10n, locale),
             onTap: () => unawaited(_showLanguagePicker(context, ref, locale)),
           ),
-          SettingsSectionHeader(l10n.settingsDataSection),
+          const AppSectionBand(),
+          SectionTitle(title: l10n.settingsDataSection),
           SettingsTile(
-            icon: Icons.inventory_2_outlined,
+            icon: const LineIcon.archive(),
             title: l10n.settingsAssetsLabel,
             onTap: () => unawaited(context.push(RouteNames.masterAssets)),
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.history,
+            icon: const LineIcon.clock(),
             title: l10n.rebuildTitle,
             subtitle: l10n.rebuildSettingsSubtitle,
             onTap: () => unawaited(context.push(RouteNames.rebuildHistory)),
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.visibility_off_outlined,
+            icon: const LineIcon.eyeOff(),
             title: l10n.hideSmallHoldingsLabel,
             subtitle: l10n.hideSmallHoldingsSubtitle,
-            trailing: SettingsSwitch(
+            trailing: AppSwitch(
               value: hideSmall,
               onChanged: (enabled) =>
                   unawaited(hideSmallController.setEnabled(enabled: enabled)),
@@ -75,11 +81,13 @@ class SettingsPage extends ConsumerWidget {
               hideSmallController.setEnabled(enabled: !hideSmall),
             ),
           ),
-          SettingsSectionHeader(l10n.settingsBackupSection),
+          const AppSectionBand(),
+          SectionTitle(title: l10n.settingsBackupSection),
           const BackupSection(),
-          SettingsSectionHeader(l10n.settingsAppSection),
+          const AppSectionBand(),
+          SectionTitle(title: l10n.settingsAppSection),
           SettingsTile(
-            icon: Icons.info_outline,
+            icon: const LineIcon.info(),
             title: l10n.settingsAboutApp,
             onTap: () => showAboutDialog(
               context: context,
@@ -90,10 +98,6 @@ class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  void _updateThemeMode(WidgetRef ref, ThemeMode mode) {
-    unawaited(ref.read(themeModeProvider.notifier).updateThemeMode(mode));
   }
 
   String _themeModeLabel(AppLocalizations l10n, ThemeMode mode) {
@@ -110,45 +114,18 @@ class SettingsPage extends ConsumerWidget {
     ThemeMode current,
   ) async {
     final l10n = context.l10n;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      // Di atas bar navigasi bawah, bukan di dalam navigator tab.
-      useRootNavigator: true,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: RadioGroup<ThemeMode>(
-            groupValue: current,
-            onChanged: (value) {
-              if (value == null) return;
-              _updateThemeMode(ref, value);
-              Navigator.pop(sheetContext);
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeSystem),
-                  value: ThemeMode.system,
-                ),
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeLight),
-                  value: ThemeMode.light,
-                ),
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeDark),
-                  value: ThemeMode.dark,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final picked = await showOptionsSheet<ThemeMode>(
+      context,
+      title: l10n.settingsDarkMode,
+      options: [
+        for (final mode in ThemeMode.values)
+          AppSelectOption(value: mode, label: _themeModeLabel(l10n, mode)),
+      ],
+      selected: current,
     );
-  }
-
-  void _updateLocale(WidgetRef ref, Locale? value) {
-    unawaited(ref.read(localeProvider.notifier).updateLocale(value));
+    if (picked != null) {
+      await ref.read(themeModeProvider.notifier).updateThemeMode(picked);
+    }
   }
 
   String _localeLabel(AppLocalizations l10n, Locale? locale) {
@@ -165,39 +142,22 @@ class SettingsPage extends ConsumerWidget {
     Locale? current,
   ) async {
     final l10n = context.l10n;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      // Di atas bar navigasi bawah, bukan di dalam navigator tab.
-      useRootNavigator: true,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: RadioGroup<Locale?>(
-            groupValue: current,
-            onChanged: (value) {
-              _updateLocale(ref, value);
-              Navigator.pop(sheetContext);
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RadioListTile<Locale?>(
-                  title: Text(l10n.languageSystem),
-                  value: null,
-                ),
-                RadioListTile<Locale?>(
-                  title: Text(l10n.languageIndonesian),
-                  value: const Locale('id'),
-                ),
-                RadioListTile<Locale?>(
-                  title: Text(l10n.languageEnglish),
-                  value: const Locale('en'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    // Pilihan "ikuti sistem" tersimpan sebagai `null`, sedangkan `null` dari
+    // sheet berarti ditutup tanpa memilih; jadi kode bahasanya diwakili ''.
+    final picked = await showOptionsSheet<String>(
+      context,
+      title: l10n.settingsLanguageLabel,
+      options: [
+        AppSelectOption(value: '', label: l10n.languageSystem),
+        AppSelectOption(value: 'id', label: l10n.languageIndonesian),
+        AppSelectOption(value: 'en', label: l10n.languageEnglish),
+      ],
+      selected: current?.languageCode ?? '',
     );
+    if (picked != null) {
+      await ref
+          .read(localeProvider.notifier)
+          .updateLocale(picked.isEmpty ? null : Locale(picked));
+    }
   }
 }

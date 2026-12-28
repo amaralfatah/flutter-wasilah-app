@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/shared/widgets/app_sheet.dart';
 import 'package:sararia_portfolio/shared/widgets/labeled_field.dart';
 
-/// Satu pilihan di [AppSelectField].
+/// Satu pilihan di [AppSelectField] dan [showOptionsSheet].
 class AppSelectOption<T> {
   const AppSelectOption({required this.value, required this.label});
 
@@ -33,13 +33,11 @@ class AppSelectField<T> extends FormField<T> {
                .firstOrNull;
 
            Future<void> pick() async {
-             final picked = await showModalBottomSheet<T>(
-               context: context,
-               builder: (sheetContext) => _SelectSheet<T>(
-                 title: label,
-                 options: options,
-                 selected: field.value,
-               ),
+             final picked = await showOptionsSheet<T>(
+               context,
+               title: label,
+               options: options,
+               selected: field.value,
              );
              if (picked == null || picked == field.value) {
                return;
@@ -73,6 +71,22 @@ class AppSelectField<T> extends FormField<T> {
        );
 }
 
+/// Daftar pilihan di bottom sheet, satu-satunya cara memilih dari daftar di
+/// app ini (pengganti menu popup, dropdown, dan radio). `null` bila ditutup
+/// tanpa memilih.
+Future<T?> showOptionsSheet<T>(
+  BuildContext context, {
+  required String title,
+  required List<AppSelectOption<T>> options,
+  required T? selected,
+}) => showModalBottomSheet<T>(
+  context: context,
+  // Di atas bar navigasi bawah, bukan di dalam navigator tab.
+  useRootNavigator: true,
+  builder: (_) =>
+      _SelectSheet<T>(title: title, options: options, selected: selected),
+);
+
 class _SelectSheet<T> extends StatelessWidget {
   const _SelectSheet({
     required this.title,
@@ -92,19 +106,7 @@ class _SelectSheet<T> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall,
-            ),
-          ),
+          SheetTitle(title),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -123,7 +125,11 @@ class _SelectSheet<T> extends StatelessWidget {
                       ),
                     ),
                     trailing: option.value == selected
-                        ? Icon(Icons.check, color: theme.colorScheme.primary)
+                        ? Icon(
+                            Icons.check,
+                            size: 20,
+                            color: theme.colorScheme.primary,
+                          )
                         : null,
                     onTap: () => Navigator.of(context).pop(option.value),
                   ),

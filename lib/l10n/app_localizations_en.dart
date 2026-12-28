@@ -60,9 +60,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
-  String get commonClose => 'Close';
-
-  @override
   String get commonAsset => 'Asset';
 
   @override
@@ -256,7 +253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String toleranceInfoText(String lower, String upper, String tolerance) {
-    return '$lower - $upper (tolerance ±$tolerance)';
+    return '$lower – $upper (tolerance ±$tolerance)';
   }
 
   @override
@@ -481,9 +478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyYearlyLabel => 'Yearly';
 
   @override
-  String get sectionHeaderInfoTooltip => 'Info';
-
-  @override
   String get appErrorDefaultTitle => 'Data could not be loaded.';
 
   @override
@@ -545,7 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statFiftyTwoWeekLow => '52-week low';
 
   @override
-  String get editAssetButton => 'Edit Asset';
+  String get editAssetButton => 'Edit asset';
 
   @override
   String get chartRange1D => '1D';
@@ -733,6 +727,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txNoteLabel => 'Note (optional)';
 
   @override
+  String get deleteTransactionButton => 'Delete transaction';
+
+  @override
   String get txSaveButton => 'Save';
 
   @override
@@ -913,6 +910,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get currencyLabel => 'Currency';
+
+  @override
   String get displayCurrencyLabel => 'Show in';
 
   @override
@@ -962,10 +962,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assetSearchHint => 'Type a code or name, e.g. BBCA or Bitcoin';
-
-  @override
-  String get assetSearchIntro =>
-      'Search for the stock, index, ETF, or crypto you want to add.';
 
   @override
   String get assetSearchEmptyMessage =>
@@ -1342,6 +1338,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDailyLabel => 'Daily';
+
+  @override
+  String get returnRangeTitle => 'Time range';
 
   @override
   String get returnRangePastThreeYears => 'Past 3 years';

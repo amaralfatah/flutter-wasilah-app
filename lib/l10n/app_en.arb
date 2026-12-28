@@ -20,7 +20,6 @@
 
   "commonSaveChanges": "Save changes",
   "commonDelete": "Delete",
-  "commonClose": "Close",
   "commonAsset": "Asset",
   "commonCategoryLabel": "Category",
   "commonCurrentValueLabel": "Current value",
@@ -100,7 +99,7 @@
   },
   "emptyAssetsInCategoryMessage": "No assets in this category yet.",
   "reasonableRangeTitle": "Reasonable range",
-  "toleranceInfoText": "{lower} - {upper} (tolerance ±{tolerance})",
+  "toleranceInfoText": "{lower} – {upper} (tolerance ±{tolerance})",
   "@toleranceInfoText": {
     "placeholders": {
       "lower": {"type": "String"},
@@ -235,7 +234,6 @@
   "historyMonthlyLabel": "Monthly",
   "historyYearlyLabel": "Yearly",
 
-  "sectionHeaderInfoTooltip": "Info",
 
   "appErrorDefaultTitle": "Data could not be loaded.",
   "appErrorDefaultMessage": "Something went wrong while reading the data. Try again.",
@@ -260,7 +258,7 @@
   "statVolume": "Volume",
   "statFiftyTwoWeekHigh": "52-week high",
   "statFiftyTwoWeekLow": "52-week low",
-  "editAssetButton": "Edit Asset",
+  "editAssetButton": "Edit asset",
 
   "chartRange1D": "1D",
   "chartRange1W": "1W",
@@ -323,6 +321,7 @@
   "txTaxLabel": "Tax (optional)",
   "txDateLabel": "Date and time",
   "txNoteLabel": "Note (optional)",
+  "deleteTransactionButton": "Delete transaction",
   "txSaveButton": "Save",
   "txTotalPaidLabel": "Total paid",
   "txTotalReceivedLabel": "Total received",
@@ -379,6 +378,7 @@
   "restoreInProgressMessage": "A backup or restore is in progress. Please wait until it finishes.",
 
   "assetCreatedMessage": "{assetName} added",
+  "currencyLabel": "Currency",
   "displayCurrencyLabel": "Show in",
   "convertedAtTodayRateNote": "Converted at today's rate, 1 {currency} = {rate}",
   "screenshotFillButton": "Fill from screenshot",
@@ -392,7 +392,6 @@
   "assetSearchButton": "Search stocks, ETFs, or crypto",
   "assetSearchButtonHint": "The name, code, and symbol are filled in for you.",
   "assetSearchHint": "Type a code or name, e.g. BBCA or Bitcoin",
-  "assetSearchIntro": "Search for the stock, index, ETF, or crypto you want to add.",
   "assetSearchEmptyMessage": "No matching assets. Try another word, or fill in the form yourself.",
   "assetSearchFailedMessage": "Search needs an internet connection. Try again, or fill in the form yourself.",
   "screenshotQuotaMessage": "You've used up today's screenshot reads. Fill in the numbers yourself, or try again tomorrow.",
@@ -502,6 +501,7 @@
   "totalReturnTitle": "Portfolio value change",
   "totalReturnInfoNote": "The difference in your portfolio value from the previous period. Deposits and withdrawals are included, so this isn't profit or loss. Profit/loss without deposits is at the top of Home and in Cumulative return.",
   "historyDailyLabel": "Daily",
+  "returnRangeTitle": "Time range",
   "returnRangePastThreeYears": "Past 3 years",
   "returnShowAllTooltip": "Show all",
   "returnShowLessTooltip": "Show less",

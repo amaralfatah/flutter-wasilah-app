@@ -7,14 +7,18 @@ import 'package:sararia_portfolio/features/market/data/models/market_search_resu
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_row.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
+import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
 /// Halaman cari saham & kripto, meniru layar search Stockbit: kotak cari
-/// di app bar, tab per kategori, lalu daftar per bagian dengan logo,
-/// kode tebal, dan nama di satu baris. Mengembalikan [MarketSearchResult]
-/// yang dipilih lewat `Navigator.pop`, atau `null`.
+/// di app bar, tab per kategori, lalu daftar aset per bagian. Mengembalikan
+/// [MarketSearchResult] yang dipilih lewat `Navigator.pop`, atau `null`.
 class AssetSearchPage extends ConsumerStatefulWidget {
   const AssetSearchPage({super.key});
 
@@ -94,8 +98,8 @@ class _AssetSearchPageState extends ConsumerState<AssetSearchPage> {
               for (final category in _tabs)
                 Tab(
                   text: category == null
-                      ? l10n.assetSearchTabAll.toUpperCase()
-                      : category.localizedLabel(l10n).toUpperCase(),
+                      ? l10n.assetSearchTabAll
+                      : category.localizedLabel(l10n),
                 ),
             ],
           ),
@@ -190,14 +194,18 @@ class _ResultsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     if (query.isEmpty) {
-      return _Message(l10n.assetSearchIntro);
+      return AppEmptyState(
+        icon: Icons.search,
+        title: l10n.assetSearchButton,
+        message: l10n.assetSearchButtonHint,
+      );
     }
 
     final resultsValue = ref.watch(marketSearchProvider(query));
     return resultsValue.when(
       loading: () => const AppLoading(),
-      error: (_, _) => _Message(
-        l10n.assetSearchFailedMessage,
+      error: (_, _) => AppErrorView(
+        message: l10n.assetSearchFailedMessage,
         onRetry: () => ref.invalidate(marketSearchProvider(query)),
       ),
       data: (results) {
@@ -208,44 +216,26 @@ class _ResultsView extends ConsumerWidget {
         ].where((section) => section.$2.isNotEmpty).toList();
 
         if (sections.isEmpty) {
-          return _Message(l10n.assetSearchEmptyMessage);
+          return AppEmptyState(
+            icon: Icons.search_off,
+            title: l10n.assetNotFoundTitle,
+            message: l10n.assetSearchEmptyMessage,
+          );
         }
 
         return ListView(
           padding: const EdgeInsets.only(bottom: AppSpacing.xl),
           children: [
             for (final (section, items) in sections) ...[
-              _SectionHeader(section.localizedLabel(l10n)),
-              for (final item in items) _ResultRow(item),
+              if (section != sections.first.$1) const AppSectionBand(),
+              SectionTitle(title: section.localizedLabel(l10n)),
+              AppListCard(
+                children: [for (final item in items) _ResultRow(item)],
+              ),
             ],
           ],
         );
       },
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     );
   }
 }
@@ -265,84 +255,12 @@ class _ResultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
+    return AssetRow(
+      category: result.category,
+      marketSymbol: result.symbol,
+      code: _label,
+      name: result.name,
       onTap: () => Navigator.of(context).pop(result),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: colorScheme.outlineVariant, width: 0.5),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 14,
-          ),
-          child: Row(
-            children: [
-              AssetCategoryIcon(
-                category: result.category,
-                marketSymbol: result.symbol,
-                radius: 16,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Text(
-                _label,
-                style: textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  result.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.85),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message(this.message, {this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(context.l10n.appErrorRetryButtonLabel),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

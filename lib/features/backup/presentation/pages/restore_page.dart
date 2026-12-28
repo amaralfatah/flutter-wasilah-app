@@ -10,6 +10,7 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 
 final AutoDisposeFutureProvider<List<DriveBackupFile>> _backupListProvider =
     FutureProvider.autoDispose<List<DriveBackupFile>>((
@@ -58,15 +59,16 @@ class RestorePage extends ConsumerWidget {
                       );
                     }
                     return ListView.separated(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
                       itemCount: backups.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.sm),
+                      separatorBuilder: (_, _) => const Divider(),
                       itemBuilder: (context, index) {
                         final backup = backups[index];
                         return ListTile(
                           enabled: !isBusy,
-                          leading: const Icon(Icons.description_outlined),
+                          leading: const LineIcon.file(),
                           title: Text(
                             formatFullDateTime(
                               backup.createdAt,

@@ -47,13 +47,15 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
     final l10n = context.l10n;
     final targetId = widget.targetId;
     final targetsValue = ref.watch(allocationTargetProvider);
+    final title = _isEditing ? l10n.editTargetTitle : l10n.addTargetTitle;
     return targetsValue.when(
       data: (targets) {
         if (targetId != null) {
           final target = _findTarget(targets, targetId);
           if (target == null) {
-            return Scaffold(
-              body: AppErrorView(message: l10n.targetNotFoundMessage),
+            return _TargetFormScaffold(
+              title: title,
+              child: AppErrorView(message: l10n.targetNotFoundMessage),
             );
           }
 
@@ -61,7 +63,7 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
           // Kategori dikunci saat edit: id target diturunkan dari kategori,
           // dan satu kategori hanya boleh punya satu target.
           return _TargetFormScaffold(
-            title: l10n.editTargetTitle,
+            title: title,
             child: _buildForm(context, target, [target.category]),
           );
         }
@@ -74,7 +76,7 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
             .toList(growable: false);
         if (available.isEmpty) {
           return _TargetFormScaffold(
-            title: l10n.addTargetTitle,
+            title: title,
             child: AppErrorView(message: l10n.allCategoriesHaveTargetMessage),
           );
         }
@@ -82,12 +84,14 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
           _category = available.first;
         }
         return _TargetFormScaffold(
-          title: l10n.addTargetTitle,
+          title: title,
           child: _buildForm(context, null, available),
         );
       },
-      loading: () => const Scaffold(body: AppLoading()),
-      error: (error, stackTrace) => const Scaffold(body: AppErrorView()),
+      loading: () =>
+          _TargetFormScaffold(title: title, child: const AppLoading()),
+      error: (error, stackTrace) =>
+          _TargetFormScaffold(title: title, child: const AppErrorView()),
     );
   }
 
@@ -123,10 +127,7 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
             label: l10n.targetAllocationLabel,
             controller: _percentageController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            suffixIcon: const Padding(
-              padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
-              child: Center(widthFactor: 1, child: Text('%')),
-            ),
+            suffixText: '%',
             validator: _validatePercentage,
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -137,14 +138,11 @@ class _TargetFormPageState extends ConsumerState<TargetFormPage> {
           ),
           if (_isEditing && editingTarget != null) ...[
             const SizedBox(height: AppSpacing.md),
-            OutlinedButton(
+            AppDeleteButton(
+              label: l10n.deleteTargetButton,
               onPressed: submitState.isLoading
                   ? null
                   : () => _deleteTarget(editingTarget),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-              ),
-              child: Text(l10n.deleteTargetButton),
             ),
           ],
         ],

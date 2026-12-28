@@ -6,7 +6,7 @@ import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_row.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
@@ -26,7 +26,7 @@ class SoldAssetsPage extends ConsumerWidget {
         value: value,
         onRetry: () => ref.invalidate(soldPositionListProvider),
         data: (assets) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
             AppListCard(
               children: [
@@ -54,54 +54,18 @@ class SoldAssetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final realized = asset.holding.realizedPnl;
 
-    return InkWell(
+    return AssetRow(
+      category: asset.category,
+      marketSymbol: asset.marketSymbol,
+      code: asset.code,
+      name: asset.name,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            AssetCategoryIcon(
-              category: asset.category,
-              marketSymbol: asset.marketSymbol,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    asset.code,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    asset.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Text(
-              context.l10n.soldAssetSummary(formatSignedCurrency(realized)),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: profitLossColorOf(context, realized),
-              ),
-            ),
-          ],
+      trailing: Text(
+        context.l10n.soldAssetSummary(formatSignedCurrency(realized)),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: profitLossColorOf(context, realized),
         ),
       ),
     );

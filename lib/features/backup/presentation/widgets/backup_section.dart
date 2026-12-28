@@ -9,7 +9,9 @@ import 'package:sararia_portfolio/features/backup/providers/backup_controller.da
 import 'package:sararia_portfolio/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
 import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 
 class BackupSection extends ConsumerWidget {
   const BackupSection({super.key});
@@ -28,7 +30,7 @@ class BackupSection extends ConsumerWidget {
       children: [
         if (!state.isConnected)
           SettingsTile(
-            icon: Icons.cloud_outlined,
+            icon: const LineIcon.cloud(),
             title: l10n.connectGoogleButton,
             subtitle: l10n.connectGoogleMessage,
             trailing: isConnecting ? const SettingsTileProgress() : null,
@@ -36,7 +38,7 @@ class BackupSection extends ConsumerWidget {
           )
         else ...[
           SettingsTile(
-            icon: Icons.account_circle_outlined,
+            icon: const LineIcon.user(),
             // Status terhubung dipulihkan dari preferences tanpa sign-in
             // ulang, jadi email bisa kosong untuk sesi yang tersambung
             // sebelum email ikut disimpan. Baris kosong terbaca seperti bug.
@@ -48,9 +50,9 @@ class BackupSection extends ConsumerWidget {
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.sync,
+            icon: const LineIcon.refresh(),
             title: l10n.autoBackupLabel,
-            trailing: SettingsSwitch(
+            trailing: AppSwitch(
               value: state.autoBackupEnabled,
               onChanged: controller.setAutoBackupEnabled,
             ),
@@ -59,7 +61,7 @@ class BackupSection extends ConsumerWidget {
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.cloud_upload_outlined,
+            icon: const LineIcon.cloudUpload(),
             title: l10n.backupNowButton,
             subtitle: state.isRestoring
                 ? l10n.restoringMessage
@@ -78,7 +80,7 @@ class BackupSection extends ConsumerWidget {
           ),
           const SettingsDivider(),
           SettingsTile(
-            icon: Icons.cloud_download_outlined,
+            icon: const LineIcon.cloudDownload(),
             title: l10n.restoreFromBackupButton,
             onTap: state.isBusy
                 ? null

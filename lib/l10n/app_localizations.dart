@@ -200,12 +200,6 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get commonDelete;
 
-  /// Label tombol tutup generik
-  ///
-  /// In id, this message translates to:
-  /// **'Tutup'**
-  String get commonClose;
-
   /// Kata 'Aset' generik, dipakai sebagai label field/fallback nama
   ///
   /// In id, this message translates to:
@@ -311,7 +305,7 @@ abstract class AppLocalizations {
   /// Tooltip tombol edit aset
   ///
   /// In id, this message translates to:
-  /// **'Edit aset'**
+  /// **'Ubah aset'**
   String get editAssetTooltip;
 
   /// Pesan target tidak ditemukan (form)
@@ -329,7 +323,7 @@ abstract class AppLocalizations {
   /// Judul halaman edit target
   ///
   /// In id, this message translates to:
-  /// **'Edit target'**
+  /// **'Ubah target'**
   String get editTargetTitle;
 
   /// Judul halaman tambah target
@@ -461,7 +455,7 @@ abstract class AppLocalizations {
   /// Judul halaman edit aset
   ///
   /// In id, this message translates to:
-  /// **'Edit aset'**
+  /// **'Ubah aset'**
   String get editAssetTitle;
 
   /// Judul halaman tambah aset
@@ -527,7 +521,7 @@ abstract class AppLocalizations {
   /// Tooltip tombol edit target
   ///
   /// In id, this message translates to:
-  /// **'Edit target'**
+  /// **'Ubah target'**
   String get editTargetTooltip;
 
   /// Judul state target tidak ditemukan
@@ -569,7 +563,7 @@ abstract class AppLocalizations {
   /// Teks rentang toleransi alokasi
   ///
   /// In id, this message translates to:
-  /// **'{lower} - {upper} (toleransi ±{tolerance})'**
+  /// **'{lower} – {upper} (toleransi ±{tolerance})'**
   String toleranceInfoText(String lower, String upper, String tolerance);
 
   /// Penjelasan aturan 5/25 toleransi alokasi
@@ -934,12 +928,6 @@ abstract class AppLocalizations {
   /// **'Tahunan'**
   String get historyYearlyLabel;
 
-  /// Tooltip tombol info pada header seksi
-  ///
-  /// In id, this message translates to:
-  /// **'Info'**
-  String get sectionHeaderInfoTooltip;
-
   /// Judul default tampilan error generik
   ///
   /// In id, this message translates to:
@@ -1057,7 +1045,7 @@ abstract class AppLocalizations {
   /// Tombol menuju halaman edit aset
   ///
   /// In id, this message translates to:
-  /// **'Edit aset'**
+  /// **'Ubah aset'**
   String get editAssetButton;
 
   /// Label tab rentang chart 1 hari
@@ -1414,6 +1402,12 @@ abstract class AppLocalizations {
   /// **'Catatan (opsional)'**
   String get txNoteLabel;
 
+  /// Tombol hapus transaksi di form ubah
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus transaksi'**
+  String get deleteTransactionButton;
+
   /// Tombol simpan form transaksi
   ///
   /// In id, this message translates to:
@@ -1714,6 +1708,12 @@ abstract class AppLocalizations {
   /// **'{assetName} ditambahkan'**
   String assetCreatedMessage(String assetName);
 
+  /// Judul sheet pilihan mata uang
+  ///
+  /// In id, this message translates to:
+  /// **'Mata uang'**
+  String get currencyLabel;
+
   /// Label pilihan mata uang tampilan di kartu metrik detail aset
   ///
   /// In id, this message translates to:
@@ -1791,12 +1791,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ketik kode atau nama, mis. BBCA atau Bitcoin'**
   String get assetSearchHint;
-
-  /// Pencarian saham & kripto di form aset
-  ///
-  /// In id, this message translates to:
-  /// **'Cari saham, indeks, ETF, atau kripto yang ingin Anda tambahkan.'**
-  String get assetSearchIntro;
 
   /// Pencarian saham & kripto di form aset
   ///
@@ -2206,7 +2200,7 @@ abstract class AppLocalizations {
   /// **'Dividen tidak ikut dihitung pada pembanding, karena IHSG dan S&P 500 hanya mengukur harga.'**
   String get comparisonDividendNote;
 
-  /// Tooltip ikon info di judul bagian Perbandingan
+  /// Tooltip ikon info di sebelah judul bagian atau label
   ///
   /// In id, this message translates to:
   /// **'Tentang angka ini'**
@@ -2445,6 +2439,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Harian'**
   String get historyDailyLabel;
+
+  /// Judul sheet pilihan rentang tabel return
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang waktu'**
+  String get returnRangeTitle;
 
   /// Pilihan rentang tabel return
   ///

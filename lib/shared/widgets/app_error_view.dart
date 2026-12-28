@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
+import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 
+/// [AppEmptyState] untuk data yang gagal dimuat, dengan ikon merah dan tombol
+/// coba lagi.
 class AppErrorView extends StatelessWidget {
   const AppErrorView({super.key, this.title, this.message, this.onRetry});
 
@@ -14,41 +15,15 @@ class AppErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              title ?? l10n.appErrorDefaultTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              // Datanya tersimpan lokal, jadi menyuruh user memeriksa koneksi
-              // hanya mengarahkan ke penyebab yang salah.
-              message ?? l10n.appErrorDefaultMessage,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              AppPrimaryButton(
-                label: l10n.appErrorRetryButtonLabel,
-                onPressed: onRetry,
-                isFullWidth: false,
-              ),
-            ],
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.error_outline,
+      iconColor: Theme.of(context).colorScheme.error,
+      title: title ?? l10n.appErrorDefaultTitle,
+      // Datanya tersimpan lokal, jadi menyuruh user memeriksa koneksi hanya
+      // mengarahkan ke penyebab yang salah.
+      message: message ?? l10n.appErrorDefaultMessage,
+      actionLabel: l10n.appErrorRetryButtonLabel,
+      onAction: onRetry,
     );
   }
 }

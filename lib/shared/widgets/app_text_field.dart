@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/shared/widgets/labeled_field.dart';
 
 class AppTextField extends StatelessWidget {
@@ -10,6 +11,7 @@ class AppTextField extends StatelessWidget {
     this.hint,
     this.keyboardType,
     this.suffixIcon,
+    this.suffixText,
     this.validator,
     this.maxLines = 1,
     this.maxLength,
@@ -26,6 +28,9 @@ class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final TextInputType? keyboardType;
   final Widget? suffixIcon;
+
+  /// Satuan di ujung kanan field, mis. "lot" atau "%".
+  final String? suffixText;
   final String? Function(String?)? validator;
   final int maxLines;
   final int? maxLength;
@@ -38,6 +43,8 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final suffixText = this.suffixText;
     return LabeledField(
       label: label,
       child: TextFormField(
@@ -52,7 +59,20 @@ class AppTextField extends StatelessWidget {
         inputFormatters: inputFormatters,
         decoration: InputDecoration(
           hintText: hint,
-          suffixIcon: suffixIcon,
+          suffixIcon: suffixText == null
+              ? suffixIcon
+              : Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.fieldInset),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      suffixText,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
           helperText: helperText,
           prefixText: prefixText,
         ),

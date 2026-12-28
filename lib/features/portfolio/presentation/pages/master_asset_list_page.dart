@@ -12,7 +12,7 @@ import 'package:sararia_portfolio/features/market/presentation/widgets/market_sp
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
-import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
+import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_row.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
@@ -85,7 +85,7 @@ class MasterAssetListPage extends ConsumerWidget {
                       _listPadding +
                       EdgeInsets.symmetric(horizontal: sideGutter),
                   itemCount: assets.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, index) =>
                       _MasterAssetTile(assets[index]),
                 );
@@ -124,7 +124,7 @@ const _listPadding = EdgeInsets.fromLTRB(
   0,
   AppSpacing.sm,
   0,
-  AppSpacing.xxxl + (kFloatingActionButtonMargin * 3),
+  AppSpacing.fabClearance,
 );
 
 /// Baris gaya watchlist Stockbit: logo, kode + nama, sparkline intraday,
@@ -141,52 +141,18 @@ class _MasterAssetTile extends ConsumerWidget {
     final mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
     final symbol = asset.marketSymbol;
 
-    return InkWell(
+    return AssetRow(
+      category: asset.category,
+      marketSymbol: symbol,
+      code: asset.code,
+      name: asset.name,
       onTap: () => context.push('${RouteNames.masterAssets}/${asset.id}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            AssetCategoryIcon(
-              category: asset.category,
-              marketSymbol: symbol,
-              radius: 22,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    asset.code,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    asset.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(color: mutedColor),
-                  ),
-                ],
-              ),
-            ),
-            if (symbol == null)
-              Text(
-                asset.category.localizedLabel(context.l10n),
-                style: textTheme.bodySmall?.copyWith(color: mutedColor),
-              )
-            else
-              _MarketColumns(symbol: symbol),
-          ],
-        ),
-      ),
+      trailing: symbol == null
+          ? Text(
+              asset.category.localizedLabel(context.l10n),
+              style: textTheme.bodySmall?.copyWith(color: mutedColor),
+            )
+          : _MarketColumns(symbol: symbol),
     );
   }
 }
@@ -252,9 +218,7 @@ class _MarketColumns extends ConsumerWidget {
                           isIdr
                               ? formatNumber(quote.price)
                               : formatPrice(quote.price, quote.currency),
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: textTheme.titleSmall,
                         ),
                       ),
                       FittedBox(

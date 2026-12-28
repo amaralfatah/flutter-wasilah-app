@@ -122,7 +122,6 @@ class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
         const AppSectionBand(),
         SectionTitle(
           title: l10n.comparisonSectionTitle,
-          infoTooltip: l10n.comparisonInfoTooltip,
           notes: [
             l10n.comparisonMethodNote,
             l10n.comparisonDividendNote,
@@ -178,7 +177,7 @@ class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           child: PeriodTabs<PortfolioChartRange>(
             options: PortfolioChartRange.values,
             selected: range,

@@ -5,6 +5,8 @@ import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 abstract final class AppTheme {
   static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) =>
       OutlineInputBorder(
+        // Tanpa jarak tambahan bawaan, supaya isi field sejajar labelnya.
+        gapPadding: 0,
         borderRadius: const BorderRadius.all(Radius.circular(8)),
         borderSide: BorderSide(color: color, width: width),
       );
@@ -111,15 +113,15 @@ abstract final class AppTheme {
           color: colorScheme.onSurface,
         ),
       ),
-      // Tab teks kapital rata penuh dengan garis bawah hijau (STOCKS /
-      // ORDER / HISTORY, PORTFOLIO / TRADE).
+      // Tab teks dengan garis bawah hijau, setebal PeriodTabs dan tab jenis
+      // transaksi.
       tabBarTheme: TabBarThemeData(
         labelColor: colorScheme.primary,
         unselectedLabelColor: colorScheme.onSurfaceVariant,
         indicatorColor: colorScheme.primary,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(color: colorScheme.primary, width: 3),
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
         dividerColor: colorScheme.outlineVariant,
         dividerHeight: 1,
@@ -182,14 +184,16 @@ abstract final class AppTheme {
           base: null,
         ).labelSmall?.copyWith(color: colorScheme.primary),
       ),
-      // Kartu Stockbit: bergaris tipis abu, latar sama dengan halaman.
+      // Kartu Stockbit: bergaris tipis abu, latar sama dengan halaman. Garis
+      // wadah (kartu, field, kotak legenda) memakai outlineVariant; outline
+      // hanya untuk yang bisa ditekan (tombol, chip).
       cardTheme: CardThemeData(
         elevation: 0,
         color: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: _compactShape.copyWith(
-          side: BorderSide(color: colorScheme.outline, width: 0.6),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -294,11 +298,6 @@ abstract final class AppTheme {
         thickness: 0,
         color: colorScheme.outlineVariant,
       ),
-      listTileTheme: const ListTileThemeData(
-        dense: true,
-        minTileHeight: kMinInteractiveDimension,
-        minVerticalPadding: 8,
-      ),
       // Tombol memakai density standar supaya area sentuhnya tetap 48 dp
       // (density compact memotongnya jadi 40); tampilan tetap rapat lewat
       // minimumSize dan padding.
@@ -338,16 +337,19 @@ abstract final class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(visualDensity: VisualDensity.standard),
       ),
-      segmentedButtonTheme: const SegmentedButtonThemeData(
-        style: ButtonStyle(
-          visualDensity: VisualDensity.standard,
-          shape: WidgetStatePropertyAll(_compactShape),
-        ),
-      ),
     );
 
+    final textTheme = _tabularFigures(_compactTextTheme(base: base.textTheme));
     return base.copyWith(
-      textTheme: _tabularFigures(_compactTextTheme(base: base.textTheme)),
+      textTheme: textTheme,
+      listTileTheme: ListTileThemeData(
+        minTileHeight: kMinInteractiveDimension,
+        minVerticalPadding: 8,
+        titleTextStyle: textTheme.bodyLarge,
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 
@@ -355,6 +357,11 @@ abstract final class AppTheme {
   /// Hierarki tipografi dipangkas ala Stockbit: kode/nominal harus terbaca
   /// cepat tanpa memakan tinggi baris—lihat token size di app_theme.dart
   /// bila perlu menambah level baru.
+  ///
+  /// Peran tiap level, sama di semua halaman: headlineMedium angka utama,
+  /// titleMedium nama di kepala halaman dan judul sheet, titleSmall judul
+  /// bagian dan nama di baris daftar, bodyLarge isian dan baris menu,
+  /// bodyMedium isi, bodySmall keterangan.
   static TextTheme _compactTextTheme({required TextTheme? base}) {
     final theme = base ?? Typography.material2021().black;
     // Stockbit: huruf rapat (tanpa letter spacing M3 0,25–0,5), ukuran
@@ -376,7 +383,7 @@ abstract final class AppTheme {
       headlineSmall: tight(theme.headlineSmall, 20, 26, FontWeight.w700),
       titleLarge: tight(theme.titleLarge, 16, 22, FontWeight.w600),
       titleMedium: tight(theme.titleMedium, 14, 20, FontWeight.w600),
-      titleSmall: tight(theme.titleSmall, 13, 18, FontWeight.w500),
+      titleSmall: tight(theme.titleSmall, 13, 18, FontWeight.w600),
       bodyLarge: tight(theme.bodyLarge, 14, 20, FontWeight.w400),
       bodyMedium: tight(theme.bodyMedium, 12, 18, FontWeight.w400),
       bodySmall: tight(theme.bodySmall, 12, 16, FontWeight.w400),

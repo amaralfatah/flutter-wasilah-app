@@ -16,6 +16,7 @@ import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/change_line.dart';
 import 'package:sararia_portfolio/shared/widgets/line_chart/line_chart_base.dart';
 import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 
@@ -88,31 +89,28 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
               children: [
                 Text(
                   l10n.homeValueTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.textTheme.titleSmall,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs),
                 BalanceVisibilityTap(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: BalanceText(
                       hide ? maskedBalance : formatCurrency(shown),
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.headlineMedium,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 if (change != null)
-                  _ChangeRow(
-                    change: change,
+                  ChangeLine(
+                    text: _changeText(change),
+                    color: profitLossColorOf(context, change.amount),
                     label: changeLabel,
                   )
                 else
-                  // Barisnya tetap ada (setinggi _ChangeRow) selagi rentang
+                  // Barisnya tetap ada (setinggi ChangeLine) selagi rentang
                   // dimuat, supaya isi di bawahnya tidak bergeser.
                   Text(
                     changeLabel,
@@ -135,7 +133,7 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: PeriodTabs<PortfolioChartRange>(
               options: PortfolioChartRange.values,
               selected: _range,
@@ -326,57 +324,17 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
       '${hide ? l10n.hiddenBalanceSemantic : formatCurrency(total)}.',
     );
     if (change != null) {
-      final percent = change.percent;
-      buffer.write(
-        ' $changeLabel '
-        '${formatSignedCurrency(change.amount)}'
-        '${percent == null ? '' : ' (${formatSignedPercentage(percent)})'}.',
-      );
+      buffer.write(' $changeLabel ${_changeText(change)}.');
     }
     return buffer.toString();
   }
-}
 
-/// "+Rp1.230.000 (+0,99%)  1 bulan terakhir", berwarna sesuai arah.
-class _ChangeRow extends StatelessWidget {
-  const _ChangeRow({
-    required this.change,
-    required this.label,
-  });
-
-  final _Change change;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = profitLossColorOf(context, change.amount);
+  /// "+Rp1.230.000 (+0,99%)"
+  static String _changeText(_Change change) {
     final percent = change.percent;
-    final amountText = formatSignedCurrency(change.amount);
-    final text = percent == null
-        ? amountText
-        : '$amountText (${formatSignedPercentage(percent)})';
-
-    // Wrap, bukan Row + ellipsis: angka tidak boleh terpotong. Bila tidak
-    // muat satu baris, label periode turun ke baris berikutnya.
-    return Wrap(
-      spacing: AppSpacing.sm,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(
-          text,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
+    final amount = formatSignedCurrency(change.amount);
+    return percent == null
+        ? amount
+        : '$amount (${formatSignedPercentage(percent)})';
   }
 }

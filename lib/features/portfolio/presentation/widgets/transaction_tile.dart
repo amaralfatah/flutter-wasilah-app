@@ -13,6 +13,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/transact
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 
 /// Nama jenis transaksi; kas memakai Setor/Tarik.
 String transactionTypeLabel(
@@ -100,7 +101,7 @@ class _TxColumns extends StatelessWidget {
   Widget build(BuildContext context) {
     final widths = this.widths;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: Row(
         children: [
           for (final (index, cell) in cells.indexed) ...[
@@ -147,7 +148,7 @@ List<double>? _columnWidths(
   final total = natural.fold<double>(0, (sum, w) => sum + w);
   // Sedikit cadangan supaya pembulatan tidak membuat Row meluap.
   final available =
-      maxWidth - AppSpacing.lg * 2 - AppSpacing.sm * (columns - 1) - 1;
+      maxWidth - AppSpacing.page * 2 - AppSpacing.sm * (columns - 1) - 1;
   if (total <= 0 || available <= 0) {
     return null;
   }
@@ -155,15 +156,18 @@ List<double>? _columnWidths(
   return [for (final w in natural) w * factor];
 }
 
-/// Teks satu sel: mengecil hanya bila tak muat di kolomnya.
-Widget _cellText(String text, TextStyle? style) => Align(
-  alignment: Alignment.centerLeft,
-  child: FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
-    child: Text(text, maxLines: 1, style: style),
-  ),
-);
+/// Teks satu sel, angka rata kanan: mengecil hanya bila tak muat di kolomnya.
+Widget _cellText(String text, TextStyle? style, {bool number = false}) {
+  final alignment = number ? Alignment.centerRight : Alignment.centerLeft;
+  return Align(
+    alignment: alignment,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: Text(text, maxLines: 1, style: style),
+    ),
+  );
+}
 
 /// Uang yang keluar (beli) atau masuk (jual, dividen) dalam mata uang
 /// harga, sudah termasuk biaya.
@@ -198,7 +202,7 @@ List<String> _rowTexts(
   final hasPrice = _hasPrice(tx, asset);
   final typeName = transactionTypeLabel(context.l10n, tx.type, isCash: isCash);
   return [
-    '${typeName.toUpperCase()} ${asset.code}',
+    '$typeName ${asset.code}',
     formatShortDate(tx.occurredAt, Localizations.localeOf(context)),
     if (!hasPrice) '-' else formatQuantity(tx.quantity),
     if (!hasPrice)
@@ -277,30 +281,19 @@ class TransactionTile extends StatelessWidget {
             if (hasPrice) '${l10n.txSemanticsPrice} $priceText',
             '${l10n.txSemanticsTotal} $totalText',
           ].join(', '),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: _TxColumns(
-                  widths: columnWidths,
-                  cells: [
-                    _cellText(
-                      actionText,
-                      bodyStyle?.copyWith(color: typeColor),
-                    ),
-                    _cellText(dateText, bodyStyle),
-                    _cellText(quantityText, bodyStyle),
-                    _cellText(priceText, bodyStyle),
-                    _cellText(totalText, bodyStyle),
-                  ],
-                ),
-              ),
+            child: _TxColumns(
+              widths: columnWidths,
+              cells: [
+                _cellText(actionText, bodyStyle?.copyWith(color: typeColor)),
+                _cellText(dateText, bodyStyle),
+                _cellText(quantityText, bodyStyle, number: true),
+                _cellText(priceText, bodyStyle, number: true),
+                _cellText(totalText, bodyStyle, number: true),
+              ],
             ),
           ),
         ),
@@ -327,21 +320,18 @@ class TransactionHistory extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurface,
+    final headerStyle = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
     final sorted = [...transactions]
       ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     final showRupiah = _mixesCurrencies(sorted);
     final headers = [
-      for (final title in [
-        l10n.txTableActionHeader,
-        l10n.txTableDateHeader,
-        l10n.txTableQuantityHeader,
-        l10n.txTablePriceHeader,
-        l10n.txTableTotalHeader,
-      ])
-        title.toUpperCase(),
+      l10n.txTableActionHeader,
+      l10n.txTableDateHeader,
+      l10n.txTableQuantityHeader,
+      l10n.txTablePriceHeader,
+      l10n.txTableTotalHeader,
     ];
 
     return LayoutBuilder(
@@ -353,11 +343,10 @@ class TransactionHistory extends StatelessWidget {
             for (final tx in sorted)
               _rowTexts(context, tx, asset, showRupiah: showRupiah),
           ],
-          style,
+          headerStyle,
           constraints.maxWidth,
         );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return AppListCard(
           children: [
             // Tiap baris sudah membacakan isinya sendiri ke pembaca layar.
             ExcludeSemantics(
@@ -365,11 +354,13 @@ class TransactionHistory extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: _TxColumns(
                   widths: widths,
-                  cells: [for (final h in headers) _cellText(h, style)],
+                  cells: [
+                    for (final (index, title) in headers.indexed)
+                      _cellText(title, headerStyle, number: index >= 2),
+                  ],
                 ),
               ),
             ),
-            const Divider(),
             for (final tx in sorted)
               TransactionTile(
                 tx: tx,

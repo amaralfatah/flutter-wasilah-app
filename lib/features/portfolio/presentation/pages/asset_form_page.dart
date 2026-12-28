@@ -61,8 +61,9 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
       return assetValue.when(
         data: (asset) {
           if (asset == null) {
-            return Scaffold(
-              body: AppErrorView(message: l10n.assetNotFoundFormMessage),
+            return _AssetFormScaffold(
+              title: l10n.editAssetTitle,
+              child: AppErrorView(message: l10n.assetNotFoundFormMessage),
             );
           }
 
@@ -72,8 +73,14 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
             child: _buildForm(context, asset),
           );
         },
-        loading: () => const Scaffold(body: AppLoading()),
-        error: (error, stackTrace) => const Scaffold(body: AppErrorView()),
+        loading: () => _AssetFormScaffold(
+          title: l10n.editAssetTitle,
+          child: const AppLoading(),
+        ),
+        error: (error, stackTrace) => _AssetFormScaffold(
+          title: l10n.editAssetTitle,
+          child: const AppErrorView(),
+        ),
       );
     }
 
@@ -160,14 +167,11 @@ class _AssetFormPageState extends ConsumerState<AssetFormPage> {
           ),
           if (_isEditing && editingAsset != null) ...[
             const SizedBox(height: AppSpacing.md),
-            OutlinedButton(
+            AppDeleteButton(
+              label: l10n.deleteAssetButton,
               onPressed: submitState.isLoading
                   ? null
                   : () => _deleteAsset(editingAsset),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-              ),
-              child: Text(l10n.deleteAssetButton),
             ),
           ],
         ],

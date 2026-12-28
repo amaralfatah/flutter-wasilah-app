@@ -13,6 +13,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/widgets/curren
 import 'package:sararia_portfolio/features/portfolio/providers/display_currency_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
+import 'package:sararia_portfolio/shared/widgets/metric_row.dart';
 
 /// Kartu metrik holding ala "Portfolio Detail" Stockbit: baris label di
 /// kiri dan angka di kanan tanpa garis pemisah — unit, harga rata-rata,
@@ -107,6 +108,7 @@ class HoldingMetricsList extends ConsumerWidget {
         vertical: AppSpacing.sm,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (display != null)
             _CurrencyToggle(
@@ -116,12 +118,12 @@ class HoldingMetricsList extends ConsumerWidget {
                   .select(currency),
             ),
           if (position.quantity case final quantity? when !isSold)
-            _MetricRow(
+            MetricRow(
               label: l10n.quantityLabel,
               value: formatQuantity(quantity),
             ),
           if (position.avgBuyPrice case final avgBuyPrice? when !isSold)
-            _MetricRow(
+            MetricRow(
               label: l10n.avgBuyPriceLabel,
               value: switch (convertPrice(avgBuyPrice, storedCurrency)) {
                 final converted? => formatAvgPrice(converted, display!),
@@ -129,7 +131,7 @@ class HoldingMetricsList extends ConsumerWidget {
               },
             ),
           if (quote != null)
-            _MetricRow(
+            MetricRow(
               label: l10n.assetTableCurrentPriceHeader,
               value: switch (convertPrice(quote.price, quoteCurrency)) {
                 final converted? => formatPrice(converted, display!),
@@ -146,14 +148,14 @@ class HoldingMetricsList extends ConsumerWidget {
           // Kas tak untung/rugi (modal = nilai), jadi modal & untung/rugi
           // hanya mengulang nilai.
           if (totalCost != null && !isCash && !isSold)
-            _MetricRow(
+            MetricRow(
               label: l10n.totalCostLabel,
               value: usdCost == null
                   ? money(totalCost)
                   : formatPrice(usdCost, 'USD'),
             ),
           if (!isSold)
-            _MetricRow(
+            MetricRow(
               label: l10n.commonCurrentValueLabel,
               value: money(position.currentValue),
             ),
@@ -161,7 +163,7 @@ class HoldingMetricsList extends ConsumerWidget {
               totalCost != null &&
               !isCash &&
               !isSold) ...[
-            _MetricRow(
+            MetricRow(
               label: profitLossLabel(context, shownPnl!),
               value: usdPnl == null
                   ? money(profitLoss, signed: true)
@@ -169,25 +171,25 @@ class HoldingMetricsList extends ConsumerWidget {
               valueColor: shownColor,
             ),
             if (shownPercent case final percentage?)
-              _MetricRow(
+              MetricRow(
                 label: l10n.commonReturnLabel,
                 value: formatSignedPercentage(percentage),
                 valueColor: shownColor,
               ),
           ],
           if (realized != 0)
-            _MetricRow(
+            MetricRow(
               label: l10n.realizedPnlLabel,
               value: money(realized, signed: true),
               valueColor: profitLossColorOf(context, realized),
             ),
           if (dividends != 0)
-            _MetricRow(
+            MetricRow(
               label: l10n.dividendsReceivedLabel,
               value: money(dividends, signed: true),
               valueColor: profitLossColorOf(context, dividends),
             ),
-          _MetricRow(
+          MetricRow(
             label: l10n.lastUpdatedLabel,
             value: formatShortDate(
               position.marketPriceAt ?? position.lastUpdatedAt,
@@ -240,39 +242,6 @@ class _CurrencyToggle extends StatelessWidget {
               onSelected: (_) => onChanged(currency),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final valueWidget = Text(
-      value,
-      textAlign: TextAlign.end,
-      style: textTheme.bodyMedium?.copyWith(color: valueColor),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: textTheme.bodyMedium)),
-          const SizedBox(width: AppSpacing.md),
-          valueWidget,
         ],
       ),
     );

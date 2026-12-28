@@ -57,10 +57,7 @@ class TargetAllocationItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AssetCategoryIcon(
-                category: item.category,
-                radius: 18,
-              ),
+              AssetCategoryIcon(category: item.category),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -74,9 +71,7 @@ class TargetAllocationItem extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   category,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: textTheme.titleSmall,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -94,9 +89,7 @@ class TargetAllocationItem extends StatelessWidget {
                         const SizedBox(width: AppSpacing.sm),
                         Text(
                           formatPercentage(item.actualPercentage),
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: textTheme.titleSmall,
                         ),
                       ],
                     ),

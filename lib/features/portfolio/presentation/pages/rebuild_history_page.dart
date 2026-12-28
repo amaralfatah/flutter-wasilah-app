@@ -23,6 +23,7 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
 import 'package:sararia_portfolio/shared/widgets/confirm_dialog.dart';
 
 final Provider<SnapshotRebuildService> snapshotRebuildServiceProvider =
@@ -106,7 +107,7 @@ class _RebuildHistoryPageState extends ConsumerState<RebuildHistoryPage> {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         l10n.rebuildProblemsHeader,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       for (final c in problems) ...[
@@ -121,7 +122,10 @@ class _RebuildHistoryPageState extends ConsumerState<RebuildHistoryPage> {
                 SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.page,
+                      vertical: AppSpacing.sm,
+                    ),
                     child: AppPrimaryButton(
                       label: l10n.rebuildApply(chosen.length),
                       isLoading: _applying,
@@ -191,7 +195,6 @@ class _ReadyCard extends StatelessWidget {
     final isCash =
         candidate.asset.category == AssetCategory.cash && !plan.becomesFund;
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -203,7 +206,7 @@ class _ReadyCard extends StatelessWidget {
                   children: [
                     Text(
                       candidate.asset.code,
-                      style: theme.textTheme.titleMedium,
+                      style: theme.textTheme.titleSmall,
                     ),
                     Text(
                       l10n.rebuildTxCount(
@@ -215,7 +218,7 @@ class _ReadyCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch(value: selected, onChanged: onChanged),
+              AppSwitch(value: selected, onChanged: onChanged),
             ],
           ),
           if (plan.becomesFund) ...[
@@ -268,11 +271,10 @@ class _ProblemCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(candidate.asset.code, style: theme.textTheme.titleMedium),
+          Text(candidate.asset.code, style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           Text(
             _problemText(l10n, candidate.plan.problem!),

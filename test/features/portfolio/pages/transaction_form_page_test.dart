@@ -300,6 +300,28 @@ void main() {
     );
   });
 
+  testWidgets('mata uang dipilih dari sheet dan memunculkan kurs', (
+    tester,
+  ) async {
+    final (router, _) = await _pump(tester);
+    await _open(
+      tester,
+      router,
+      RouteNames.transactionNewPath(assetId: 'btc', type: 'buy'),
+    );
+    expect(find.text('Kurs ke rupiah'), findsNothing);
+
+    await tester.tap(find.text('IDR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mata uang'), findsOneWidget);
+    await tester.tap(find.text('USD'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mata uang'), findsNothing);
+    expect(find.text('USD'), findsOneWidget);
+    expect(find.text('Kurs ke rupiah'), findsOneWidget);
+  });
+
   testWidgets('edit mode is prefilled and can delete', (tester) async {
     final (router, repository) = await _pump(
       tester,
@@ -312,7 +334,7 @@ void main() {
     expect(tester.widget<TextFormField>(_field(1)).controller!.text, '150.000');
     expect(find.text('dari Tokocrypto'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Hapus'));
+    await tester.tap(find.text('Hapus transaksi'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
     await tester.pumpAndSettle();
@@ -330,7 +352,7 @@ void main() {
     await _open(tester, router, RouteNames.transactionEditPath('b1'));
 
     await tester.enterText(_field(0), '3');
-    await tester.tap(find.text('Simpan'));
+    await tester.tap(find.text('Simpan perubahan'));
     await tester.pumpAndSettle();
 
     expect(repository.txs.single.id, 'b1');

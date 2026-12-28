@@ -85,7 +85,7 @@ void main() {
     expect(find.text('19.250.000'), findsOneWidget);
     // Kepala halaman: nilai aktual besar dan selisihnya dari target.
     expect(find.text('Rp18.200.000'), findsOneWidget);
-    expect(find.textContaining('-1.050.000'), findsOneWidget);
+    expect(find.textContaining('-Rp1.050.000'), findsOneWidget);
     expect(find.text('Perlu ditambah'), findsOneWidget);
   });
 

@@ -18,6 +18,7 @@ import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
@@ -25,9 +26,9 @@ import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 // (chart, empty state) mengatur padding horizontalnya sendiri.
 const _targetPagePadding = EdgeInsets.fromLTRB(
   0,
-  AppSpacing.xl,
+  AppSpacing.lg,
   0,
-  AppSpacing.xxxl + (kFloatingActionButtonMargin * 3),
+  AppSpacing.fabClearance,
 );
 
 class TargetPage extends ConsumerWidget {
@@ -90,7 +91,7 @@ class TargetPage extends ConsumerWidget {
             onRefresh: () => ref.refresh(targetAllocationItemsProvider.future),
             padding: _targetPagePadding,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -101,13 +102,14 @@ class TargetPage extends ConsumerWidget {
                       // Urutan: diagram alokasi, ringkasan rebalancing,
                       // lalu daftar di bawah.
                       CategoryDonutChart(items: items),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: AppSpacing.lg),
                       _RebalanceSummaryCard(items: items),
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                AppSectionBand(label: l10n.targetAllocationListTitle),
+                const SizedBox(height: AppSpacing.lg),
+                const AppSectionBand(),
+                SectionTitle(title: l10n.targetAllocationListTitle),
                 AppListCard(
                   children: [
                     for (final item in items)
@@ -149,10 +151,6 @@ class _RebalanceSummaryCard extends StatelessWidget {
         .fold<double>(0, (sum, item) => sum + item.differenceValue);
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xl,
-      ),
       child: Row(
         children: [
           Expanded(

@@ -22,6 +22,9 @@ class AssetCategoryIcon extends ConsumerWidget {
     this.radius = 20,
   });
 
+  /// Ukuran di kepala halaman detail; baris daftar memakai bawaannya.
+  static const double headerRadius = 24;
+
   final AssetCategory category;
 
   /// Simbol Yahoo Finance aset (mis. `BMRI.JK`, `BTC-USD`); dipakai mencari

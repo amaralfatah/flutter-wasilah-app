@@ -2,19 +2,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
+import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 // Ukuran cincin Stockbit, diukur dari layar aslinya (496 px dan 24 px pada
 // kerapatan 3,25).
 const _diameter = 152.0;
 const _strokeWidth = 7.5;
 
-/// Cincin tipis ala "Portfolio Allocation" Stockbit dengan isi di tengahnya.
+/// Cincin tipis ala "Portfolio Allocation" Stockbit dengan total dan jumlah
+/// irisannya di tengah.
 class DonutChart extends StatelessWidget {
   const DonutChart({
     required this.values,
     required this.colors,
     required this.semanticsLabel,
-    required this.child,
+    required this.total,
+    required this.caption,
     super.key,
   });
 
@@ -23,11 +26,15 @@ class DonutChart extends StatelessWidget {
   final List<Color> colors;
   final String semanticsLabel;
 
-  /// Isi lubang cincin.
-  final Widget child;
+  /// Total di lubang cincin, sudah disamarkan bila saldo disembunyikan.
+  final String total;
+
+  /// Keterangan di bawah [total], mis. "7 aset".
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
       child: Semantics(
         label: semanticsLabel,
@@ -38,13 +45,28 @@ class DonutChart extends StatelessWidget {
             painter: _DonutPainter(
               values: values,
               colors: colors,
-              trackColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+              trackColor: theme.colorScheme.surfaceContainerHighest,
             ),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [child],
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: BalanceText(
+                      total,
+                      maxLines: 1,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  Text(
+                    caption,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

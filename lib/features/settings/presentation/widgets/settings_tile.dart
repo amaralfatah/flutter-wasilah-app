@@ -1,26 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
-import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
-
-class SettingsSectionHeader extends StatelessWidget {
-  const SettingsSectionHeader(this.label, {super.key});
-
-  final String label;
-
-  // Pita judul grup ala Stockbit ("Trending"): latar sedikit lebih terang,
-  // label tebal, selebar layar.
-  @override
-  Widget build(BuildContext context) => AppSectionBand(label: label);
-}
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 
 const double _iconSize = 22;
 
 /// Jarak kiri teks judul: padding baris + ikon + jarak ikon-teks. Dipakai
 /// juga sebagai indent [SettingsDivider] supaya garisnya sejajar teks.
 const double _textInset = AppSpacing.lg + _iconSize + AppSpacing.lg;
-
-/// Lebar switch ringkas di area kanan baris.
-const double _switchWidth = 40;
 
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
@@ -34,7 +20,7 @@ class SettingsTile extends StatelessWidget {
     this.color,
   });
 
-  final IconData icon;
+  final LineIcon icon;
   final String title;
 
   /// Teks kecil di bawah judul.
@@ -69,7 +55,13 @@ class SettingsTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, size: _iconSize, color: color ?? mutedColor),
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: _iconSize,
+                    color: color ?? mutedColor,
+                  ),
+                  child: icon,
+                ),
                 const SizedBox(width: AppSpacing.lg),
                 Expanded(
                   child: Column(
@@ -79,7 +71,7 @@ class SettingsTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: theme.textTheme.bodyLarge?.copyWith(
                           color: color,
                         ),
                       ),
@@ -124,35 +116,6 @@ class SettingsDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Divider(indent: _textInset);
-  }
-}
-
-/// Switch ringkas untuk baris pengaturan: lebih kecil dari Switch bawaan
-/// dan pas di area kanan baris, sejajar dengan chevron.
-class SettingsSwitch extends StatelessWidget {
-  const SettingsSwitch({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: _switchWidth,
-      height: 24,
-      child: FittedBox(
-        alignment: Alignment.centerRight,
-        child: Switch(
-          value: value,
-          onChanged: onChanged,
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-      ),
-    );
   }
 }
 

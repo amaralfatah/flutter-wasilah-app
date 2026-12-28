@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
@@ -9,6 +11,8 @@ import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dar
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
+import 'package:sararia_portfolio/shared/widgets/app_select_field.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
 import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
@@ -90,6 +94,26 @@ class _TotalReturnSectionState extends ConsumerState<TotalReturnSection> {
   final Map<ReturnPeriod, ReturnRange> _range = {};
   bool _expanded = false;
 
+  Future<void> _pickRange(List<ReturnRange> ranges, ReturnRange current) async {
+    final l10n = context.l10n;
+    final picked = await showOptionsSheet<ReturnRange>(
+      context,
+      title: l10n.returnRangeTitle,
+      options: [
+        for (final option in ranges)
+          AppSelectOption(value: option, label: option.label(l10n)),
+      ],
+      selected: current,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _range[_by] = picked;
+      _expanded = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -113,7 +137,6 @@ class _TotalReturnSectionState extends ConsumerState<TotalReturnSection> {
       children: [
         SectionTitle(
           title: l10n.totalReturnTitle,
-          infoTooltip: l10n.comparisonInfoTooltip,
           notes: [l10n.totalReturnInfoNote],
         ),
         Padding(
@@ -132,38 +155,12 @@ class _TotalReturnSectionState extends ConsumerState<TotalReturnSection> {
                 ],
               ),
               if (range != null)
-                PopupMenuButton<ReturnRange>(
-                  initialValue: range,
-                  onSelected: (picked) => setState(() {
-                    _range[_by] = picked;
-                    _expanded = false;
-                  }),
-                  itemBuilder: (_) => [
-                    for (final option in ranges)
-                      PopupMenuItem(
-                        value: option,
-                        child: Text(option.label(l10n)),
-                      ),
-                  ],
-                  child: SizedBox(
-                    height: kMinInteractiveDimension,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          range.label(l10n),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Icon(
-                          Icons.keyboard_arrow_down,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ],
-                    ),
-                  ),
+                TextButton.icon(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.keyboard_arrow_down, size: 20),
+                  label: Text(range.label(l10n)),
+                  onPressed: () => unawaited(_pickRange(ranges, range)),
                 ),
             ],
           ),
@@ -183,7 +180,6 @@ class _TotalReturnSectionState extends ConsumerState<TotalReturnSection> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(
                   l10n.returnsEmptyMessage,
-                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -197,9 +193,12 @@ class _TotalReturnSectionState extends ConsumerState<TotalReturnSection> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _ReturnsHeader(),
-                const Divider(),
-                for (final row in shown) _ReturnsRow(row: row, by: _by),
+                AppListCard(
+                  children: [
+                    const _ReturnsHeader(),
+                    for (final row in shown) _ReturnsRow(row: row, by: _by),
+                  ],
+                ),
                 if (collapsible)
                   IconButton(
                     visualDensity: VisualDensity.standard,
@@ -267,7 +266,7 @@ class _ReturnsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall?.copyWith(
+    final style = theme.textTheme.labelMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     return ExcludeSemantics(

@@ -16,6 +16,9 @@ import 'package:sararia_portfolio/features/share/presentation/widgets/performanc
 import 'package:sararia_portfolio/features/share/presentation/widgets/share_donut_card.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
+import 'package:sararia_portfolio/shared/widgets/app_sheet.dart';
+import 'package:sararia_portfolio/shared/widgets/app_switch.dart';
+import 'package:sararia_portfolio/shared/widgets/line_icon.dart';
 
 /// Membuka bottom sheet preview kartu share untuk portofolio (Performa,
 /// Alokasi per Kategori, Alokasi per Aset).
@@ -212,37 +215,19 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.shareSheetTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-            ),
+            SheetTitle(l10n.shareSheetTitle),
             if (isPortfolioLevel) ...[
-              const SizedBox(height: AppSpacing.md),
-              SegmentedButton<ShareCardKind>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: ShareCardKind.performance,
-                    label: Text(l10n.shareTabPerformance),
-                  ),
-                  ButtonSegment(
-                    value: ShareCardKind.allocationByCategory,
-                    label: Text(l10n.shareTabByCategory),
-                  ),
-                  ButtonSegment(
-                    value: ShareCardKind.allocationByAsset,
-                    label: Text(l10n.shareTabByAsset),
-                  ),
-                ],
-                selected: {_kind},
-                onSelectionChanged: (selection) {
-                  unawaited(HapticFeedback.selectionClick());
-                  setState(() => _kind = selection.first);
+              _choices(
+                options: {
+                  ShareCardKind.performance: l10n.shareTabPerformance,
+                  ShareCardKind.allocationByCategory: l10n.shareTabByCategory,
+                  ShareCardKind.allocationByAsset: l10n.shareTabByAsset,
                 },
+                selected: _kind,
+                onSelected: (kind) => _kind = kind,
               ),
+              const SizedBox(height: AppSpacing.md),
             ],
-            const SizedBox(height: AppSpacing.lg),
             Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -255,40 +240,25 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            SegmentedButton<ShareCardSize>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: ShareCardSize.small,
-                  label: Text(l10n.shareSizeSmall),
-                ),
-                ButtonSegment(
-                  value: ShareCardSize.large,
-                  label: Text(l10n.shareSizeLarge),
-                ),
-              ],
-              selected: {_size},
-              onSelectionChanged: (selection) {
-                unawaited(HapticFeedback.selectionClick());
-                setState(() => _size = selection.first);
+            const SizedBox(height: AppSpacing.md),
+            _choices(
+              options: {
+                ShareCardSize.small: l10n.shareSizeSmall,
+                ShareCardSize.large: l10n.shareSizeLarge,
               },
+              selected: _size,
+              onSelected: (size) => _size = size,
             ),
-            if (showNominalSwitch) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  l10n.shareShowNominalLabel,
-                  style: theme.textTheme.bodyMedium,
-                ),
+            if (showNominalSwitch)
+              AppSwitchTile(
+                title: l10n.shareShowNominalLabel,
                 value: _showNominal,
                 onChanged: (value) {
                   unawaited(HapticFeedback.selectionClick());
                   setState(() => _showNominal = value);
                 },
-              ),
-            ] else
+              )
+            else
               const SizedBox(height: AppSpacing.md),
             if (_errorMessage case final error?) ...[
               Text(
@@ -314,7 +284,7 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
                               color: theme.colorScheme.onSurface,
                             ),
                           )
-                        : const Icon(Icons.download_outlined, size: 18),
+                        : const LineIcon.download(),
                     label: Text(l10n.shareSaveButtonLabel),
                   ),
                 ),
@@ -331,7 +301,7 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
                                 color: theme.colorScheme.onPrimary,
                               ),
                             )
-                          : Icon(Icons.adaptive.share, size: 18),
+                          : const LineIcon.share(),
                       label: Text(l10n.shareButtonLabel),
                     ),
                   ),
@@ -343,6 +313,27 @@ class _ShareCardSheetState extends ConsumerState<_ShareCardSheet> {
       ),
     );
   }
+
+  /// Baris chip pilihan di tengah.
+  Widget _choices<T>({
+    required Map<T, String> options,
+    required T selected,
+    required ValueChanged<T> onSelected,
+  }) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: AppSpacing.sm,
+    children: [
+      for (final MapEntry(key: option, value: label) in options.entries)
+        ChoiceChip(
+          label: Text(label),
+          selected: option == selected,
+          onSelected: (_) {
+            unawaited(HapticFeedback.selectionClick());
+            setState(() => onSelected(option));
+          },
+        ),
+    ],
+  );
 
   Widget _buildCard(BuildContext context, ShareCardThemeMode cardTheme) {
     final l10n = context.l10n;

@@ -14,8 +14,9 @@ import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_ca
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
+import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/donut_chart.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
 /// "Portfolio Allocation" Stockbit: chip Aset/Kategori, cincin dengan total
 /// di tengah, lalu daftar dari nilai terbesar dengan bar sewarna irisannya.
@@ -44,7 +45,6 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final hide = ref.watch(hideBalanceProvider);
 
     final held = widget.positions.where(AllocationSection._isHeld).toList()
@@ -79,8 +79,11 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
           slice.first.code,
     ];
     final colors = [
-      for (var i = 0; i < values.length; i++)
-        AppColors.sliceColorOf(context, i),
+      for (final (i, slice) in slices.indexed)
+        if (_byCategory)
+          AppColors.categoryColorOf(context, slice.first.category.index)
+        else
+          AppColors.sliceColorOf(context, i),
     ];
 
     Widget chip(String label, {required bool category}) => ChoiceChip(
@@ -95,20 +98,7 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            AppSpacing.lg,
-            AppSpacing.page,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            l10n.allocationTitle,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
+        SectionTitle(title: l10n.allocationTitle),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           child: Wrap(
@@ -127,91 +117,66 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
           ].join(', '),
           values: [for (final value in values) value / total * 100],
           colors: colors,
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: BalanceText(
-                  hide ? maskedBalance : formatCurrency(total),
-                  maxLines: 1,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Text(
-                _byCategory
-                    ? l10n.categoryDonutCategoryCount(values.length)
-                    : l10n.allocationAssetCount(values.length),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+          total: hide ? maskedBalance : formatCurrency(total),
+          caption: _byCategory
+              ? l10n.categoryDonutCategoryCount(values.length)
+              : l10n.allocationAssetCount(values.length),
         ),
         const SizedBox(height: AppSpacing.xl),
-        for (final (i, slice) in slices.indexed)
-          if (!isGroup(slice))
-            _BarRow(
-              leading: AssetCategoryIcon(
-                category: slice.first.category,
-                marketSymbol: slice.first.marketSymbol,
-                radius: 14,
-              ),
-              label: labels[i],
-              value: values[i],
-              percent: values[i] / total * 100,
-              color: colors[i],
-              reserveChevron: anyGroup,
-              onTap: () => openAsset(slice.first),
-            )
-          else
-            _CategoryGroup(
-              expanded: _expanded.contains(slice.first.category),
-              header: _BarRow(
-                // Chip Kategori memakai kotak warna; di chip Aset baris Kas
-                // memakai ikon supaya sejajar dengan aset lain.
-                leading: _byCategory
-                    ? Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: colors[i],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      )
-                    : AssetCategoryIcon(
-                        category: slice.first.category,
-                        radius: 14,
-                      ),
-                label: labels[i],
-                value: values[i],
-                percent: values[i] / total * 100,
-                color: colors[i],
-                expanded: _expanded.contains(slice.first.category),
-                onTap: () => setState(() {
-                  if (!_expanded.remove(slice.first.category)) {
-                    _expanded.add(slice.first.category);
-                  }
-                }),
-              ),
-              members: [
-                for (final p in slice)
-                  _MemberRow(
-                    position: p,
-                    percent: p.currentValue / total * 100,
-                    onTap: () => openAsset(p),
+        AppListCard(
+          children: [
+            for (final (i, slice) in slices.indexed)
+              if (!isGroup(slice))
+                _BarRow(
+                  leading: AssetCategoryIcon(
+                    category: slice.first.category,
+                    marketSymbol: slice.first.marketSymbol,
+                    radius: 14,
                   ),
-              ],
-            ),
+                  label: labels[i],
+                  value: values[i],
+                  percent: values[i] / total * 100,
+                  color: colors[i],
+                  reserveChevron: anyGroup,
+                  onTap: () => openAsset(slice.first),
+                )
+              else
+                _CategoryGroup(
+                  expanded: _expanded.contains(slice.first.category),
+                  header: _BarRow(
+                    leading: AssetCategoryIcon(
+                      category: slice.first.category,
+                      radius: 14,
+                    ),
+                    label: labels[i],
+                    value: values[i],
+                    percent: values[i] / total * 100,
+                    color: colors[i],
+                    expanded: _expanded.contains(slice.first.category),
+                    onTap: () => setState(() {
+                      if (!_expanded.remove(slice.first.category)) {
+                        _expanded.add(slice.first.category);
+                      }
+                    }),
+                  ),
+                  members: [
+                    for (final p in slice)
+                      _MemberRow(
+                        position: p,
+                        percent: p.currentValue / total * 100,
+                        onTap: () => openAsset(p),
+                      ),
+                  ],
+                ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
       ],
     );
   }
 }
 
-/// Baris alokasi: penanda, nama dan nilainya, persen di kanan, lalu bar
+/// Baris alokasi: ikon, nama dan nilainya, persen di kanan, lalu bar
 /// tipis. [expanded] tidak `null` untuk baris kategori yang bisa dibuka.
 class _BarRow extends StatelessWidget {
   const _BarRow({
@@ -240,9 +205,7 @@ class _BarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final strong = theme.textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
+    final strong = theme.textTheme.titleSmall;
     final open = expanded;
 
     return Semantics(
@@ -280,11 +243,11 @@ class _BarRow extends StatelessWidget {
                               open
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
-                              size: 18,
+                              size: 20,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ] else if (reserveChevron)
-                            const SizedBox(width: AppSpacing.xs + 18),
+                            const SizedBox(width: AppSpacing.xs + 20),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -382,7 +345,7 @@ class _MemberRow extends StatelessWidget {
                 AssetCategoryIcon(
                   category: position.category,
                   marketSymbol: position.marketSymbol,
-                  radius: 12,
+                  radius: 14,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -428,7 +391,7 @@ class _NameAndValue extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: AppSpacing.xs),
+        const SizedBox(width: AppSpacing.sm),
         Text(
           formatCurrency(value),
           maxLines: 1,

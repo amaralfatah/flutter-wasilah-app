@@ -57,9 +57,7 @@ class AssetListItem extends ConsumerWidget {
           code: _Cell(
             primary: Text(
               asset.code,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: textTheme.titleSmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -175,8 +173,7 @@ class AssetTableHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final primaryStyle = textTheme.labelMedium?.copyWith(
-      color: colorScheme.onSurface,
-      fontWeight: FontWeight.w500,
+      color: colorScheme.onSurfaceVariant,
     );
     final secondaryStyle = textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
@@ -242,7 +239,7 @@ class _AssetTableRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.page,
         vertical: AppSpacing.sm,
       ),
       child: Row(

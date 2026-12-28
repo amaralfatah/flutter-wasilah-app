@@ -29,7 +29,10 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_error_view.dart';
 import 'package:sararia_portfolio/shared/widgets/app_loading.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
+import 'package:sararia_portfolio/shared/widgets/app_tag.dart';
+import 'package:sararia_portfolio/shared/widgets/metric_row.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
+import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 import 'package:sararia_portfolio/shared/widgets/share_button.dart';
 
 /// Detail satu aset: nilai, modal, untung/rugi, dan daftar transaksinya.
@@ -95,7 +98,6 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
                   onTap: asset.marketSymbol == null
                       ? null
                       : () => context.push(
@@ -113,10 +115,26 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                 if (!isSold) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: _AllocationRow(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: MetricRow(
                       label: l10n.allocationLabel,
-                      percentage: position.allocationPercentage,
+                      value: formatPercentage(position.allocationPercentage),
+                      leadingValue: SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(
+                          value: (position.allocationPercentage / 100).clamp(
+                            0,
+                            1,
+                          ),
+                          strokeWidth: 2.5,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -168,7 +186,7 @@ class _HoldingDetailAppBar extends StatelessWidget
   }
 }
 
-/// Kartu identitas Stockbit: logo, kode tebal + badge, nama abu, dan
+/// Kartu identitas Stockbit: logo, kode tebal + tag kategori, nama abu, dan
 /// chevron ke halaman harga pasar bila aset punya simbol pasar.
 class _AssetHeader extends StatelessWidget {
   const _AssetHeader({required this.asset});
@@ -185,7 +203,7 @@ class _AssetHeader extends StatelessWidget {
         AssetCategoryIcon(
           category: asset.category,
           marketSymbol: asset.marketSymbol,
-          radius: 24,
+          radius: AssetCategoryIcon.headerRadius,
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
@@ -199,13 +217,11 @@ class _AssetHeader extends StatelessWidget {
                       asset.code,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.titleMedium,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  _CategoryBadge(category: asset.category),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppTag(asset.category.localizedLabel(context.l10n)),
                 ],
               ),
               const SizedBox(height: 2),
@@ -221,60 +237,11 @@ class _AssetHeader extends StatelessWidget {
           ),
         ),
         if (asset.marketSymbol != null)
-          Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-      ],
-    );
-  }
-}
-
-class _CategoryBadge extends StatelessWidget {
-  const _CategoryBadge({required this.category});
-
-  final AssetCategory category;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      category.localizedLabel(context.l10n),
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-  }
-}
-
-/// Baris "Portfolio Allocation" Stockbit: label di kiri, cincin kecil dan
-/// persentase tebal di kanan.
-class _AllocationRow extends StatelessWidget {
-  const _AllocationRow({required this.label, required this.percentage});
-
-  final String label;
-  final double percentage;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: textTheme.bodyMedium)),
-        SizedBox.square(
-          dimension: 18,
-          child: CircularProgressIndicator(
-            value: (percentage / 100).clamp(0, 1),
-            strokeWidth: 2.5,
-            backgroundColor: colorScheme.surfaceContainerHighest,
-            color: colorScheme.primary,
+          Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: colorScheme.onSurfaceVariant,
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          formatPercentage(percentage),
-          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
       ],
     );
   }
@@ -346,48 +313,34 @@ class _ManualPriceCard extends ConsumerWidget {
     final locale = Localizations.localeOf(context);
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (manual == null)
-            Text(
-              l10n.manualPriceNone,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                l10n.manualPriceNone,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             )
           else
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.manualPriceLatestLabel,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      Text(
-                        l10n.manualPriceLatestAt(
-                          formatShortDate(manual.recordedAt, locale),
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  formatPrice(manual.price, manual.currency),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            MetricRow(
+              label: l10n.manualPriceLatestLabel,
+              value: formatPrice(manual.price, manual.currency),
+              caption: l10n.manualPriceLatestAt(
+                formatShortDate(manual.recordedAt, locale),
+              ),
             ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
           OutlinedButton(
             onPressed: () => unawaited(
               showManualPriceSheet(
@@ -428,26 +381,8 @@ class _TransactionsCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Pola judul bagian Beranda: pita pemisah polos, lalu judul
-              // tebal di latar halaman.
               const AppSectionBand(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      l10n.txSectionTitle,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              SectionTitle(title: l10n.txSectionTitle),
               if (items.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),

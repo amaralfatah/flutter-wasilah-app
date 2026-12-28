@@ -11,6 +11,7 @@ import 'package:sararia_portfolio/features/portfolio/presentation/widgets/trade_
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_primary_button.dart';
+import 'package:sararia_portfolio/shared/widgets/app_sheet.dart';
 import 'package:sararia_portfolio/shared/widgets/app_text_field.dart';
 
 /// Sheet "Perbarui harga" untuk aset tanpa harga pasar: Anda mencatat harga
@@ -22,7 +23,6 @@ Future<void> showManualPriceSheet(
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
-  showDragHandle: true,
   builder: (_) => ManualPriceSheet(asset: asset, currency: currency),
 );
 
@@ -103,20 +103,7 @@ class _ManualPriceSheetState extends ConsumerState<ManualPriceSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.manualPriceTitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                widget.asset.name,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
+              SheetTitle(l10n.manualPriceTitle, subtitle: widget.asset.name),
               AppTextField(
                 label: l10n.manualPriceLabel,
                 controller: _priceController,

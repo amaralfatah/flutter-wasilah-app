@@ -66,7 +66,7 @@ class ShareCardPalette {
     line: Color(0xFF242424),
     border: Color(0xFF262626),
     up: Color(0xFF1DB97A),
-    down: Color(0xFFF04452),
+    down: Color(0xFFF0524A),
     // Selaras dengan AppColors._categoryPaletteDark (urutan
     // AssetCategory.index)
     categoryColors: [
@@ -89,7 +89,7 @@ class ShareCardPalette {
     line: Color(0xFFECECEC),
     border: Color(0xFFE4E4E4),
     up: Color(0xFF00995C),
-    down: Color(0xFFD92D3A),
+    down: Color(0xFFD92D20),
     // Selaras dengan AppColors._categoryPaletteLight
     categoryColors: [
       Color(0xFF7C4DFF),
