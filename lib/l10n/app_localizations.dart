@@ -2197,7 +2197,7 @@ abstract class AppLocalizations {
   /// No description provided for @comparisonMethodNote.
   ///
   /// In id, this message translates to:
-  /// **'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Saldo kas ikut dihitung sebagai bagian portofolio. Beranda dan kartu share memakai persen yang sama.'**
+  /// **'Persen ini hanya mengikuti naik-turunnya harga, jadi pembelian, penjualan, dan setoran tidak mengubahnya. Saldo kas ikut dihitung sebagai bagian portofolio. Kartu share memakai persen yang sama. Persen di bawah Nilai portofolio bisa berbeda, karena persen itu dihitung dari untung/rugi Anda dibagi modal.'**
   String get comparisonMethodNote;
 
   /// Catatan di halaman perbandingan

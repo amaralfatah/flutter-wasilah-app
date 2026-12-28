@@ -461,7 +461,7 @@
   "comparisonNoData": "No data yet",
   "comparisonEmptyMessage": "The comparison appears after you record your first purchase.",
   "comparisonChartEmpty": "Not enough data to draw yet.",
-  "comparisonMethodNote": "These percentages only follow price changes, so buying, selling, and deposits do not change them. Your cash balance counts as part of the portfolio. Home and the share card use the same percentage.",
+  "comparisonMethodNote": "These percentages only follow price changes, so buying, selling, and deposits do not change them. Your cash balance counts as part of the portfolio. The share card uses the same percentage. The percentage under Portfolio value can differ, because it is your profit or loss divided by the money you invested.",
   "comparisonDividendNote": "Dividends are not counted for the benchmarks, because IHSG and S&P 500 only track prices.",
   "comparisonIncompleteNote": "Some benchmark data only starts after your first record, so those figures are estimates.",
   "rebuildTitle": "Rebuild history",

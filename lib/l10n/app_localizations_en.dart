@@ -1191,7 +1191,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonMethodNote =>
-      'These percentages only follow price changes, so buying, selling, and deposits do not change them. Your cash balance counts as part of the portfolio. Home and the share card use the same percentage.';
+      'These percentages only follow price changes, so buying, selling, and deposits do not change them. Your cash balance counts as part of the portfolio. The share card uses the same percentage. The percentage under Portfolio value can differ, because it is your profit or loss divided by the money you invested.';
 
   @override
   String get comparisonDividendNote =>
