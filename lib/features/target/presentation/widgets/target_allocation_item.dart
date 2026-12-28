@@ -1,32 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Baris alokasi ala "Portfolio Allocation" Stockbit: ikon, kategori dan
 /// nilainya, persen aktual di kanan, lalu bar tipis selebar baris. Di
 /// bawah bar: target dan selisihnya dalam rupiah sekaligus persen.
-class TargetAllocationItem extends ConsumerWidget {
+class TargetAllocationItem extends StatelessWidget {
   const TargetAllocationItem({required this.item, super.key, this.onTap});
 
   final TargetAllocationData item;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final hide = ref.watch(hideBalanceProvider);
     final mutedStyle = textTheme.bodySmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
@@ -36,19 +32,9 @@ class TargetAllocationItem extends ConsumerWidget {
         ? colorScheme.onSurfaceVariant
         : item.statusColor(context);
     final category = item.category.localizedLabel(l10n);
-    final differenceAmount = hide
-        ? maskedBalance
-        : formatSignedNumber(item.differenceValue);
     final differenceText =
-        '$differenceAmount '
+        '${formatSignedNumber(item.differenceValue)} '
         '(${formatSignedPercentage(item.differencePercentage)})';
-
-    final actualValueText = hide
-        ? maskedBalance
-        : formatCurrency(item.actualValue);
-    final semanticDifference = hide
-        ? l10n.hiddenBalanceSemantic
-        : formatSignedCurrency(item.differenceValue);
 
     return Semantics(
       button: onTap != null,
@@ -59,7 +45,7 @@ class TargetAllocationItem extends ConsumerWidget {
             formatPercentage(item.targetPercentage),
           )}. '
           '${l10n.targetDifferenceLabel} '
-          '$semanticDifference, '
+          '${formatSignedCurrency(item.differenceValue)}, '
           '${item.status.localizedLabel(l10n)}.',
       excludeSemantics: true,
       child: InkWell(
@@ -96,8 +82,8 @@ class TargetAllocationItem extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.sm),
-                              BalanceText(
-                                actualValueText,
+                              Text(
+                                formatCurrency(item.actualValue),
                                 style: mutedStyle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -144,7 +130,7 @@ class TargetAllocationItem extends ConsumerWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
-                            child: BalanceText(
+                            child: Text(
                               differenceText,
                               maxLines: 1,
                               style: textTheme.bodySmall?.copyWith(

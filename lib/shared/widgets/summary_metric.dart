@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Kolom kiri rata kiri, tengah rata tengah, kanan rata kanan — pola kartu
 /// akun Stockbit supaya tiga angka sebaris terbaca sebagai tiga kolom.
@@ -42,7 +41,7 @@ class SummaryMetric extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignment.fit,
-          child: BalanceText(
+          child: Text(
             value,
             maxLines: 1,
             style: textTheme.titleSmall?.copyWith(

@@ -26,7 +26,6 @@ class PriceLineChart extends StatelessWidget {
     this.positive,
     this.tickTarget = 5,
     this.showExtremeLabels = true,
-    this.showYAxis = true,
     this.tickIntervals,
     this.showScrubLabel = true,
     this.formatXLabel,
@@ -71,10 +70,6 @@ class PriceLineChart extends StatelessWidget {
   /// Label nilai tertinggi/terendah di garis; chart performa portofolio
   /// Stockbit tidak menampilkannya.
   final bool showExtremeLabels;
-
-  /// Tampilkan kolom label nominal sumbu Y di kanan; dinonaktifkan saat mode
-  /// sembunyikan saldo aktif pada grafik histori portofolio/aset.
-  final bool showYAxis;
 
   /// Lihat [LineChartBase.tickIntervals].
   final int? tickIntervals;
@@ -138,7 +133,6 @@ class PriceLineChart extends StatelessWidget {
       tickTarget: tickTarget,
       // Label ekstrem digambar di luar garis, jadi perlu ruang lebih.
       insetY: showExtremeLabels ? _extremeLabelInset : lineChartInsetY,
-      showYAxis: showYAxis,
       tickIntervals: tickIntervals,
       showScrubLabel: showScrubLabel,
       formatAxis: formatAxis ?? (value) => formatAxisPrice(value, currency),

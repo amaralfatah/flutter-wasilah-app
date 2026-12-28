@@ -42,11 +42,15 @@ class PortfolioSummaryCard extends ConsumerStatefulWidget {
 typedef _Change = ({double amount, double? percent});
 
 class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
-  PortfolioChartRange _range = PortfolioChartRange.day;
+  PortfolioChartRange get _range => ref.watch(homeChartRangeProvider);
   PricePoint? _scrubbed;
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      homeChartRangeProvider,
+      (_, _) => setState(() => _scrubbed = null),
+    );
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final hide = ref.watch(hideBalanceProvider);
@@ -106,11 +110,15 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
                   _ChangeRow(
                     change: change,
                     label: changeLabel,
-                    hide: hide,
                   )
-                else if (_scrubbed != null)
+                else
+                  // Barisnya tetap ada (setinggi _ChangeRow) selagi rentang
+                  // dimuat, supaya isi di bawahnya tidak bergeser.
                   Text(
                     changeLabel,
+                    strutStyle: StrutStyle.fromTextStyle(
+                      theme.textTheme.bodyMedium!,
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -124,7 +132,6 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
             chart,
             costs: costs,
             positive: _rangePositive(rangeReturn),
-            hide: hide,
           ),
           const SizedBox(height: AppSpacing.sm),
           Padding(
@@ -133,10 +140,8 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
               options: PortfolioChartRange.values,
               selected: _range,
               labelOf: (range) => _rangeLabel(l10n, range),
-              onSelected: (range) => setState(() {
-                _range = range;
-                _scrubbed = null;
-              }),
+              onSelected: (range) =>
+                  ref.read(homeChartRangeProvider.notifier).state = range,
             ),
           ),
           if (chart.valueOrNull?.incomplete ?? false)
@@ -164,7 +169,6 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     AsyncValue<PortfolioChartData> chart, {
     required List<double?>? costs,
     required bool? positive,
-    required bool hide,
   }) {
     final points = chart.valueOrNull?.points ?? const <PricePoint>[];
     if (chart.isLoading && points.isEmpty) {
@@ -176,9 +180,9 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     return Semantics(
       label: context.l10n.portfolioChartSemanticLabel,
       child: Padding(
-        padding: EdgeInsets.only(
+        padding: const EdgeInsets.only(
           left: AppSpacing.page,
-          right: hide ? AppSpacing.page : AppSpacing.xs,
+          right: AppSpacing.xs,
         ),
         child: PriceLineChart(
           points: points,
@@ -196,7 +200,6 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
           formatValue: formatAxisCompact,
           formatAxis: formatAxisCompact,
           showExtremeLabels: false,
-          showYAxis: !hide,
           // Modal + kas: jarak garis nilai ke garis ini = untung/rugi.
           secondaryValues: _costsFit(chart, costs) ? costs : null,
           secondaryColor: _costColor(Theme.of(context)),
@@ -318,15 +321,15 @@ class _PortfolioSummaryCardState extends ConsumerState<PortfolioSummaryCard> {
     String changeLabel, {
     required bool hide,
   }) {
-    final hidden = l10n.hiddenBalanceSemantic;
     final buffer = StringBuffer(
-      '${l10n.homeValueTitle} ${hide ? hidden : formatCurrency(total)}.',
+      '${l10n.homeValueTitle} '
+      '${hide ? l10n.hiddenBalanceSemantic : formatCurrency(total)}.',
     );
     if (change != null) {
       final percent = change.percent;
       buffer.write(
         ' $changeLabel '
-        '${hide ? hidden : formatSignedCurrency(change.amount)}'
+        '${formatSignedCurrency(change.amount)}'
         '${percent == null ? '' : ' (${formatSignedPercentage(percent)})'}.',
       );
     }
@@ -339,21 +342,17 @@ class _ChangeRow extends StatelessWidget {
   const _ChangeRow({
     required this.change,
     required this.label,
-    required this.hide,
   });
 
   final _Change change;
   final String label;
-  final bool hide;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = profitLossColorOf(context, change.amount);
     final percent = change.percent;
-    final amountText = hide
-        ? maskedBalance
-        : formatSignedCurrency(change.amount);
+    final amountText = formatSignedCurrency(change.amount);
     final text = percent == null
         ? amountText
         : '$amountText (${formatSignedPercentage(percent)})';
@@ -364,7 +363,7 @@ class _ChangeRow extends StatelessWidget {
       spacing: AppSpacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        BalanceText(
+        Text(
           text,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: color,

@@ -143,7 +143,7 @@ void main() {
       },
     );
 
-    testWidgets('titik di baris tersembunyi digambar lewat BalanceText', (
+    testWidgets('nilai aset tetap tampil saat saldo disembunyikan', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({'hide_balance': true});
@@ -166,10 +166,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final masked = tester.widgetList<Text>(find.text(maskedBalance));
-      expect(masked, isNotEmpty);
-      // Text biasa akan ikut warna sel (putih, hijau, atau merah).
-      expect(masked.where((text) => text.data != null), isEmpty);
+      expect(find.text('2.500.000'), findsOneWidget);
+      expect(find.text(maskedBalance), findsNothing);
     });
 
     testWidgets('shows average buy price under the code, without quantity '

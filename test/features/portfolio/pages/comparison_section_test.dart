@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +32,7 @@ BenchmarkChartData _data(double scale) {
 
 Future<void> _pump(
   WidgetTester tester, {
-  BenchmarkChartData? Function(CompareRange range)? dataFor,
+  FutureOr<BenchmarkChartData?> Function(CompareRange range)? dataFor,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -128,6 +130,32 @@ void main() {
     await tester.tap(find.text('1D'));
     await tester.pumpAndSettle();
     expect(find.text('+8,00%'), findsOneWidget);
+  });
+
+  testWidgets('a range still loading never shows the previous numbers', (
+    tester,
+  ) async {
+    final week = Completer<BenchmarkChartData?>();
+    await _pump(
+      tester,
+      dataFor: (range) => range == CompareRange.day ? _data(1) : week.future,
+    );
+    expect(find.text('+8,00%'), findsOneWidget);
+    final height = tester.getSize(find.byType(ComparisonSection)).height;
+
+    await tester.tap(find.text('1W'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.byType(ComparisonChart), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Tingginya tetap, supaya tab tidak bergeser dari jari.
+    expect(tester.getSize(find.byType(ComparisonSection)).height, height);
+
+    week.complete(_data(2));
+    await tester.pumpAndSettle();
+    expect(find.text('+16,00%'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('hides itself before the first purchase', (tester) async {

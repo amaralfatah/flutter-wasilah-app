@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Terealisasi +Rp30.000'), findsOneWidget);
   });
 
-  testWidgets('hide balance also masks the realized amount', (tester) async {
+  testWidgets('hide balance keeps the realized amount visible', (tester) async {
     final sold = soldPositionOf(
       const Asset(
         id: 'old',
@@ -150,8 +150,8 @@ void main() {
     await _pumpPage(tester, sold: [sold], hideBalance: true);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('30.000'), findsNothing);
-    expect(find.text('Terealisasi $maskedBalance'), findsOneWidget);
+    expect(find.text('Terealisasi +Rp30.000'), findsOneWidget);
+    expect(find.textContaining(maskedBalance), findsNothing);
   });
 
   group('hide holdings under 1 USD', () {

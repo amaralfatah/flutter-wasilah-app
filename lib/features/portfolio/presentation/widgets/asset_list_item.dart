@@ -8,10 +8,8 @@ import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/market/providers/market_providers.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Baris aset bergaya tabel portofolio (ala Stockbit): kode, modal, nilai,
 /// dan untung/rugi terlihat sekaligus tanpa membuka detail.
@@ -40,7 +38,6 @@ class AssetListItem extends ConsumerWidget {
     final cost = asset.totalCost;
     final profitLoss = asset.profitLoss;
     final profitLossPercentage = asset.profitLossPercentage;
-    final hide = ref.watch(hideBalanceProvider);
     final isCash = asset.category == AssetCategory.cash;
     final avgPrice = isCash ? null : asset.avgBuyPrice;
     final profitLossStyle = profitLoss == null
@@ -52,7 +49,7 @@ class AssetListItem extends ConsumerWidget {
 
     return Semantics(
       button: onTap != null,
-      label: _semanticLabel(context, l10n, hide: hide),
+      label: _semanticLabel(context, l10n),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -80,15 +77,13 @@ class AssetListItem extends ConsumerWidget {
             ),
           ),
           cost: _Cell.number(
-            primary: cost == null
-                ? '-'
-                : (hide ? maskedBalance : formatNumber(cost)),
+            primary: cost == null ? '-' : formatNumber(cost),
             secondary: formatPercentage(asset.allocationPercentage),
             secondaryStyle: captionStyle,
             primaryStyle: primaryStyle,
           ),
           value: _Cell.number(
-            primary: hide ? maskedBalance : formatNumber(asset.currentValue),
+            primary: formatNumber(asset.currentValue),
             secondary: _currentPriceText(ref),
             primaryStyle: primaryStyle,
             // Harga kini berwarna sesuai perubahan harian, seperti Stockbit.
@@ -100,9 +95,7 @@ class AssetListItem extends ConsumerWidget {
             },
           ),
           profitLoss: _Cell.number(
-            primary: profitLoss == null
-                ? '-'
-                : (hide ? maskedBalance : formatSignedNumber(profitLoss)),
+            primary: profitLoss == null ? '-' : formatSignedNumber(profitLoss),
             secondary: profitLossPercentage == null
                 ? '-'
                 : formatSignedPercentage(profitLossPercentage),
@@ -148,16 +141,11 @@ class AssetListItem extends ConsumerWidget {
         .change;
   }
 
-  String _semanticLabel(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool hide,
-  }) {
-    final hiddenWord = l10n.hiddenBalanceSemantic;
+  String _semanticLabel(BuildContext context, AppLocalizations l10n) {
     final buffer = StringBuffer(
       '${asset.code}, ${asset.name}. '
       '${l10n.assetSemanticValueAllocation(
-        hide ? hiddenWord : formatCurrency(asset.currentValue),
+        formatCurrency(asset.currentValue),
         formatPercentage(asset.allocationPercentage),
       )}.',
     );
@@ -166,9 +154,9 @@ class AssetListItem extends ConsumerWidget {
     if (cost != null && profitLoss != null) {
       buffer.write(
         ' ${l10n.assetSemanticCostProfitLoss(
-          hide ? hiddenWord : formatCurrency(cost),
+          formatCurrency(cost),
           profitLossLabel(context, profitLoss),
-          hide ? hiddenWord : formatCurrency(profitLoss.abs()),
+          formatCurrency(profitLoss.abs()),
         )}.',
       );
     }
@@ -293,7 +281,7 @@ class _Cell extends StatelessWidget {
     Widget fit(String text, TextStyle? style) => FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerRight,
-      child: BalanceText(text, style: style, maxLines: 1),
+      child: Text(text, style: style, maxLines: 1),
     );
 
     final primaryWidget = fit(primary, primaryStyle);

@@ -9,7 +9,6 @@ import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_posit
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/asset_category_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_list_item.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/features/target/presentation/widgets/target_allocation_item.dart';
 import 'package:sararia_portfolio/features/target/providers/target_providers.dart';
@@ -19,7 +18,6 @@ import 'package:sararia_portfolio/shared/widgets/app_empty_state.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/refreshable_page_body.dart';
 import 'package:sararia_portfolio/shared/widgets/summary_metric.dart';
 
@@ -32,7 +30,6 @@ class TargetDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final targetItemsValue = ref.watch(targetAllocationItemsProvider);
     final assetsValue = ref.watch(positionListProvider);
-    final hide = ref.watch(hideBalanceProvider);
     final l10n = context.l10n;
 
     return Scaffold(
@@ -109,19 +106,14 @@ class TargetDetailPage extends ConsumerWidget {
                           label: item.differenceValue < 0
                               ? l10n.targetSummaryToAdd
                               : l10n.targetSummaryToTrim,
-                          value: hide
-                              ? maskedBalance
-                              : formatCurrency(item.differenceValue.abs()),
+                          value: formatCurrency(item.differenceValue.abs()),
                         ),
                       _TargetValueTile(
                         label: l10n.reasonableRangeTitle,
-                        value: hide
-                            ? maskedBalance
-                            : 'Rp${formatCompactNumber(item.lowerBoundValue)}'
-                                  ' – '
-                                  'Rp${formatCompactNumber(
-                                    item.upperBoundValue,
-                                  )}',
+                        value:
+                            'Rp${formatCompactNumber(item.lowerBoundValue)}'
+                            ' – '
+                            'Rp${formatCompactNumber(item.upperBoundValue)}',
                         subtitle:
                             '${_formatPercent(item.lowerBound)}'
                             ' – ${_formatPercent(item.upperBound)}',
@@ -172,23 +164,19 @@ class TargetDetailPage extends ConsumerWidget {
 
 /// Kepala halaman ala detail saham Stockbit: nama tebal, keterangan abu,
 /// nominal besar, dan baris perubahan berwarna dengan panah; ikon di kanan.
-class _TargetHero extends ConsumerWidget {
+class _TargetHero extends StatelessWidget {
   const _TargetHero({required this.item});
 
   final TargetAllocationData item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final hide = ref.watch(hideBalanceProvider);
     final color = item.status == TargetStatus.onTrack
         ? theme.colorScheme.onSurfaceVariant
         : item.statusColor(context);
     final difference = item.differenceValue;
-    final differenceAmount = hide
-        ? maskedBalance
-        : formatSignedNumber(difference);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,8 +203,8 @@ class _TargetHero extends ConsumerWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: BalanceText(
-                  hide ? maskedBalance : formatCurrency(item.actualValue),
+                child: Text(
+                  formatCurrency(item.actualValue),
                   style: theme.textTheme.headlineSmall,
                 ),
               ),
@@ -236,13 +224,11 @@ class _TargetHero extends ConsumerWidget {
                         children: [
                           TextSpan(
                             style: TextStyle(color: color),
-                            children: balanceSpans(
-                              context,
-                              '$differenceAmount '
-                              '(${formatSignedPercentage(
-                                item.differencePercentage,
-                              )})',
-                            ),
+                            text:
+                                '${formatSignedNumber(difference)} '
+                                '(${formatSignedPercentage(
+                                  item.differencePercentage,
+                                )})',
                           ),
                           TextSpan(
                             text: '  ${l10n.targetHeroFromTarget}',
@@ -269,15 +255,14 @@ class _TargetHero extends ConsumerWidget {
 
 /// Ringkasan ala kartu akun Stockbit: nilai target, alokasi aktual, dan
 /// selisih alokasi.
-class _TargetSummaryCard extends ConsumerWidget {
+class _TargetSummaryCard extends StatelessWidget {
   const _TargetSummaryCard({required this.item});
 
   final TargetAllocationData item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hide = ref.watch(hideBalanceProvider);
     final differenceColor = item.status == TargetStatus.onTrack
         ? null
         : item.statusColor(context);
@@ -292,7 +277,7 @@ class _TargetSummaryCard extends ConsumerWidget {
           Expanded(
             child: SummaryMetric(
               label: l10n.targetValueLabel,
-              value: hide ? maskedBalance : formatNumber(item.targetValue),
+              value: formatNumber(item.targetValue),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -340,7 +325,7 @@ class _TargetValueTile extends StatelessWidget {
     final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    final valueWidget = BalanceText(
+    final valueWidget = Text(
       value,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: valueColor,

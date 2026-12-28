@@ -5,25 +5,26 @@ import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_prov
 import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 void main() {
-  testWidgets('titik tersembunyi abu, persentasenya ikut warna induk', (
+  testWidgets('titik tersembunyi abu, angka biasa ikut gayanya', (
     tester,
   ) async {
     final theme = AppTheme.dark();
+    const style = TextStyle(color: Colors.red);
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
-        home: const BalanceText(
-          '$maskedBalance (-6,12%)',
-          style: TextStyle(color: Colors.red),
+        home: const Column(
+          children: [
+            BalanceText(maskedBalance, style: style),
+            BalanceText('Rp10', style: style),
+          ],
         ),
       ),
     );
 
-    final root = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
-    final parts = root.children!.cast<TextSpan>();
-
-    expect(parts.map((part) => part.text), [maskedBalance, ' (-6,12%)']);
-    expect(parts.first.style?.color, theme.colorScheme.onSurfaceVariant);
-    expect(parts.last.style, isNull);
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    expect(colorOf(maskedBalance), theme.colorScheme.onSurfaceVariant);
+    expect(colorOf('Rp10'), Colors.red);
   });
 }

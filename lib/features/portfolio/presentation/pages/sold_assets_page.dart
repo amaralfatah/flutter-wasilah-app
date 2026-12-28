@@ -7,12 +7,10 @@ import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/asset_category_icon.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/sold_position_providers.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_list_card.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Aset yang sudah terjual habis. Riwayat transaksinya tetap dibuka lewat
 /// detail aset dan tetap dihitung di return dan grafik.
@@ -48,16 +46,15 @@ class SoldAssetsPage extends ConsumerWidget {
 }
 
 /// Satu aset terjual habis: kode, nama, dan untung terealisasi.
-class SoldAssetTile extends ConsumerWidget {
+class SoldAssetTile extends StatelessWidget {
   const SoldAssetTile({required this.asset, required this.onTap, super.key});
 
   final PortfolioPosition asset;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hide = ref.watch(hideBalanceProvider);
     final realized = asset.holding.realizedPnl;
 
     return InkWell(
@@ -98,10 +95,8 @@ class SoldAssetTile extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            BalanceText(
-              context.l10n.soldAssetSummary(
-                hide ? maskedBalance : formatSignedCurrency(realized),
-              ),
+            Text(
+              context.l10n.soldAssetSummary(formatSignedCurrency(realized)),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: profitLossColorOf(context, realized),
               ),

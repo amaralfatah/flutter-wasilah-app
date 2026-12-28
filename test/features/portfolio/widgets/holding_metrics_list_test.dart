@@ -119,20 +119,15 @@ void main() {
   });
 
   testWidgets(
-    'hide balance masks quantity and nominals while keeping prices and return',
+    'hide balance leaves the numbers of one asset visible',
     (tester) async {
       await _pump(tester, await _btcBoughtInIdr(tester), hideBalance: true);
 
-      // Jumlah unit, modal, nilai saat ini, dan nominal untung/rugi disensor.
-      expect(find.text('0,01'), findsNothing);
-      expect(find.text('16.000.000'), findsNothing);
-      expect(find.text('17.600.000'), findsNothing);
-      expect(find.text('+1.600.000'), findsNothing);
-      expect(find.text(maskedBalance), findsNWidgets(4));
-
-      // Harga rata-rata, harga pasar per unit, dan persen return tetap tampil.
-      expect(find.text('1.600.000.000'), findsOneWidget);
-      expect(find.text('1.760.000.000'), findsOneWidget);
+      expect(find.text(maskedBalance), findsNothing);
+      expect(find.text('0,01'), findsOneWidget);
+      expect(find.text('16.000.000'), findsOneWidget);
+      expect(find.text('17.600.000'), findsOneWidget);
+      expect(find.text('+1.600.000'), findsOneWidget);
       expect(find.text('+10,00%'), findsOneWidget);
     },
   );

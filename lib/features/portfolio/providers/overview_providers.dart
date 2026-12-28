@@ -252,6 +252,12 @@ final intradayChartProvider = FutureProvider<PortfolioChartData>((ref) async {
   );
 });
 
+/// Rentang yang dipilih di Beranda; dipakai bersama oleh grafik nilai dan
+/// Return kumulatif, jadi memilih di satu grafik mengubah keduanya.
+final homeChartRangeProvider = StateProvider<PortfolioChartRange>(
+  (ref) => PortfolioChartRange.day,
+);
+
 /// Data grafik Beranda per rentang.
 final FutureProviderFamily<PortfolioChartData, PortfolioChartRange>
 portfolioChartProvider =

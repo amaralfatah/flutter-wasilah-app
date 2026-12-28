@@ -163,7 +163,6 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
               value: values[i],
               percent: values[i] / total * 100,
               color: colors[i],
-              hide: hide,
               reserveChevron: anyGroup,
               onTap: () => openAsset(slice.first),
             )
@@ -190,7 +189,6 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
                 value: values[i],
                 percent: values[i] / total * 100,
                 color: colors[i],
-                hide: hide,
                 expanded: _expanded.contains(slice.first.category),
                 onTap: () => setState(() {
                   if (!_expanded.remove(slice.first.category)) {
@@ -203,7 +201,6 @@ class _AllocationSectionState extends ConsumerState<AllocationSection> {
                   _MemberRow(
                     position: p,
                     percent: p.currentValue / total * 100,
-                    hide: hide,
                     onTap: () => openAsset(p),
                   ),
               ],
@@ -223,7 +220,6 @@ class _BarRow extends StatelessWidget {
     required this.value,
     required this.percent,
     required this.color,
-    required this.hide,
     required this.onTap,
     this.expanded,
     this.reserveChevron = false,
@@ -234,7 +230,6 @@ class _BarRow extends StatelessWidget {
   final double value;
   final double percent;
   final Color color;
-  final bool hide;
   final bool? expanded;
 
   /// Sisakan tempat panah walau baris ini tidak bisa dibuka, supaya persennya
@@ -275,7 +270,6 @@ class _BarRow extends StatelessWidget {
                               name: label,
                               nameStyle: strong,
                               value: value,
-                              hide: hide,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
@@ -366,13 +360,11 @@ class _MemberRow extends StatelessWidget {
   const _MemberRow({
     required this.position,
     required this.percent,
-    required this.hide,
     required this.onTap,
   });
 
   final PortfolioPosition position;
   final double percent;
-  final bool hide;
   final VoidCallback onTap;
 
   @override
@@ -398,7 +390,6 @@ class _MemberRow extends StatelessWidget {
                     name: position.code,
                     nameStyle: style,
                     value: position.currentValue,
-                    hide: hide,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -412,19 +403,17 @@ class _MemberRow extends StatelessWidget {
   }
 }
 
-/// Nama diikuti nilai rupiahnya yang abu; nilai bisa disembunyikan.
+/// Nama diikuti nilai rupiahnya yang abu.
 class _NameAndValue extends StatelessWidget {
   const _NameAndValue({
     required this.name,
     required this.nameStyle,
     required this.value,
-    required this.hide,
   });
 
   final String name;
   final TextStyle? nameStyle;
   final double value;
-  final bool hide;
 
   @override
   Widget build(BuildContext context) {
@@ -440,8 +429,8 @@ class _NameAndValue extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        BalanceText(
-          hide ? maskedBalance : formatCurrency(value),
+        Text(
+          formatCurrency(value),
           maxLines: 1,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sararia_portfolio/core/router/route_names.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/currency_formatter.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/share/data/share_card_models.dart';
 import 'package:sararia_portfolio/features/share/presentation/sheets/share_card_sheet.dart';
 import 'package:sararia_portfolio/features/target/presentation/widgets/category_donut_chart.dart';
@@ -131,15 +130,14 @@ class TargetPage extends ConsumerWidget {
 /// Ringkasan rebalancing ala kartu akun Stockbit: total nilai yang perlu
 /// ditambah/dikurangi agar kategori di luar batas wajar kembali ke
 /// targetnya, dan berapa kategori yang di luar batas.
-class _RebalanceSummaryCard extends ConsumerWidget {
+class _RebalanceSummaryCard extends StatelessWidget {
   const _RebalanceSummaryCard({required this.items});
 
   final List<TargetAllocationData> items;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hide = ref.watch(hideBalanceProvider);
     final offTrack = items
         .where((item) => item.status != TargetStatus.onTrack)
         .toList(growable: false);
@@ -160,7 +158,7 @@ class _RebalanceSummaryCard extends ConsumerWidget {
           Expanded(
             child: SummaryMetric(
               label: l10n.targetSummaryToAdd,
-              value: hide ? maskedBalance : formatNumber(toAdd),
+              value: formatNumber(toAdd),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -168,7 +166,7 @@ class _RebalanceSummaryCard extends ConsumerWidget {
             child: SummaryMetric(
               label: l10n.targetSummaryToTrim,
               alignment: MetricAlignment.center,
-              value: hide ? maskedBalance : formatNumber(toTrim),
+              value: formatNumber(toTrim),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

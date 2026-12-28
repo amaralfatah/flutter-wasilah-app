@@ -87,7 +87,6 @@ class LineChartBase extends StatefulWidget {
     this.formatXLabel,
     this.formatScrubLabel,
     this.onScrub,
-    this.showYAxis = true,
     this.tickTarget = 5,
     this.tickIntervals,
     this.showScrubLabel = true,
@@ -117,9 +116,6 @@ class LineChartBase extends StatefulWidget {
   /// Dipanggil dengan indeks titik yang di-scrub, atau `null` saat jari
   /// dilepas.
   final ValueChanged<int?>? onScrub;
-
-  /// Tampilkan kolom label sumbu Y.
-  final bool showYAxis;
 
   /// Perkiraan jumlah tick sumbu Y.
   final int tickTarget;
@@ -279,28 +275,27 @@ class _LineChartBaseState extends State<LineChartBase> {
                     },
                   ),
                 ),
-                if (widget.showYAxis)
-                  SizedBox(
-                    width: lineChartAxisWidth,
-                    child: Stack(
-                      children: [
-                        for (final tick in ticks)
-                          Positioned(
-                            top:
-                                bandHeight +
-                                widget.insetY +
-                                yFraction(tick) *
-                                    (widget.plotHeight - 2 * widget.insetY) -
-                                8,
-                            left: _axisGap,
-                            child: Text(
-                              widget.formatAxis(tick),
-                              style: labelStyle,
-                            ),
+                SizedBox(
+                  width: lineChartAxisWidth,
+                  child: Stack(
+                    children: [
+                      for (final tick in ticks)
+                        Positioned(
+                          top:
+                              bandHeight +
+                              widget.insetY +
+                              yFraction(tick) *
+                                  (widget.plotHeight - 2 * widget.insetY) -
+                              8,
+                          left: _axisGap,
+                          child: Text(
+                            widget.formatAxis(tick),
+                            style: labelStyle,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -309,9 +304,9 @@ class _LineChartBaseState extends State<LineChartBase> {
             child: xLabels.isEmpty
                 ? null
                 : Padding(
-                    padding: EdgeInsets.only(
+                    padding: const EdgeInsets.only(
                       top: 2,
-                      right: widget.showYAxis ? lineChartAxisWidth : 0,
+                      right: lineChartAxisWidth,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

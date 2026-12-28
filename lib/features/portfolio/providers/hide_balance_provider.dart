@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/storage/preferences_service.dart';
 
-/// Pengganti nominal uang dan jumlah unit saat mode sembunyikan saldo aktif.
+/// Pengganti total nilai portofolio saat mode sembunyikan saldo aktif.
 const maskedBalance = '••••••';
 
-/// Setelan sembunyikan nominal saldo dan jumlah unit ala Stockbit/Bibit;
-/// persentase, warna untung/rugi, dan harga pasar per unit tetap ditampilkan.
+/// Setelan sembunyikan saldo: hanya total nilai portofolio (Beranda dan tengah
+/// cincin alokasi). Angka lain, termasuk nilai tiap aset dan untung/rugi,
+/// tetap tampil.
 final hideBalanceProvider = NotifierProvider<HideBalanceController, bool>(
   HideBalanceController.new,
 );

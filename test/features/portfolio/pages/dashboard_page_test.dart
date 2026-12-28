@@ -20,6 +20,7 @@ import 'package:sararia_portfolio/features/portfolio/providers/overview_provider
 import 'package:sararia_portfolio/features/portfolio/providers/portfolio_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/shared/widgets/balance_visibility_tap.dart';
+import 'package:sararia_portfolio/shared/widgets/period_tabs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PortfolioPosition _position(
@@ -251,6 +252,47 @@ void main() {
     );
   });
 
+  testWidgets('both charts share one range', (tester) async {
+    await _pump(
+      tester,
+      summary: summary,
+      comparison: BenchmarkChartData(
+        days: [DateTime(2026, 12), DateTime(2026, 12, 2)],
+        portfolio: const [0, 14],
+        benchmarks: {
+          for (final b in Benchmark.values) b: const [0, 1],
+        },
+        rows: const [ComparisonRow(benchmark: null, percent: 14)],
+      ),
+    );
+    List<PortfolioChartRange> selected() => tester
+        .widgetList<PeriodTabs<PortfolioChartRange>>(
+          find.byType(PeriodTabs<PortfolioChartRange>),
+        )
+        .map((tabs) => tabs.selected)
+        .toList();
+    expect(selected(), List.filled(2, PortfolioChartRange.day));
+
+    // Dari grafik atas.
+    await tester.tap(find.text('1W').first);
+    await tester.pumpAndSettle();
+    expect(selected(), List.filled(2, PortfolioChartRange.week));
+    expect(find.text('1 minggu terakhir'), findsOneWidget);
+
+    // Dari grafik bawah.
+    await tester.ensureVisible(find.text('3M').last);
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(find.text('3M').last);
+    await tester.tap(find.text('3M').last);
+    // Tab tetap di bawah jari, juga selagi grafik atas dimuat.
+    await tester.pump();
+    expect(tester.getTopLeft(find.text('3M').last), before);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('3M').last), before);
+    expect(selected(), List.filled(2, PortfolioChartRange.quarter));
+    expect(find.text('3 bulan terakhir'), findsOneWidget);
+  });
+
   testWidgets('shows the allocation by asset and by category', (tester) async {
     await _pump(tester, summary: summary);
 
@@ -275,7 +317,7 @@ void main() {
     expect(find.byTooltip('Setelan'), findsOneWidget);
   });
 
-  testWidgets('tapping the total hides balances and persists', (
+  testWidgets('tapping the total hides only the total and persists', (
     tester,
   ) async {
     final preferences = await _pump(tester, summary: summary);
@@ -284,15 +326,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Rp55.000.000'), findsNothing);
-    expect(find.text(maskedBalance), findsWidgets);
-    // Semua titik harus lewat BalanceText supaya warnanya abu.
-    expect(
-      tester
-          .widgetList<Text>(find.textContaining(maskedBalance))
-          .where((text) => text.data != null),
-      isEmpty,
-    );
-    expect(find.textContaining('+2,29%'), findsOneWidget);
+    // Hanya total: di bawah judul dan di tengah cincin alokasi.
+    expect(find.textContaining(maskedBalance), findsNWidgets(2));
+    // Angka lain tetap tampil: perubahan, nilai aset, dan sumbu grafik.
+    expect(find.text('+Rp1.230.000 (+2,29%)'), findsOneWidget);
+    expect(find.text('Rp45.200.000'), findsOneWidget);
+    expect(find.text('Rp9.800.000'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^5\d(,\d+)? jt$')), findsWidgets);
     expect(preferences.getBool('hide_balance'), isTrue);
 
     await tester.tap(find.byType(BalanceVisibilityTap));

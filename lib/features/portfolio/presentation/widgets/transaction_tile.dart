@@ -10,11 +10,9 @@ import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/domain/domain.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/transaction_error_l10n.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/transaction_controller.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Nama jenis transaksi; kas memakai Setor/Tarik.
 String transactionTypeLabel(
@@ -163,7 +161,7 @@ Widget _cellText(String text, TextStyle? style) => Align(
   child: FittedBox(
     fit: BoxFit.scaleDown,
     alignment: Alignment.centerLeft,
-    child: BalanceText(text, maxLines: 1, style: style),
+    child: Text(text, maxLines: 1, style: style),
   ),
 );
 
@@ -194,7 +192,6 @@ List<String> _rowTexts(
   BuildContext context,
   Tx tx,
   Asset asset, {
-  required bool hide,
   bool showRupiah = false,
 }) {
   final isCash = asset.category == AssetCategory.cash;
@@ -203,21 +200,12 @@ List<String> _rowTexts(
   return [
     '${typeName.toUpperCase()} ${asset.code}',
     formatShortDate(tx.occurredAt, Localizations.localeOf(context)),
+    if (!hasPrice) '-' else formatQuantity(tx.quantity),
     if (!hasPrice)
       '-'
-    else if (hide)
-      maskedBalance
-    else
-      formatQuantity(tx.quantity),
-    if (!hasPrice)
-      '-'
-    else if (hide)
-      maskedBalance
     else
       _money(tx.pricePerUnit, tx.priceCurrency, showRupiah: showRupiah),
-    if (hide)
-      maskedBalance
-    else if (isCash)
+    if (isCash)
       formatNumber(tx.quantity)
     else
       _money(_txTotal(tx), tx.priceCurrency, showRupiah: showRupiah),
@@ -228,7 +216,7 @@ List<String> _rowTexts(
 /// satu baris (aksi + kode, tanggal, jumlah, harga, total) supaya rata
 /// antarbaris. Catatan dibaca di form ubah. Ketuk untuk mengubah, geser ke
 /// kiri untuk menghapus.
-class TransactionTile extends ConsumerWidget {
+class TransactionTile extends StatelessWidget {
   const TransactionTile({
     required this.tx,
     required this.asset,
@@ -249,10 +237,9 @@ class TransactionTile extends ConsumerWidget {
   final List<double>? columnWidths;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final hide = ref.watch(hideBalanceProvider);
     final isCash = asset.category == AssetCategory.cash;
 
     final typeColor = tx.type == TxType.sell
@@ -262,7 +249,7 @@ class TransactionTile extends ConsumerWidget {
     final hasPrice = _hasPrice(tx, asset);
     final typeName = transactionTypeLabel(l10n, tx.type, isCash: isCash);
     final [actionText, dateText, quantityText, priceText, totalText] =
-        _rowTexts(context, tx, asset, hide: hide, showRupiah: showRupiah);
+        _rowTexts(context, tx, asset, showRupiah: showRupiah);
 
     final bodyStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurface,
@@ -324,7 +311,7 @@ class TransactionTile extends ConsumerWidget {
 
 /// Riwayat transaksi aset ala "History" Stockbit: satu tabel datar dengan
 /// judul kolom, terbaru dulu.
-class TransactionHistory extends ConsumerWidget {
+class TransactionHistory extends StatelessWidget {
   const TransactionHistory({
     required this.transactions,
     required this.asset,
@@ -337,10 +324,9 @@ class TransactionHistory extends ConsumerWidget {
   final void Function(Tx tx) onTapTransaction;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final hide = ref.watch(hideBalanceProvider);
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurface,
     );
@@ -365,13 +351,7 @@ class TransactionHistory extends ConsumerWidget {
           [
             headers,
             for (final tx in sorted)
-              _rowTexts(
-                context,
-                tx,
-                asset,
-                hide: hide,
-                showRupiah: showRupiah,
-              ),
+              _rowTexts(context, tx, asset, showRupiah: showRupiah),
           ],
           style,
           constraints.maxWidth,

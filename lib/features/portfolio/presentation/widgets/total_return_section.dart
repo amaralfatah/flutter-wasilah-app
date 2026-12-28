@@ -6,12 +6,10 @@ import 'package:sararia_portfolio/core/utils/date_formatter.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
 import 'package:sararia_portfolio/core/utils/profit_loss_formatter.dart';
 import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/async_value_view.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 import 'package:sararia_portfolio/shared/widgets/section_title.dart';
 
 /// Baris yang tampil sebelum tombol panah diketuk.
@@ -282,16 +280,15 @@ class _ReturnsHeader extends StatelessWidget {
   }
 }
 
-class _ReturnsRow extends ConsumerWidget {
+class _ReturnsRow extends StatelessWidget {
   const _ReturnsRow({required this.row, required this.by});
 
   final PeriodReturnRow row;
   final ReturnPeriod by;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyMedium;
-    final hide = ref.watch(hideBalanceProvider);
     final locale = Localizations.localeOf(context);
     final change = row.change;
     final percent = row.percent;
@@ -305,7 +302,7 @@ class _ReturnsRow extends ConsumerWidget {
     };
     var changeText = '-';
     if (change != null) {
-      changeText = hide ? maskedBalance : formatSignedNumber(change);
+      changeText = formatSignedNumber(change);
       if (percent != null) {
         changeText = '$changeText (${formatSignedPercentage(percent)})';
       }
@@ -314,11 +311,8 @@ class _ReturnsRow extends ConsumerWidget {
     return MergeSemantics(
       child: _ReturnsLine(
         period: Text(label, style: style),
-        value: BalanceText(
-          hide ? maskedBalance : formatNumber(row.value),
-          style: style,
-        ),
-        change: BalanceText(
+        value: Text(formatNumber(row.value), style: style),
+        change: Text(
           changeText,
           style: style?.copyWith(
             color: change == null ? null : profitLossColorOf(context, change),

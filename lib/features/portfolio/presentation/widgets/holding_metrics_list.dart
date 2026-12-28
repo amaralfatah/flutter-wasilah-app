@@ -11,10 +11,8 @@ import 'package:sararia_portfolio/features/portfolio/data/models/asset.dart';
 import 'package:sararia_portfolio/features/portfolio/data/models/portfolio_position.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/currency_picker.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/display_currency_provider.dart';
-import 'package:sararia_portfolio/features/portfolio/providers/hide_balance_provider.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_card.dart';
-import 'package:sararia_portfolio/shared/widgets/balance_text.dart';
 
 /// Kartu metrik holding ala "Portfolio Detail" Stockbit: baris label di
 /// kiri dan angka di kanan tanpa garis pemisah — unit, harga rata-rata,
@@ -44,7 +42,6 @@ class HoldingMetricsList extends ConsumerWidget {
     }?.quote;
     final totalCost = position.totalCost;
     final profitLoss = position.profitLoss;
-    final hide = ref.watch(hideBalanceProvider);
 
     final storedCurrency = position.effectivePriceCurrency;
     final quoteCurrency = quote?.currency.toUpperCase();
@@ -96,9 +93,6 @@ class HoldingMetricsList extends ConsumerWidget {
 
     // Modal, nilai, dan untung/rugi tersimpan dalam IDR.
     String money(double idr, {bool signed = false}) {
-      if (hide) {
-        return maskedBalance;
-      }
       if (display == 'USD' && usdRate != null) {
         return signed
             ? formatSignedPrice(idr / usdRate, 'USD')
@@ -124,7 +118,7 @@ class HoldingMetricsList extends ConsumerWidget {
           if (position.quantity case final quantity? when !isSold)
             _MetricRow(
               label: l10n.quantityLabel,
-              value: hide ? maskedBalance : formatQuantity(quantity),
+              value: formatQuantity(quantity),
             ),
           if (position.avgBuyPrice case final avgBuyPrice? when !isSold)
             _MetricRow(
@@ -156,8 +150,6 @@ class HoldingMetricsList extends ConsumerWidget {
               label: l10n.totalCostLabel,
               value: usdCost == null
                   ? money(totalCost)
-                  : hide
-                  ? maskedBalance
                   : formatPrice(usdCost, 'USD'),
             ),
           if (!isSold)
@@ -173,8 +165,6 @@ class HoldingMetricsList extends ConsumerWidget {
               label: profitLossLabel(context, shownPnl!),
               value: usdPnl == null
                   ? money(profitLoss, signed: true)
-                  : hide
-                  ? maskedBalance
                   : formatSignedPrice(usdPnl, 'USD'),
               valueColor: shownColor,
             ),
@@ -270,7 +260,7 @@ class _MetricRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final valueWidget = BalanceText(
+    final valueWidget = Text(
       value,
       textAlign: TextAlign.end,
       style: textTheme.bodyMedium?.copyWith(color: valueColor),

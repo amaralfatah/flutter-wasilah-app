@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sararia_portfolio/core/theme/app_colors.dart';
 import 'package:sararia_portfolio/core/theme/app_spacing.dart';
 import 'package:sararia_portfolio/core/utils/percentage_formatter.dart';
+import 'package:sararia_portfolio/features/portfolio/data/portfolio_overview.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/utils/comparison_l10n.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_chart.dart';
 import 'package:sararia_portfolio/features/portfolio/presentation/widgets/comparison_legend_box.dart';
 import 'package:sararia_portfolio/features/portfolio/providers/benchmark_providers.dart';
+import 'package:sararia_portfolio/features/portfolio/providers/overview_providers.dart';
 import 'package:sararia_portfolio/l10n/app_localizations.dart';
 import 'package:sararia_portfolio/l10n/l10n_extensions.dart';
 import 'package:sararia_portfolio/shared/widgets/app_section_band.dart';
@@ -25,36 +27,54 @@ class ComparisonSection extends ConsumerStatefulWidget {
 }
 
 class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
-  CompareRange _range = CompareRange.day;
   final Set<Benchmark> _visible = {...Benchmark.values};
   int? _scrubIndex;
 
-  /// Data terakhir yang tampil, supaya tinggi bagian ini tidak melompat
-  /// selagi rentang lain dimuat.
-  BenchmarkChartData? _last;
+  /// `true` setelah ada data, supaya bagian ini tidak hilang selagi rentang
+  /// lain dimuat.
+  bool _hasData = false;
 
-  String _rangeLabel(AppLocalizations l10n, CompareRange r) => switch (r) {
-    CompareRange.day => l10n.chartRange1D,
-    CompareRange.week => l10n.chartRange1W,
-    CompareRange.month => l10n.chartRange1M,
-    CompareRange.quarter => l10n.chartRange3M,
-    CompareRange.ytd => l10n.chartRangeYTD,
-    CompareRange.year => l10n.chartRange1Y,
-    CompareRange.all => l10n.chartRangeAll,
-  };
+  /// Pengganti selagi rentang terpilih dimuat: tanpa angka, supaya angka
+  /// rentang sebelumnya tidak terbaca sebagai angka rentang ini.
+  static final _pending = BenchmarkChartData(
+    days: const [],
+    portfolio: const [],
+    benchmarks: {for (final b in Benchmark.values) b: const []},
+    rows: [
+      const ComparisonRow(benchmark: null, percent: null),
+      for (final b in Benchmark.values)
+        ComparisonRow(benchmark: b, percent: null),
+    ],
+  );
+
+  String _rangeLabel(AppLocalizations l10n, PortfolioChartRange r) =>
+      switch (r) {
+        PortfolioChartRange.day => l10n.chartRange1D,
+        PortfolioChartRange.week => l10n.chartRange1W,
+        PortfolioChartRange.month => l10n.chartRange1M,
+        PortfolioChartRange.quarter => l10n.chartRange3M,
+        PortfolioChartRange.ytd => l10n.chartRangeYTD,
+        PortfolioChartRange.year => l10n.chartRange1Y,
+        PortfolioChartRange.all => l10n.chartRangeAll,
+      };
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      homeChartRangeProvider,
+      (_, _) => setState(() => _scrubIndex = null),
+    );
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final value = ref.watch(benchmarkChartProvider(_range));
+    final range = ref.watch(homeChartRangeProvider);
+    final value = ref.watch(benchmarkChartProvider(range.compareRange));
     if (value.hasValue) {
-      _last = value.value;
+      _hasData = value.value != null;
     }
-    final chart = _last;
-    if (chart == null) {
+    if (!_hasData) {
       return const SizedBox.shrink();
     }
+    final chart = value.valueOrNull ?? _pending;
 
     final lines = [
       ChartLine(
@@ -79,7 +99,7 @@ class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
               '${percentText(r.percent)}',
         )
         .join(', ');
-    final rangeText = _rangeLabel(l10n, _range);
+    final rangeText = _rangeLabel(l10n, range);
     final rowOf = {for (final r in chart.rows) r.benchmark: r};
     final scrub = _scrubIndex;
     var portfolioPercent = rowOf[null]?.percent;
@@ -143,25 +163,28 @@ class _ComparisonSectionState extends ConsumerState<ComparisonSection> {
                 left: AppSpacing.page,
                 right: AppSpacing.xs,
               ),
-              child: ComparisonChart(
-                lines: lines,
-                days: chart.days,
-                emptyLabel: l10n.comparisonChartEmpty,
-                onScrub: (i) => setState(() => _scrubIndex = i),
-              ),
+              child: value.isLoading && !value.hasValue
+                  ? const SizedBox(
+                      height: comparisonChartHeight,
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  : ComparisonChart(
+                      lines: lines,
+                      days: chart.days,
+                      emptyLabel: l10n.comparisonChartEmpty,
+                      onScrub: (i) => setState(() => _scrubIndex = i),
+                    ),
             ),
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: PeriodTabs<CompareRange>(
-            options: CompareRange.values,
-            selected: _range,
+          child: PeriodTabs<PortfolioChartRange>(
+            options: PortfolioChartRange.values,
+            selected: range,
             labelOf: (r) => _rangeLabel(l10n, r),
-            onSelected: (r) => setState(() {
-              _range = r;
-              _scrubIndex = null;
-            }),
+            onSelected: (r) =>
+                ref.read(homeChartRangeProvider.notifier).state = r,
           ),
         ),
       ],
